@@ -1,0 +1,48 @@
+{
+  "name": "excavation-project",
+  "version": "1.0.0",
+  "description": "Browser-safe excavation calculation library and local data build tooling",
+  "main": "build/core/index.js",
+  "types": "build/core/index.d.ts",
+  "private": true,
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build:frontend": "tsc -p tsconfig.frontend.json --noEmit && vite build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:browser": "playwright test",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.scripts.json --noEmit && tsc -p tsconfig.frontend.json --noEmit && tsc -p tsconfig.browser.json --noEmit",
+    "build:core": "tsc -p tsconfig.build.json",
+    "build:data": "tsx scripts/convert-data.ts",
+    "audit:data": "tsx scripts/audit-calculator-data.ts",
+    "demo": "tsx scripts/demo-calculator.ts",
+    "build": "npm run build:data && npm run typecheck && npm run build:core",
+    "verify": "npm run typecheck && npm test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "overrides": {
+    "exceljs": {
+      "uuid": "^11.1.1"
+    }
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.6",
+    "csv-parse": "^7.0.3",
+    "exceljs": "^4.4.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^7.0.0",
+    "vitest": "^5.1.0"
+  },
+  "dependencies": {
+    "decimal.js": "^10.6.0",
+    "jspdf": "^4.2.1"
+  }
+}
