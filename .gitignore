@@ -1,1 +1,15 @@
-node_modules
+node_modules/
+
+/data/excel-data/
+/public/.data-build-*/
+/output.json
+
+/build/
+/dist/
+/test-results/
+/playwright-report/
+*.tsbuildinfo
+
+.env
+.env.*
+!.env.example

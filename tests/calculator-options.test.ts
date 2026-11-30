@@ -1,0 +1,42 @@
+import { describe, expect, test } from "vitest";
+import { getCalculatorOptions, searchPoleNumbers } from "../src/index.js";
+import { calculatorContext, pecRecord, poleRecord } from "./fixtures/calculator.js";
+
+const context = calculatorContext(["000123", "000124", "000125", "ABC123", "AB", "ABC", "XYZ123"].map((key) => poleRecord({ "pole-number": key })), {
+  timber: [pecRecord(), pecRecord({ length: 15, "ultimate-tip-load": 16, backfill: "Concrete" })],
+  steel: [pecRecord({ "pole-type": "Steel", length: 11, occurrence: "River Flats" })],
+});
+
+describe("future UI data helpers", () => {
+  test("returns material-specific numeric options and global occurrences", () => {
+    expect(getCalculatorOptions(context, "wood")).toEqual({ status: "ok", value: { lengthsM: [12, 15], strengthsKn: [16, 48], occurrences: ["Generally", "River Flats"], criticalities: [1, 2, 3] } });
+    expect(getCalculatorOptions(context, "metal")).toMatchObject({ status: "ok", value: { lengthsM: [11] } });
+  });
+  test("returns clean errors for unsupported or unavailable material", () => {
+    expect(getCalculatorOptions(context, "unknown")).toMatchObject({ status: "failed", failure: { code: "unsupported-material" } });
+    expect(getCalculatorOptions(context, 123)).toMatchObject({ status: "failed", failure: { code: "unsupported-material" } });
+    expect(getCalculatorOptions(context, null)).toMatchObject({ status: "failed", failure: { code: "unsupported-material" } });
+    expect(getCalculatorOptions(context, "titan")).toMatchObject({ status: "failed", failure: { code: "missing-pec-dataset" } });
+  });
+  test("pages all prefix matches while preserving leading zeros", () => {
+    expect(searchPoleNumbers(context, " 000 ", { limit: 2 })).toEqual({ status: "ok", value: { poleNumbers: ["000123", "000124"], totalMatches: 3, nextOffset: 2 } });
+    expect(searchPoleNumbers(context, "000", { limit: 2, offset: 2 })).toEqual({ status: "ok", value: { poleNumbers: ["000125"], totalMatches: 3, nextOffset: null } });
+    expect(searchPoleNumbers(context, "000", { offset: 99 })).toMatchObject({ status: "ok", value: { poleNumbers: [], totalMatches: 3, nextOffset: null } });
+  });
+  test("an exact pole number wins over longer prefix matches, including short IDs", () => {
+    expect(searchPoleNumbers(context, "ABC")).toEqual({ status: "ok", value: { poleNumbers: ["ABC"], totalMatches: 1, nextOffset: null } });
+    expect(searchPoleNumbers(context, "AB")).toMatchObject({ status: "ok", value: { poleNumbers: ["AB"], totalMatches: 1 } });
+    expect(searchPoleNumbers(context, "000123")).toMatchObject({ status: "ok", value: { poleNumbers: ["000123"] } });
+  });
+  test("returns no suggestions for unknown or short prefixes", () => {
+    expect(searchPoleNumbers(context, "ZZZ")).toMatchObject({ status: "ok", value: { poleNumbers: [], totalMatches: 0 } });
+    expect(searchPoleNumbers(context, "00")).toMatchObject({ status: "ok", value: { poleNumbers: [], totalMatches: 0 } });
+    expect(searchPoleNumbers(context, "00", { minimumPrefixLength: 2 })).toMatchObject({ status: "ok", value: { totalMatches: 3 } });
+  });
+  test("validates pagination and search input", () => {
+    expect(searchPoleNumbers(context, 123).status).toBe("failed");
+    for (const options of [{ limit: 0 }, { limit: 201 }, { offset: -1 }, { offset: NaN }, { minimumPrefixLength: 0 }]) {
+      expect(searchPoleNumbers(context, "000", options).status).toBe("failed");
+    }
+  });
+});
