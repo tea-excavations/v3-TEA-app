@@ -189,7 +189,7 @@ function restoreDrafts(): void {
   const single = drafts.loadSingle();
   if (single?.selectedPole && selectPole(single.selectedPole, false)) {
     const record = context.poles.get(single.selectedPole);
-    const options = record ? getCalculatorOptions(context, record["type-material"]) : null;
+    const options = record ? getCalculatorOptions(context, record["type-material"], record["soil-type"]) : null;
     if (options?.status === "ok") {
       const values = restoreFormValues(single.values, {
         ...options.value, speciesKeys: [...context.speciesLookup.values()].map((item) => item.key),
@@ -333,7 +333,7 @@ function selectPole(number: string, focus = true): boolean {
   clearPole();
   const record = context.poles.get(number);
   if (!record) { if (focus) showError("Pole not found. Search again."); return false; }
-  const options = getCalculatorOptions(context, record["type-material"]);
+  const options = getCalculatorOptions(context, record["type-material"], record["soil-type"]);
   if (options.status === "failed") {
     poleStatus.textContent = `Pole ${number}: ${options.failure.code}. ${options.failure.message}`;
     return false;

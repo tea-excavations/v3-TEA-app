@@ -1,5 +1,5 @@
 import {
-  assessExcavation, derivePoleMeasurements, evaluateAssessmentQuestions, isWeatherOnlyAssessmentFailure,
+  assessExcavation, derivePoleMeasurements, evaluateAssessmentQuestions, getCalculatorOptions, isWeatherOnlyAssessmentFailure,
   normalizeMaterial, validateCalculatorInput,
   type CalculatorContext, type ExcavationAssessmentResult,
   type PoleMeasurementInput, type PoleMeasurementResult, type PoleSpeciesLookup,
@@ -26,9 +26,19 @@ export const tipHeightFormatMessage = "Tip height above ground must be a positiv
 export const defaultOccurrence = "Generally";
 export const defaultCriticality = "2";
 
+// A soil code with none of the allowed occurrences falls back to Generally; the calculation
+// then reports the missing PEC data to the user.
 export function availableOccurrenceOptions(occurrences: readonly string[]): string[] {
   const allowed = ["Crests & Upper Slopes", "Drainage", "Generally"];
-  return occurrences.filter((occurrence) => allowed.includes(occurrence));
+  const options = occurrences.filter((occurrence) => allowed.includes(occurrence));
+  return options.length ? options : [defaultOccurrence];
+}
+
+export function poleOccurrences(context: CalculatorContext, poleNumber: string): readonly string[] {
+  const record = context.poles.get(poleNumber);
+  if (!record) return [];
+  const options = getCalculatorOptions(context, record["type-material"], record["soil-type"]);
+  return options.status === "ok" ? options.value.occurrences : [];
 }
 
 export function poleMeasurementDetails(measurements: PoleMeasurementResult): OutcomeDetail[] {
@@ -125,7 +135,7 @@ export function poleStrengthOptions(strengthsKn: readonly number[]): { value: st
 }
 
 export function availableDefaultOccurrence(occurrences: readonly string[]): string {
-  return occurrences.includes(defaultOccurrence) ? defaultOccurrence : "";
+  return availableOccurrenceOptions(occurrences).includes(defaultOccurrence) ? defaultOccurrence : "";
 }
 
 function decimal(value: string): number {

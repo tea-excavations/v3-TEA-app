@@ -22,12 +22,21 @@ export interface PoleSearchOptions {
   minimumPrefixLength?: number;
 }
 
-export function getCalculatorOptions(context: CalculatorContext, materialName: unknown): Outcome<CalculatorOptions> {
+// When soilCode is supplied, occurrences are limited to those the PEC data has for that soil code
+// (empty if it has none); when omitted, every occurrence across all PEC datasets is returned.
+export function getCalculatorOptions(
+  context: CalculatorContext,
+  materialName: unknown,
+  soilCode?: string | null,
+): Outcome<CalculatorOptions> {
   const material = normalizeMaterial(materialName);
   if (!material) return calculationFailure("unsupported-material");
   const dataset = context.pec.get(material);
   if (!dataset) return calculationFailure("missing-pec-dataset");
-  return { status: "ok", value: { lengthsM: dataset.lengthsM, strengthsKn: dataset.strengthsKn, occurrences: context.occurrences, criticalities: criticalityOptions } };
+  const occurrences = soilCode === undefined
+    ? context.occurrences
+    : dataset.occurrencesBySoilCode.get(soilCode?.trim().toLowerCase() ?? "") ?? [];
+  return { status: "ok", value: { lengthsM: dataset.lengthsM, strengthsKn: dataset.strengthsKn, occurrences, criticalities: criticalityOptions } };
 }
 
 function prefixBounds(values: readonly string[], prefix: string): [number, number] {

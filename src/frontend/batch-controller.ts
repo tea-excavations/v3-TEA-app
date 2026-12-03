@@ -12,7 +12,7 @@ import type { CompletedBatch } from "./batch-assessment-report.js";
 import { createPoleAutocomplete } from "./pole-autocomplete.js";
 import { renderBatchResults } from "./batch-results.js";
 import {
-  availableDefaultOccurrence, availableOccurrenceOptions, defaultOccurrence, poleStrengthOptions, type FormValues,
+  availableDefaultOccurrence, availableOccurrenceOptions, defaultOccurrence, poleOccurrences, poleStrengthOptions, type FormValues,
 } from "./assessment-form.js";
 import { checkPoleList, poleAvailability, type PasteEntry } from "./batch-paste.js";
 import { restoreBatchDraft } from "./draft-storage.js";
@@ -119,7 +119,7 @@ export function createBatchController(options: BatchControllerOptions) {
     if (!ready.length) { clearPastePreview("No poles are ready to add. Check the list again."); return; }
     let updated = draft;
     for (const number of ready) {
-      const result = addPoleDraft(updated, number, context.occurrences);
+      const result = addPoleDraft(updated, number, poleOccurrences(context, number));
       if (result.status === "error") { options.showError(result.message); clearPastePreview("Check the list again before adding poles."); return; }
       updated = result.draft;
     }
@@ -135,7 +135,8 @@ export function createBatchController(options: BatchControllerOptions) {
     invalidate();
     autocomplete.refresh();
     const notAdded = entries.length - ready.length;
-    announce(`Added ${ready.length} ${ready.length === 1 ? "pole" : "poles"}.${notAdded ? ` ${notAdded} ${notAdded === 1 ? "entry was" : "entries were"} not added; open the pasted list to review ${notAdded === 1 ? "it" : "them"}.` : ""} Review conditions and confirm all exception selections again before calculating.${availableDefaultOccurrence(context.occurrences) ? "" : ` Default occurrence ${defaultOccurrence} is unavailable; choose an occurrence for each pole.`}`, notAdded > 0 || !availableDefaultOccurrence(context.occurrences));
+    const withoutDefault = ready.filter((number) => !availableDefaultOccurrence(poleOccurrences(context, number))).length;
+    announce(`Added ${ready.length} ${ready.length === 1 ? "pole" : "poles"}.${notAdded ? ` ${notAdded} ${notAdded === 1 ? "entry was" : "entries were"} not added; open the pasted list to review ${notAdded === 1 ? "it" : "them"}.` : ""} Review conditions and confirm all exception selections again before calculating.${withoutDefault ? ` Default occurrence ${defaultOccurrence} is unavailable for ${withoutDefault} ${withoutDefault === 1 ? "pole" : "poles"}; choose an occurrence for ${withoutDefault === 1 ? "it" : "each"}.` : ""}`, notAdded > 0 || withoutDefault > 0);
   });
 
   function announce(message: string, notice: boolean): void {
@@ -296,7 +297,7 @@ export function createBatchController(options: BatchControllerOptions) {
     for (const row of draft.rows) {
       const record = context?.poles.get(row.poleNumber);
       if (context && !record) throw new Error("Registered pole is missing from the loaded data.");
-      const available = context && record ? getCalculatorOptions(context, record["type-material"]) : null;
+      const available = context && record ? getCalculatorOptions(context, record["type-material"], record["soil-type"]) : null;
       if (available?.status === "failed") throw new Error(available.failure.message);
       const tr = document.createElement("tr");
       tr.dataset.rowId = row.id;
@@ -451,7 +452,8 @@ export function createBatchController(options: BatchControllerOptions) {
       status.textContent = `Pole ${number}: ${available.message}`;
       return;
     }
-    const result = addPoleDraft(draft, number, context.occurrences);
+    const occurrences = poleOccurrences(context, number);
+    const result = addPoleDraft(draft, number, occurrences);
     if (result.status === "error") { options.showError(result.message); return; }
     draft = result.draft;
     if (pastePreview) clearPastePreview("The register changed. Check the list again before adding poles.");
@@ -460,7 +462,7 @@ export function createBatchController(options: BatchControllerOptions) {
     renderRows();
     updateQuestions(true);
     invalidate();
-    announce(`Added pole ${number}. Review conditions for this pole and confirm all exception selections again before calculating.${availableDefaultOccurrence(context.occurrences) ? "" : ` Default occurrence ${defaultOccurrence} is unavailable; choose an occurrence.`}`, !availableDefaultOccurrence(context.occurrences));
+    announce(`Added pole ${number}. Review conditions for this pole and confirm all exception selections again before calculating.${availableDefaultOccurrence(occurrences) ? "" : ` Default occurrence ${defaultOccurrence} is unavailable; choose an occurrence.`}`, !availableDefaultOccurrence(occurrences));
     if (!input.disabled) input.focus();
     else rows.lastElementChild?.querySelector<HTMLSelectElement>("select")?.focus();
   }
@@ -505,7 +507,7 @@ export function createBatchController(options: BatchControllerOptions) {
       const speciesKeys = [...context.speciesLookup.values()].map((item) => item.key);
       const restored = restoreBatchDraft(saved, (poleNumber) => {
         const record = context.poles.get(poleNumber);
-        const available = record ? getCalculatorOptions(context, record["type-material"]) : null;
+        const available = record ? getCalculatorOptions(context, record["type-material"], record["soil-type"]) : null;
         return available?.status === "ok" ? { ...available.value, speciesKeys } : null;
       });
       draft = restored.draft;
