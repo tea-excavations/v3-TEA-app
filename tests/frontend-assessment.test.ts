@@ -85,7 +85,7 @@ describe("frontend assessment adapter", () => {
     if (result.status !== "result") throw new Error("Expected assessment result");
     expect(result.poleMeasurements).toMatchObject({
       poleLengthM: 12, tipHeightAboveGroundM: 10, embedmentDepthM: 2,
-      ultimateStrengthKn: 14, workingStrengthKn: 3.5, stressGrade: "S2",
+      ultimateStrengthKn: 16, workingStrengthKn: 4, stressGrade: "S2",
       lengthMethod: "inferred", strengthMethod: "ns220-formula",
     });
   });
@@ -99,22 +99,33 @@ describe("frontend assessment adapter", () => {
 
     expect(poleMeasurementDetails(result.poleMeasurements)).toEqual(expect.arrayContaining([
       { label: "Calculated strength before PEC rounding", value: "14.77 kN" },
-      { label: "Rounded PEC strength used", value: "14 kN" },
+      { label: "Rounded PEC strength used", value: "16 kN" },
     ]));
   });
 
-  it("explains when calculated formula strength is below the available PEC minimum", () => {
+  it("rounds calculated formula strength up to the PEC minimum when it is below every option", () => {
     const result = assessForm(createDefaultAssessmentAnswers(), true, "000123", {
       ...values, poleDiscPresent: false, poleDiscLengthM: "", poleDiscStrengthKn: "",
       tipHeightAboveGroundM: "10", circumferenceMm: "500", speciesKey: "",
     }, contextFor("timber", [12], [16, 24]), species);
+    if (result.status !== "result" || !result.poleMeasurements) throw new Error("Expected pole measurements");
+
+    expect(poleMeasurementDetails(result.poleMeasurements)).toEqual(expect.arrayContaining([
+      { label: "Calculated strength before PEC rounding", value: "2.53 kN" },
+      { label: "Rounded PEC strength used", value: "16 kN" },
+    ]));
+  });
+
+  it("reports a pole out of scope as a consult-Ausgrid outcome without incomplete-assessment diagnostics", () => {
+    const result = assessForm(createDefaultAssessmentAnswers(), true, "000123", {
+      ...values, poleDiscPresent: false, poleDiscLengthM: "", poleDiscStrengthKn: "",
+      tipHeightAboveGroundM: "16", circumferenceMm: "900", speciesKey: "",
+    }, contextFor(), species);
     if (result.status !== "result") throw new Error("Expected assessment result");
 
-    expect(incompleteAssessmentDiagnostic(result.assessment)?.values).toEqual(expect.arrayContaining([
-      { label: "Calculated strength before PEC rounding", value: "2.53 kN" },
-      { label: "Rounded PEC strength used", value: "No available strength at or below 2.53 kN" },
-      { label: "Minimum available PEC strength", value: "16 kN" },
-    ]));
+    expect(result.poleMeasurements).toBeNull();
+    expect(result.assessment).toMatchObject({ calculator: { failure: { code: "pole-out-of-scope" } } });
+    expect(incompleteAssessmentDiagnostic(result.assessment)).toBeNull();
   });
 
   it("shows a typed error when circumference is missing for the timber formula", () => {

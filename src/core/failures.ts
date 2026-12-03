@@ -5,6 +5,8 @@ export const screeningConsultationMessage = "One or more screening criteria are 
 export const calculationCriteriaConsultationMessage = "The embedment criteria are not met. Consult Ausgrid to determine whether support structures are needed before excavation.";
 export const poleFormulaNotSupportedMessage = "Automatic pole-strength calculation for non-timber poles without a usable pole-disc strength is not yet implemented. This can be added in a future feature; consult Ausgrid for an engineering assessment.";
 
+export const poleOutOfScopeMessage = "Pole length is out of scope for this calculator. An Ausgrid assessment is required.";
+
 export const cannotExcavateMessage = assessmentUnavailableMessage;
 
 export function calculationFailure(code: CalculatorFailureCode, field?: string): FailedCalculation {
@@ -13,7 +15,8 @@ export function calculationFailure(code: CalculatorFailureCode, field?: string):
     calculatorEligible: false,
     failure: {
       code,
-      message: code === "pole-formula-not-supported" ? poleFormulaNotSupportedMessage : assessmentUnavailableMessage,
+      message: code === "pole-formula-not-supported" ? poleFormulaNotSupportedMessage
+        : code === "pole-out-of-scope" ? poleOutOfScopeMessage : assessmentUnavailableMessage,
       ...(field ? { field } : {}),
     },
   };

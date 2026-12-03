@@ -232,7 +232,7 @@ describe("multiple-pole form adaptation", () => {
     if (outcome.status !== "result") throw new Error("Expected batch result.");
     expect(outcome.snapshots[0]?.measurements).toMatchObject({
       poleLengthM: 12, tipHeightAboveGroundM: 9.6, embedmentDepthM: 2.4,
-      ultimateStrengthKn: 16, workingStrengthKn: 4, stressGrade: "S1",
+      ultimateStrengthKn: 20, workingStrengthKn: 5, stressGrade: "S1",
       lengthMethod: "inferred", strengthMethod: "ns220-formula",
     });
     expect(outcome.result).toMatchObject({

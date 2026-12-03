@@ -139,7 +139,7 @@ function mapCalculatorFailure(
 ): AssessmentOutcomeView {
   const { failure } = calculator;
   const reasons = [failure.message, ...(failure.issues?.map((issue) => `${issue.field}: ${issue.message}`) ?? [])];
-  if (failure.code === "pole-length-exceeds-limit") return createOutcome("consult-ausgrid", reasons, assessment);
+  if (failure.code === "pole-length-exceeds-limit" || failure.code === "pole-out-of-scope") return createOutcome("consult-ausgrid", reasons, assessment);
   if (failure.code === "invalid-input") return createOutcome("input-error", reasons, assessment);
   return createOutcome("consult-ausgrid", reasons, assessment);
 }
