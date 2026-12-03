@@ -55,14 +55,25 @@ const help = createHelpPopovers();
 const drafts = createDraftStore(browserDraftStorage());
 let draftsRestored = false;
 
+const leaveDurationMs = 200;
+let pageTransitioning = false;
+
 function showPage(page: HTMLElement, heading: HTMLHeadingElement, hide: HTMLElement): void {
-  hide.hidden = true;
-  page.hidden = false;
-  page.classList.add("screen-transition", "screen-entering");
-  requestAnimationFrame(() => {
+  if (pageTransitioning) return;
+  pageTransitioning = true;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  hide.classList.add("screen-transition", "screen-leaving");
+  window.setTimeout(() => {
+    hide.hidden = true;
+    hide.classList.remove("screen-leaving");
+    page.classList.add("screen-transition", "screen-entering");
+    page.hidden = false;
+    window.scrollTo(0, 0);
+    void page.offsetWidth;
     page.classList.remove("screen-entering");
-    heading.focus();
-  });
+    heading.focus({ preventScroll: true });
+    pageTransitioning = false;
+  }, reducedMotion ? 0 : leaveDurationMs);
 }
 
 disclaimerAccepted.addEventListener("change", () => {

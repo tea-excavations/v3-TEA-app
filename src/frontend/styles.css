@@ -49,10 +49,11 @@ main { max-width: 1180px; margin: auto; padding: 30px 28px 24px; }
 .start-button { display: inline-flex; min-width: 115px; align-items: center; justify-content: center; gap: 12px; }
 .start-button svg { width: 16px; height: 16px; }
 .title-footer { display: flex; gap: 10px; padding-top: 12px; color: var(--muted); font-size: 0.7rem; }
-.screen-entering { opacity: 0; transform: translateY(8px); }
-.screen-transition { transition: opacity 220ms ease, transform 220ms ease; }
+.screen-entering { opacity: 0; transform: translateY(10px); }
+.screen-transition { transition: opacity 340ms cubic-bezier(0.22, 0.61, 0.36, 1), transform 340ms cubic-bezier(0.22, 0.61, 0.36, 1); }
+.screen-leaving { opacity: 0; transform: translateY(-6px); transition: opacity 200ms ease-in, transform 200ms ease-in; }
 @media (prefers-reduced-motion: reduce) {
-  .screen-transition { transition-duration: 0.01ms; }
+  .screen-transition, .screen-leaving { transition-duration: 0.01ms; transform: none; }
 }
 .eyebrow { color: var(--muted); font-size: 0.75rem; margin-bottom: 12px; }
 .page-description { color: var(--muted); margin-bottom: 20px; }
