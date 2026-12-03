@@ -10,20 +10,47 @@
   <body>
     <header class="service-header">
       <div class="header-inner">
-        <div class="service-identity">
-          <span class="service-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <a id="service-home" class="service-home" href="#title-page" aria-label="Excavation services home">
+          <span class="service-identity">
+            <span class="service-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            </span>
+            <strong>Excavation services</strong>
+            <span class="service-subtitle">Ausgrid pre-screening prototype</span>
           </span>
-          <strong>Excavation services</strong>
-          <span class="service-subtitle">Ausgrid pre-screening prototype</span>
-        </div>
+        </a>
         <span class="prototype-badge">Local prototype</span>
       </div>
     </header>
-    <main>
+    <main id="title-page" class="title-page" aria-labelledby="title-heading">
+      <section class="title-card">
+        <p class="title-eyebrow">Temporary excavation</p>
+        <h1 id="title-heading" tabindex="-1">Temporary Excavation Assessment</h1>
+        <p class="title-description">Explore the calculator for proposed temporary excavation near Ausgrid poles.</p>
+        <aside class="disclaimer">
+          <h2>Disclaimer</h2>
+          <p class="disclaimer-label">Design concept &middot; Not for field use</p>
+          <p>Final determination criteria must be confirmed by Ausgrid. This concept is not operational safety advice. Final calculation rules remain unprovided.</p>
+        </aside>
+        <label class="disclaimer-acceptance">
+          <input id="disclaimer-accepted" type="checkbox">
+          <span>I have read and accept the disclaimer.</span>
+        </label>
+        <button id="start-assessment" class="start-button" type="button" disabled>
+          <span>Start</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </section>
+      <footer class="title-footer">
+        <span>Ausgrid</span>
+        <span aria-hidden="true">/</span>
+        <span>Third-party excavation services</span>
+      </footer>
+    </main>
+    <main id="assessment-page" hidden>
       <div class="page-heading">
         <p class="eyebrow">Temporary excavation / Pre-screening</p>
-        <h1>Temporary excavation assessment</h1>
+        <h1 id="assessment-page-heading" tabindex="-1">Temporary excavation assessment</h1>
         <p class="page-description">Review the site conditions and enter the pole details for your proposed works.</p>
       </div>
       <p class="notice">

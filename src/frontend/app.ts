@@ -14,6 +14,13 @@ function element<T extends HTMLElement>(id: string, type: { new(): T }): T {
 }
 
 const form = element("assessment-form", HTMLFormElement);
+const titlePage = element("title-page", HTMLElement);
+const titleHeading = element("title-heading", HTMLHeadingElement);
+const assessmentPage = element("assessment-page", HTMLElement);
+const assessmentHeading = element("assessment-page-heading", HTMLHeadingElement);
+const disclaimerAccepted = element("disclaimer-accepted", HTMLInputElement);
+const startAssessment = element("start-assessment", HTMLButtonElement);
+const serviceHome = element("service-home", HTMLAnchorElement);
 const batchMode = element("batch-mode", HTMLDivElement);
 const batchResults = element("batch-results", HTMLElement);
 const calculate = element("calculate", HTMLButtonElement);
@@ -47,6 +54,29 @@ let reportRequestVersion = 0;
 const help = createHelpPopovers();
 const drafts = createDraftStore(browserDraftStorage());
 let draftsRestored = false;
+
+function showPage(page: HTMLElement, heading: HTMLHeadingElement, hide: HTMLElement): void {
+  hide.hidden = true;
+  page.hidden = false;
+  page.classList.add("screen-transition", "screen-entering");
+  requestAnimationFrame(() => {
+    page.classList.remove("screen-entering");
+    heading.focus();
+  });
+}
+
+disclaimerAccepted.addEventListener("change", () => {
+  startAssessment.disabled = !disclaimerAccepted.checked;
+});
+startAssessment.addEventListener("click", () => {
+  if (!disclaimerAccepted.checked) return;
+  showPage(assessmentPage, assessmentHeading, titlePage);
+});
+serviceHome.addEventListener("click", (event) => {
+  event.preventDefault();
+  if (!titlePage.hidden) return;
+  showPage(titlePage, titleHeading, assessmentPage);
+});
 
 const batch = createBatchController({
   root: batchMode, results: batchResults, context: () => context,

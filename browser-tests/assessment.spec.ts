@@ -25,13 +25,26 @@ test.beforeEach(async ({ page }) => {
     if (!material) throw new Error(`Unexpected dataset request: ${filename}`);
     await route.fulfill({ json: [pecRecord({ "pole-type": material, length: material === "concrete" ? 14 : 12 })] });
   });
+  // Refreshing returns to the title page, so existing refresh flows re-enter the assessment.
+  const reload = page.reload.bind(page);
+  page.reload = async (options) => {
+    const response = await reload(options);
+    await enterAssessment(page);
+    return response;
+  };
   await page.goto("/");
   await expect(page.locator("#data-status")).toContainText("Ready:");
+  await enterAssessment(page);
 });
 test.afterEach(async ({ page }) => {
   expect(pageErrors.get(page)).toEqual([]);
 });
 
+async function enterAssessment(page: Page): Promise<void> {
+  await page.getByLabel("I have read and accept the disclaimer.").check();
+  await page.getByRole("button", { name: /^Start/ }).click();
+  await expect(page.locator("#assessment-page")).toBeVisible();
+}
 async function add(page: Page, pole: string): Promise<void> {
   await page.locator("#batch-pole-number").fill(pole);
   await page.locator("#batch-pole-number").press("Enter");
@@ -69,6 +82,24 @@ async function loadDiagnosticPoles(page: Page): Promise<void> {
   await page.reload();
   await expect(page.locator("#data-status")).toContainText("Ready:");
 }
+
+test("title page gates Start on disclaimer acceptance and header returns home", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#title-page")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Temporary Excavation Assessment" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Start/ })).toBeDisabled();
+  await expect(page.locator(".title-footer")).toContainText("Third-party excavation services");
+
+  await page.getByLabel("I have read and accept the disclaimer.").check();
+  await expect(page.getByRole("button", { name: /^Start/ })).toBeEnabled();
+  await page.getByRole("button", { name: /^Start/ }).click();
+  await expect(page.locator("#assessment-page")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Temporary excavation assessment" })).toBeFocused();
+
+  await page.getByRole("link", { name: "Excavation services home" }).click();
+  await expect(page.locator("#title-page")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Temporary Excavation Assessment" })).toBeFocused();
+});
 
 test("measurement fields stay visible, disable when inactive, and show paired disc strengths", async ({ page }) => {
   await add(page, "000000");
@@ -456,7 +487,7 @@ test("shared help supports hover, focus and dismissal without submitting the for
   await expect(panel).toBeHidden();
   await trigger.click();
   await expect(panel).toBeVisible();
-  await page.locator("h1").click();
+  await page.locator("#assessment-page-heading").click();
   await expect(panel).toBeHidden();
   await trigger.click();
   await expect(panel).toBeVisible();
@@ -528,7 +559,7 @@ test.describe("touch help", () => {
     await expect(panel).toBeHidden();
     await trigger.tap();
     await expect(panel).toBeVisible();
-    await page.locator("h1").tap();
+    await page.locator("#assessment-page-heading").tap();
     await expect(panel).toBeHidden();
     await expect(page.locator("#form-error")).toBeHidden();
   });
