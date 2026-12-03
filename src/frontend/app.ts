@@ -14,6 +14,16 @@ function element<T extends HTMLElement>(id: string, type: { new(): T }): T {
 }
 
 const form = element("assessment-form", HTMLFormElement);
+const titlePage = element("title-page", HTMLElement);
+const titleHeading = element("title-heading", HTMLHeadingElement);
+const assessmentPage = element("assessment-page", HTMLElement);
+const assessmentHeading = element("assessment-page-heading", HTMLHeadingElement);
+const disclaimerAccepted = element("disclaimer-accepted", HTMLInputElement);
+const startAssessment = element("start-assessment", HTMLButtonElement);
+const disclaimerDialog = element("disclaimer-dialog", HTMLDialogElement);
+const openDisclaimer = element("open-disclaimer", HTMLButtonElement);
+const disclaimerHint = element("disclaimer-hint", HTMLParagraphElement);
+const serviceHome = element("service-home", HTMLButtonElement);
 const batchMode = element("batch-mode", HTMLDivElement);
 const batchResults = element("batch-results", HTMLElement);
 const calculate = element("calculate", HTMLButtonElement);
@@ -47,6 +57,53 @@ let reportRequestVersion = 0;
 const help = createHelpPopovers();
 const drafts = createDraftStore(browserDraftStorage());
 let draftsRestored = false;
+
+const leaveDurationMs = 200;
+let pageTransitioning = false;
+
+function showPage(page: HTMLElement, heading: HTMLHeadingElement, hide: HTMLElement): void {
+  if (pageTransitioning) return;
+  pageTransitioning = true;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  hide.classList.add("screen-transition", "screen-leaving");
+  window.setTimeout(() => {
+    hide.hidden = true;
+    hide.classList.remove("screen-leaving");
+    page.classList.add("screen-transition", "screen-entering");
+    page.hidden = false;
+    window.scrollTo(0, 0);
+    void page.offsetWidth;
+    page.classList.remove("screen-entering");
+    heading.focus({ preventScroll: true });
+    pageTransitioning = false;
+  }, reducedMotion ? 0 : leaveDurationMs);
+}
+
+openDisclaimer.addEventListener("click", () => {
+  disclaimerDialog.showModal();
+  disclaimerDialog.querySelector<HTMLElement>(".dialog-body")?.scrollTo(0, 0);
+  disclaimerAccepted.disabled = false;
+  disclaimerHint.hidden = true;
+});
+for (const id of ["close-disclaimer", "close-disclaimer-footer"]) {
+  element(id, HTMLButtonElement).addEventListener("click", () => disclaimerDialog.close());
+}
+disclaimerDialog.addEventListener("click", (event) => {
+  if (event.target === disclaimerDialog) disclaimerDialog.close();
+});
+disclaimerDialog.addEventListener("close", () => openDisclaimer.focus());
+disclaimerAccepted.addEventListener("change", () => {
+  startAssessment.disabled = !disclaimerAccepted.checked;
+});
+startAssessment.addEventListener("click", () => {
+  if (!disclaimerAccepted.checked) return;
+  showPage(assessmentPage, assessmentHeading, titlePage);
+});
+serviceHome.addEventListener("click", (event) => {
+  event.preventDefault();
+  if (!titlePage.hidden) return;
+  showPage(titlePage, titleHeading, assessmentPage);
+});
 
 const batch = createBatchController({
   root: batchMode, results: batchResults, context: () => context,

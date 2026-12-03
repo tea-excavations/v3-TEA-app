@@ -25,13 +25,28 @@ test.beforeEach(async ({ page }) => {
     if (!material) throw new Error(`Unexpected dataset request: ${filename}`);
     await route.fulfill({ json: [pecRecord({ "pole-type": material, length: material === "concrete" ? 14 : 12 })] });
   });
+  // Refreshing returns to the title page, so existing refresh flows re-enter the assessment.
+  const reload = page.reload.bind(page);
+  page.reload = async (options) => {
+    const response = await reload(options);
+    await enterAssessment(page);
+    return response;
+  };
   await page.goto("/");
   await expect(page.locator("#data-status")).toContainText("Ready:");
+  await enterAssessment(page);
 });
 test.afterEach(async ({ page }) => {
   expect(pageErrors.get(page)).toEqual([]);
 });
 
+async function enterAssessment(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Read full disclaimer" }).click();
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await page.getByLabel("I have read and accept the disclaimer.").check();
+  await page.getByRole("button", { name: /^Start/ }).click();
+  await expect(page.locator("#assessment-page")).toBeVisible();
+}
 async function add(page: Page, pole: string): Promise<void> {
   await page.locator("#batch-pole-number").fill(pole);
   await page.locator("#batch-pole-number").press("Enter");
@@ -69,6 +84,54 @@ async function loadDiagnosticPoles(page: Page): Promise<void> {
   await page.reload();
   await expect(page.locator("#data-status")).toContainText("Ready:");
 }
+
+test("title page requires opening the full disclaimer before Start and header returns home", async ({ page }) => {
+  await page.goto("/");
+  const checkbox = page.getByLabel("I have read and accept the disclaimer.");
+  const start = page.getByRole("button", { name: /^Start/ });
+  const dialog = page.locator("#disclaimer-dialog");
+  const link = page.getByRole("button", { name: "Read full disclaimer" });
+  await expect(page.locator("#title-page")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Temporary Excavation Assessment" })).toBeVisible();
+  await expect(page.locator(".disclaimer-label")).toHaveText("Prototype / Beta");
+  await expect(page.locator(".title-footer")).toContainText("Third-party excavation services");
+  await expect(dialog).toBeHidden();
+  await expect(checkbox).toBeDisabled();
+  await expect(page.locator("#disclaimer-hint")).toBeVisible();
+  await expect(start).toBeDisabled();
+
+  await link.click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("maximum depth of 600 mm");
+  await expect(dialog).toContainText("does not constitute approval of the proposed works by Ausgrid");
+  await expect(dialog).toContainText("Stop work and either escalate to Ausgrid");
+  await expect(dialog.getByRole("listitem")).toHaveText([
+    "Works may proceed", "Works may proceed subject to additional controls", "Further engineering assessment is required",
+  ]);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(link).toBeFocused();
+  await expect(checkbox).toBeEnabled();
+  await expect(page.locator("#disclaimer-hint")).toBeHidden();
+  await expect(start).toBeDisabled();
+
+  await link.click();
+  await page.getByRole("button", { name: "Close full disclaimer" }).click();
+  await expect(dialog).toBeHidden();
+  await link.click();
+  await page.mouse.click(5, 5);
+  await expect(dialog).toBeHidden();
+
+  await checkbox.check();
+  await expect(start).toBeEnabled();
+  await start.click();
+  await expect(page.locator("#assessment-page")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Temporary excavation assessment" })).toBeFocused();
+
+  await page.getByRole("button", { name: "Excavation services home" }).click();
+  await expect(page.locator("#title-page")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Temporary Excavation Assessment" })).toBeFocused();
+});
 
 test("measurement fields stay visible, disable when inactive, and show paired disc strengths", async ({ page }) => {
   await add(page, "000000");
@@ -456,7 +519,7 @@ test("shared help supports hover, focus and dismissal without submitting the for
   await expect(panel).toBeHidden();
   await trigger.click();
   await expect(panel).toBeVisible();
-  await page.locator("h1").click();
+  await page.locator("#assessment-page-heading").click();
   await expect(panel).toBeHidden();
   await trigger.click();
   await expect(panel).toBeVisible();
@@ -528,7 +591,7 @@ test.describe("touch help", () => {
     await expect(panel).toBeHidden();
     await trigger.tap();
     await expect(panel).toBeVisible();
-    await page.locator("h1").tap();
+    await page.locator("#assessment-page-heading").tap();
     await expect(panel).toBeHidden();
     await expect(page.locator("#form-error")).toBeHidden();
   });
