@@ -1,9 +1,4 @@
-import {
-  assessmentQuestions,
-  type AssessmentAnswers,
-  type ExcavationAssessmentResult,
-  type PoleMeasurementResult,
-} from "../index.js";
+import type { PoleMeasurementResult } from "../index.js";
 import type { FormValues } from "./assessment-form.js";
 import { poleMeasurementDetails, poleStrengthOptionLabel } from "./assessment-form.js";
 import { mapAssessmentOutcome, type AssessmentOutcomeView, type OutcomeDetail } from "./assessment-outcome.js";
@@ -36,26 +31,6 @@ export type ReportContactValidation =
 export interface AssessmentReportSection {
   readonly title: string;
   readonly details: readonly OutcomeDetail[];
-}
-
-export interface AssessmentReport {
-  readonly generatedAt: string;
-  readonly contact: ReportContact;
-  readonly confirmation: "Confirmed";
-  readonly screeningAnswers: readonly { readonly question: string; readonly answer: "Yes" | "No" }[];
-  readonly assessmentInputs: readonly OutcomeDetail[];
-  readonly outcome: Pick<AssessmentOutcomeView, "tone" | "copy" | "reasons">;
-  readonly calculatedSections: readonly AssessmentReportSection[];
-  readonly disclaimers: readonly string[];
-}
-
-export interface BuildAssessmentReportInput {
-  readonly contact: ReportContact;
-  readonly answers: AssessmentAnswers;
-  readonly values: FormValues;
-  readonly assessment: ExcavationAssessmentResult;
-  readonly measurements?: PoleMeasurementResult | null;
-  readonly generatedAt?: Date;
 }
 
 const emailAddressPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -146,24 +121,3 @@ export const reportDisclaimers: readonly string[] = [
   "All temporary excavations near Ausgrid infrastructure must be sent to Ausgrid for review and approval through an approved channel.",
   "Downloading this PDF does not send or submit it to Ausgrid.",
 ];
-
-export function buildAssessmentReport(input: BuildAssessmentReportInput): AssessmentReport {
-  const outcome = mapAssessmentOutcome(input.assessment);
-  return {
-    generatedAt: (input.generatedAt ?? new Date()).toISOString(),
-    contact: input.contact,
-    confirmation: "Confirmed",
-    screeningAnswers: assessmentQuestions.map((question) => ({
-      question: question.text,
-      answer: input.answers[question.id] ? "Yes" : "No",
-    })),
-    assessmentInputs: assessmentInputDetails(input.values),
-    outcome: {
-      tone: outcome.tone,
-      copy: outcome.copy,
-      reasons: outcome.reasons,
-    },
-    calculatedSections: calculatedSections(outcome, input.measurements),
-    disclaimers: reportDisclaimers,
-  };
-}

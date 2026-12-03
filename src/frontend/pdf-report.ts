@@ -1,5 +1,5 @@
 import { jsPDF } from "jspdf";
-import type { AssessmentReport } from "./assessment-report.js";
+import type { ReportContact } from "./assessment-report.js";
 import { outcomeLabels, type BatchAssessmentReport } from "./batch-assessment-report.js";
 
 const pageMarginMm = 18;
@@ -20,13 +20,6 @@ const toneColors: Record<"success" | "warning" | "danger" | "neutral", PdfColor>
   danger: [181, 47, 53],
   neutral: [0, 102, 217],
 } as const;
-
-const toneBackgrounds: Record<keyof typeof toneColors, PdfColor> = {
-  success: [239, 248, 242],
-  warning: [255, 248, 232],
-  danger: [255, 242, 242],
-  neutral: [243, 247, 252],
-};
 
 const batchTones: Record<BatchAssessmentReport["poles"][number]["outcome"], keyof typeof toneColors> = {
   "criteria-met": "success",
@@ -117,39 +110,6 @@ function createReportLayout() {
       }
     }
     cursorY += 2;
-  }
-
-  function addOutcome(outcome: AssessmentReport["outcome"]): void {
-    const lines: { text: string; size: number; bold: boolean; color: PdfColor }[] = [];
-    const addLines = (text: string, size: number, bold: boolean, color: PdfColor): void => {
-      document.setFont("helvetica", bold ? "bold" : "normal");
-      document.setFontSize(size);
-      const wrapped: string[] = document.splitTextToSize(text, contentWidth - 14);
-      lines.push(...wrapped.map((line) => ({ text: line, size, bold, color })));
-    };
-    addLines(outcome.copy.category, 8, true, toneColors[outcome.tone]);
-    addLines(outcome.copy.title, 14, true, toneColors[outcome.tone]);
-    addLines(outcome.copy.description, bodyFontSize, false, [49, 67, 83]);
-    outcome.reasons.forEach((reason) => addLines(`Reason: ${reason}`, bodyFontSize, false, [24, 43, 61]));
-    let offset = 0;
-    while (offset < lines.length) {
-      addPageIfNeeded(lineHeightMm + 8);
-      const capacity = Math.max(1, Math.floor((bottomLimit - cursorY - 6) / 6));
-      const chunk = lines.slice(offset, offset + capacity);
-      const height = chunk.length * 6 + 6;
-      document.setFillColor(...toneBackgrounds[outcome.tone]);
-      document.roundedRect(pageMarginMm, cursorY, contentWidth, height, 2, 2, "F");
-      document.setFillColor(...toneColors[outcome.tone]);
-      document.rect(pageMarginMm, cursorY, 1.5, height, "F");
-      chunk.forEach((line, index) => {
-        document.setFont("helvetica", line.bold ? "bold" : "normal");
-        document.setFontSize(line.size);
-        document.setTextColor(...line.color);
-        document.text(line.text, pageMarginMm + 5, cursorY + 5 + index * 6);
-      });
-      cursorY += height + 3;
-      offset += chunk.length;
-    }
   }
 
   function addPoleSummary(report: BatchAssessmentReport): void {
@@ -436,36 +396,16 @@ function createReportLayout() {
     document.addPage();
     cursorY = pageMarginMm;
   }
-  return { document, addTitle, addSection, addFields, addWrappedText, addPoleSummary, addAnswers, addPoleCard, addOutcome, startNewPage, finish };
+  return { document, addTitle, addSection, addFields, addWrappedText, addPoleSummary, addAnswers, addPoleCard, startNewPage, finish };
 }
 
-function contactFields(contact: AssessmentReport["contact"]) {
+function contactFields(contact: ReportContact) {
   return [
     { label: "Contractor name", value: contact.contractorName },
     { label: "Company", value: contact.companyName ?? "Not provided" },
     { label: "Contact email", value: contact.email },
     { label: "Contact phone", value: contact.phone ?? "Not provided" },
   ];
-}
-
-export function createAssessmentPdf(report: AssessmentReport): jsPDF {
-  const { addTitle, addSection, addFields, addAnswers, addPoleCard, addOutcome, startNewPage, finish } = createReportLayout();
-  addTitle("TEA Assessment Outcome Report", report.generatedAt, 0);
-  addSection("Contractor contact", 1);
-  addFields(contactFields(report.contact));
-  addSection("Assessment summary");
-  addOutcome(report.outcome);
-  addAnswers(report.screeningAnswers.map(({ answer }, index) => ({
-    reference: `Q${index + 1}`, value: answer, tone: answer === "Yes" ? "success" : "danger",
-  })));
-  startNewPage();
-  const poleNumber = report.assessmentInputs.find(({ label }) => label === "Pole number entered")?.value || "assessment";
-  addPoleCard(`Pole: ${poleNumber}`, 0, [
-    { title: "Result", details: [{ label: "Outcome", value: report.outcome.copy.title }] },
-    { title: "Assessment inputs", details: report.assessmentInputs },
-    ...report.calculatedSections,
-  ], report.outcome.tone);
-  return finish();
 }
 
 export function createBatchAssessmentPdf(report: BatchAssessmentReport): jsPDF {
@@ -498,7 +438,7 @@ export function createBatchAssessmentPdf(report: BatchAssessmentReport): jsPDF {
   return finish();
 }
 
-function reportFilename(report: Pick<AssessmentReport, "contact" | "generatedAt">): string {
+function reportFilename(report: Pick<BatchAssessmentReport, "contact" | "generatedAt">): string {
   const company = report.contact.companyName?.replace(/[<>:"/\\|?*\x00-\x1f\x7f]/g, " ").replace(/\s+/g, " ").trim() || "No company";
   const timestamp = report.generatedAt.replace(/[:.]/g, "-");
   return `TEA Results ${company} ${timestamp}.pdf`;
@@ -510,12 +450,4 @@ export function batchAssessmentReportFilename(report: BatchAssessmentReport): st
 
 export function downloadBatchAssessmentPdf(report: BatchAssessmentReport): void {
   createBatchAssessmentPdf(report).save(batchAssessmentReportFilename(report));
-}
-
-export function assessmentReportFilename(report: AssessmentReport): string {
-  return reportFilename(report);
-}
-
-export function downloadAssessmentPdf(report: AssessmentReport): void {
-  createAssessmentPdf(report).save(assessmentReportFilename(report));
 }

@@ -32,14 +32,6 @@ test.afterEach(async ({ page }) => {
   expect(pageErrors.get(page)).toEqual([]);
 });
 
-async function multiple(page: Page): Promise<void> {
-  await page.locator(".mode-options label").filter({ hasText: "Multiple poles" }).click();
-  await expect(page.locator("#batch-mode")).toBeVisible();
-  await expect(page.locator("#single-mode")).toBeHidden();
-}
-async function single(page: Page): Promise<void> {
-  await page.locator(".mode-options label").filter({ hasText: "Single pole" }).click();
-}
 async function add(page: Page, pole: string): Promise<void> {
   await page.locator("#batch-pole-number").fill(pole);
   await page.locator("#batch-pole-number").press("Enter");
@@ -54,12 +46,6 @@ async function measurements(page: Page, pole: string, depth = "2.4", length = "1
   await page.getByLabel(`Pole ${pole}: Pole disc strength (kN)`, { exact: true }).selectOption(strength);
   await page.getByLabel(`Pole ${pole}: Occurrence (required)`, { exact: true }).selectOption("Generally");
   await page.getByLabel(`Pole ${pole}: Criticality (required)`, { exact: true }).selectOption("3");
-}
-async function singleMeasurements(page: Page, tip = "9.6", length = "12", strength = "48"): Promise<void> {
-  await page.getByRole("group", { name: "Pole disc present?" }).getByText("Yes", { exact: true }).click();
-  await page.locator("#tip-height").fill(tip);
-  await page.locator("#pole-disc-length").selectOption(length);
-  await page.locator("#pole-disc-strength").selectOption(strength);
 }
 async function calculateBatch(page: Page): Promise<void> {
   await page.locator("#batch-confirmation").check();
@@ -83,24 +69,14 @@ async function loadDiagnosticPoles(page: Page): Promise<void> {
   await page.reload();
   await expect(page.locator("#data-status")).toContainText("Ready:");
 }
-async function assessDiagnosticSingle(page: Page): Promise<void> {
-  await page.locator("#pole-number").fill("000000");
-  await page.locator("#pole-number").press("Enter");
-  await singleMeasurements(page, "9.6", "12", "32");
-  await page.locator("#criticality").selectOption("3");
-  await page.locator("#confirmation").check();
-  await page.locator("#calculate").click();
-}
 
 test("measurement fields stay visible, disable when inactive, and show paired disc strengths", async ({ page }) => {
-  await page.locator("#pole-number").fill("000000");
-  await page.locator("#pole-number").press("Enter");
-
-  const discLength = page.locator("#pole-disc-length");
-  const discStrength = page.locator("#pole-disc-strength");
-  const circumference = page.locator("#circumference");
-  const species = page.locator("#species");
-  await expect(page.getByRole("group", { name: "Pole disc present?" }).getByLabel("No", { exact: true })).toBeChecked();
+  await add(page, "000000");
+  const discLength = page.getByLabel("Pole 000000: Pole length on disc (m)", { exact: true });
+  const discStrength = page.getByLabel("Pole 000000: Pole disc strength (kN)", { exact: true });
+  const circumference = page.getByLabel("Pole 000000: Circumference at ground (mm)", { exact: true });
+  const species = page.getByLabel("Pole 000000: Pole species (optional)", { exact: true });
+  await expect(page.getByRole("group", { name: "Pole 000000: Pole disc?" }).getByLabel("No", { exact: true })).toBeChecked();
   await expect(discStrength.locator("option").first()).toHaveText("No pole strength on disc");
   await expect(species.locator("option").first()).toHaveText("No species info");
   await expect(discLength).toBeVisible();
@@ -109,12 +85,10 @@ test("measurement fields stay visible, disable when inactive, and show paired di
   await expect(discLength).toHaveValue("");
   await expect(discStrength).toBeVisible();
   await expect(discStrength).toBeDisabled();
-  await expect(circumference).toBeVisible();
   await expect(circumference).toBeEnabled();
-  await expect(species).toBeVisible();
   await expect(species).toBeEnabled();
 
-  await page.getByRole("group", { name: "Pole disc present?" }).getByText("Yes", { exact: true }).click();
+  await page.getByRole("group", { name: "Pole 000000: Pole disc?" }).getByText("Yes", { exact: true }).click();
   await expect(discLength).toBeEnabled();
   await expect(discStrength.locator("option")).toHaveText([
     "No pole strength on disc", "48 kN ultimate (12 kN working)",
@@ -122,49 +96,14 @@ test("measurement fields stay visible, disable when inactive, and show paired di
   await discStrength.selectOption("48");
   await expect(circumference).toBeDisabled();
   await expect(species).toBeDisabled();
-  await page.getByRole("group", { name: "Pole disc present?" }).getByText("No", { exact: true }).click();
+  await page.getByRole("group", { name: "Pole 000000: Pole disc?" }).getByText("No", { exact: true }).click();
   await expect(discLength).toBeDisabled();
   await expect(discStrength).toBeDisabled();
   await expect(circumference).toBeEnabled();
-
-  await multiple(page);
-  await add(page, "000000");
-  const batchDisc = page.getByLabel("Pole 000000: Pole length on disc (m)", { exact: true });
-  const batchStrength = page.getByLabel("Pole 000000: Pole disc strength (kN)", { exact: true });
-  const batchCircumference = page.getByLabel("Pole 000000: Circumference at ground (mm)", { exact: true });
-  await expect(page.getByRole("group", { name: "Pole 000000: Pole disc?" }).getByLabel("No", { exact: true })).toBeChecked();
-  await expect(batchDisc).toBeVisible();
-  await expect(batchDisc).toBeDisabled();
-  await expect(batchDisc.locator("option")).toHaveText(["12"]);
-  await expect(batchDisc).toHaveValue("");
-  await expect(batchStrength).toBeVisible();
-  await expect(batchStrength).toBeDisabled();
-  await expect(batchCircumference).toBeEnabled();
-  await page.getByRole("group", { name: "Pole 000000: Pole disc?" }).getByText("Yes", { exact: true }).click();
-  await expect(batchStrength.locator("option")).toHaveText([
-    "No pole strength on disc", "48 kN ultimate (12 kN working)",
-  ]);
-  await batchStrength.selectOption("48");
-  await expect(batchCircumference).toBeDisabled();
-  await expect(batchDisc).toBeEnabled();
+  await expect(species).toBeEnabled();
 });
 
-test("formula strength below the lowest PEC option rounds up to it in single and batch assessments", async ({ page }) => {
-  await page.locator("#pole-number").fill("000000");
-  await page.locator("#pole-number").press("Enter");
-  await page.locator("#tip-height").fill("9.6");
-  await page.locator("#circumference").fill("500");
-  await page.locator("#criticality").selectOption("3");
-  await page.locator("#confirmation").check();
-  await page.locator("#calculate").click();
-  await expect(page.locator("#outcome-title")).toHaveText("Excavation can proceed");
-  await expect(page.locator("#outcome-facts")).toContainText("Calculated strength before PEC rounding");
-  await expect(page.locator("#outcome-facts")).toContainText("2.64 kN");
-  await expect(page.locator("#outcome-facts")).toContainText("Rounded PEC strength used");
-  await expect(page.locator("#outcome-facts")).toContainText("48 kN");
-  await expect(page.getByRole("button", { name: "Help: why this assessment is incomplete" })).toHaveCount(0);
-
-  await multiple(page);
+test("formula strength below the lowest PEC option rounds up to it", async ({ page }) => {
   await add(page, "000000");
   await page.getByLabel("Pole 000000: Tip height above ground (m)", { exact: true }).fill("9.6");
   await page.getByLabel("Pole 000000: Circumference at ground (mm)", { exact: true }).fill("500");
@@ -174,9 +113,13 @@ test("formula strength below the lowest PEC option rounds up to it in single and
   await pole.locator(":scope > summary").click();
   await expect(pole.getByRole("button", { name: "Help: why pole 000000 could not be assessed" })).toHaveCount(0);
   await expect(pole).toContainText("Excavation can proceed");
+  await expect(pole).toContainText("Calculated strength before PEC rounding");
+  await expect(pole).toContainText("2.64 kN");
+  await expect(pole).toContainText("Rounded PEC strength used");
+  await expect(pole).toContainText("48 kN");
 });
 
-test("measurement guides are available in both modes and the pole register fits without horizontal scrolling", async ({ page }) => {
+test("measurement guides are visible and the pole register fits without horizontal scrolling", async ({ page }) => {
   const expectedGuides = [
     ["How to measure tip height from ground", "https://checkmyheight.com/tree-height/"],
     ["Manual measuring guide", "https://sensazioni.org/utility-pole-height-measurement-guide"],
@@ -204,9 +147,6 @@ test("measurement guides are available in both modes and the pole register fits 
     expect(cards.map((card) => card.background)).toEqual(["rgb(255, 255, 255)", "rgb(255, 255, 255)"]);
     expect(Math.abs(cards[0]!.top - cards[1]!.top)).toBeLessThanOrEqual(1);
   }
-  await expectGuides("#measurement-guides-single");
-
-  await multiple(page);
   await expectGuides("#measurement-guides-batch");
   await add(page, "000000");
   const headers = page.locator(".pole-register thead th");
@@ -240,7 +180,6 @@ test("measurement guides are available in both modes and the pole register fits 
 
 test("removing a pole keeps the page position and uses a compact grey circular button", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 640 });
-  await multiple(page);
   for (const pole of ["000000", "000001", "000002", "000003"]) await add(page, pole);
   const remove = page.getByRole("button", { name: "Remove pole 000002", exact: true });
   const style = await remove.evaluate((element) => {
@@ -264,57 +203,24 @@ test("removing a pole keeps the page position and uses a compact grey circular b
   expect(Math.abs(await page.evaluate(() => window.scrollY) - before)).toBeLessThanOrEqual(2);
 });
 
-test("result message leads neutral detail sections in both modes", async ({ page }) => {
-  await page.locator("#pole-number").fill("000000");
-  await page.locator("#pole-number").press("Enter");
-  await singleMeasurements(page);
-  await page.locator("#criticality").selectOption("3");
-  await page.locator("#confirmation").check();
-  await page.locator("#calculate").click();
-  const sections = page.locator("#outcome-facts details");
-  await expect(sections.locator("summary")).toHaveText(["Site Measurements", "Pole Details", "Site Details", "Site Comparison", "Screening Answers for this pole"]);
-  await expect(page.locator("#outcome-guidance")).not.toContainText("Safety guidance");
-  const sectionHeaders = await sections.evaluateAll((elements) => elements.map((element) => {
-    const style = getComputedStyle(element.querySelector("summary")!);
-    return { background: style.backgroundColor, radius: style.borderRadius };
-  }));
-  expect(sectionHeaders.map((header) => header.background)).toEqual(Array(5).fill("rgb(248, 250, 252)"));
-  expect(sectionHeaders.map((header) => header.radius)).toEqual(Array(5).fill("7px"));
-  await expect(await sections.evaluateAll((elements) => elements.map((element) => getComputedStyle(element).backgroundColor)))
-    .toEqual(Array(5).fill("rgb(255, 255, 255)"));
-  const topGap = await page.locator("#results .outcome-content").evaluate((content) => {
-    const firstPanel = content.querySelector("#outcome-panel");
-    if (!firstPanel) throw new Error("Missing outcome panel.");
-    return firstPanel.getBoundingClientRect().top - content.getBoundingClientRect().top;
-  });
-  expect(topGap).toBe(16);
-  await expect(page.locator("#outcome-title")).toHaveText("Excavation can proceed");
-  await expect(page.locator("#outcome-guidance")).toContainText("This screening result is not final approval or permission to excavate.");
-  await expect(page.locator("#outcome-guidance")).toContainText("⚠");
-  await expect(page.locator("#soil-code")).toHaveCount(0);
-  const outcomeOrder = await page.locator("#outcome-panel").evaluate((panel) => [...panel.children].map((child) => child.id));
-  expect(outcomeOrder.indexOf("outcome-title")).toBeLessThan(outcomeOrder.indexOf("outcome-guidance"));
-  expect(outcomeOrder.indexOf("outcome-guidance")).toBeLessThan(outcomeOrder.indexOf("outcome-assessment"));
-  for (const open of await sections.evaluateAll((elements) => elements.map((element) => (element as HTMLDetailsElement).open))) {
-    expect(open).toBe(false);
-  }
-  await expect(page.locator("#outcome-facts").getByText("Tip height above ground", { exact: true })).toBeHidden();
-  const siteMeasurements = sections.filter({ hasText: "Site Measurements" });
-  await siteMeasurements.locator("summary").click();
-  await expect(page.locator("#outcome-facts").getByText("Tip height above ground", { exact: true })).toBeVisible();
-  await expect(siteMeasurements).not.toContainText("Inferred embedment depth");
-  await sections.locator("summary").filter({ hasText: "Pole Details" }).click();
-  await expect(page.locator("#outcome-facts").getByText("Soil code", { exact: true })).toBeVisible();
-
-  await multiple(page);
+test("result message leads neutral detail sections with guidance shown first", async ({ page }) => {
   await add(page, "000000");
   await measurements(page, "000000");
   await calculateBatch(page);
   const pole = page.locator('.batch-result[data-pole-number="000000"]');
   await pole.locator("summary").first().click();
   await expect(pole.locator(".batch-result-body > h3").first()).toHaveText("Excavation can proceed");
+  const guidance = pole.locator(".batch-result-body > .outcome-guidance");
+  await expect(guidance).toContainText("This screening result is not final approval or permission to excavate.");
+  await expect(guidance).toContainText("⚠");
+  const order = await pole.locator(".batch-result-body").evaluate((body) => [...body.children].map((child) => child.tagName));
+  expect(order.indexOf("H3")).toBeLessThan(order.indexOf("ASIDE"));
+  expect(order.indexOf("ASIDE")).toBeLessThan(order.indexOf("DETAILS"));
   const batchSections = pole.locator(".batch-result-body details");
   await expect(batchSections.locator("summary")).toHaveText(["Site Measurements", "Pole Details", "Site Details", "Site Comparison", "Screening Answers for this pole"]);
+  for (const open of await batchSections.evaluateAll((elements) => elements.map((element) => (element as HTMLDetailsElement).open))) {
+    expect(open).toBe(false);
+  }
   const batchHeaders = await batchSections.evaluateAll((elements) => elements.map((element) => {
     const style = getComputedStyle(element.querySelector("summary")!);
     return { background: style.backgroundColor, radius: style.borderRadius };
@@ -323,6 +229,9 @@ test("result message leads neutral detail sections in both modes", async ({ page
   expect(batchHeaders.map((header) => header.radius)).toEqual(Array(5).fill("7px"));
   await expect(await batchSections.evaluateAll((elements) => elements.map((element) => getComputedStyle(element).backgroundColor)))
     .toEqual(Array(5).fill("rgb(255, 255, 255)"));
+  await expect(pole.getByText("Tip height above ground", { exact: true })).toBeHidden();
+  await batchSections.locator("summary").filter({ hasText: "Site Measurements" }).click();
+  await expect(pole.getByText("Tip height above ground", { exact: true })).toBeVisible();
   await expect(pole.getByText("Required before excavating", { exact: true })).toBeHidden();
   await batchSections.locator("summary").filter({ hasText: "Site Comparison" }).click();
   await expect(pole.getByText("Required before excavating", { exact: true })).toBeVisible();
@@ -331,17 +240,6 @@ test("result message leads neutral detail sections in both modes", async ({ page
 });
 
 test("entered values survive a refresh without restoring the declaration or contact details", async ({ page }) => {
-  await page.locator("#pole-number").fill("000000");
-  await page.locator("#pole-number").press("Enter");
-  await singleMeasurements(page, "9.65");
-  await page.locator("#criticality").selectOption("3");
-  await page.locator('input[name="acceptable-weather"][value=false]').locator("..").click();
-  await page.locator("#confirmation").check();
-  await page.locator("#calculate").click();
-  await expect(page.locator("#results")).toBeVisible();
-  await page.locator("#report-contractor-name").fill("Not saved");
-
-  await multiple(page);
   await add(page, "000001");
   await add(page, "000002");
   await measurements(page, "000002");
@@ -349,7 +247,8 @@ test("entered values survive a refresh without restoring the declaration or cont
   await group.getByText("No", { exact: true }).click();
   await group.getByLabel("Pole 000001", { exact: true }).check();
   await group.getByRole("button", { name: "Done" }).click();
-  await page.locator("#batch-confirmation").check();
+  await calculateBatch(page);
+  await page.locator("#report-contractor-name").fill("Not saved");
 
   await page.reload();
   await expect(page.locator("#data-status")).toContainText("Ready:");
@@ -364,41 +263,18 @@ test("entered values survive a refresh without restoring the declaration or cont
   await expect(group.getByLabel("Pole 000001", { exact: true })).toBeChecked();
   await expect(page.locator("#batch-confirmation")).not.toBeChecked();
   await expect(page.locator("#batch-results")).toBeHidden();
-
-  await single(page);
-  await expect(page.locator("#pole-number")).toHaveValue("000000");
-  await expect(page.locator("#pole-status")).toContainText("Selected pole 000000");
-  await expect(page.locator("#tip-height")).toHaveValue("9.65");
-  await expect(page.locator("#pole-disc-present-yes")).toBeChecked();
-  await expect(page.locator("#pole-disc-length")).toHaveValue("12");
-  await expect(page.locator("#pole-disc-strength")).toHaveValue("48");
-  await expect(page.locator("#criticality")).toHaveValue("3");
-  await expect(page.locator('input[name="acceptable-weather"][value=false]')).toBeChecked();
-  await expect(page.locator("#confirmation")).not.toBeChecked();
   await expect(page.locator("#report-contractor-name")).toHaveValue("");
-  await expect(page.locator("#results")).toBeHidden();
 
   await page.getByRole("button", { name: "Start over" }).click();
+  await expect(page.locator("#register-rows tr")).toHaveCount(0);
+  await expect(page.locator("#batch-confirmation")).toBeDisabled();
+  await expect(page.locator("#report-contractor-name")).toHaveValue("");
   await page.reload();
   await expect(page.locator("#data-status")).toContainText("Ready:");
-  await expect(page.locator("#single-mode")).toBeVisible();
-  await expect(page.locator("#pole-number")).toHaveValue("");
-  await expect(page.locator('input[name="acceptable-weather"][value=true]')).toBeChecked();
-  await multiple(page);
-  await expect(page.locator("#register-rows tr")).toHaveCount(2);
-  await expect(page.locator("#register-status")).toHaveClass(/sr-only/);
-  await page.getByRole("button", { name: "Start over" }).click();
-  await page.reload();
-  await expect(page.locator("#data-status")).toContainText("Ready:");
-  await multiple(page);
   await expect(page.locator("#register-rows tr")).toHaveCount(0);
 });
 
 test("saved drafts appear while data is loading, then are validated before use", async ({ page }) => {
-  await page.locator("#pole-number").fill("000000");
-  await page.locator("#pole-number").press("Enter");
-  await singleMeasurements(page, "9.65");
-  await multiple(page);
   await add(page, "000001");
   await measurements(page, "000001");
 
@@ -415,33 +291,20 @@ test("saved drafts appear while data is loading, then are validated before use",
     await expect(page.locator("#register-status")).toContainText("validat");
     await expect(page.getByLabel("Pole 000001: Tip height above ground (m)", { exact: true })).toBeDisabled();
     await expect(page.locator("#calculate")).toBeDisabled();
-    await single(page);
-    await expect(page.locator("#pole-number")).toHaveValue("000000");
-    await expect(page.locator("#tip-height")).toHaveValue("9.65");
-    await expect(page.locator("#pole-disc-length")).toHaveValue("12");
-    await expect(page.locator("#pole-status")).toContainText("validat");
-    await expect(page.locator("#tip-height")).toBeDisabled();
-    await page.locator('input[name="acceptable-weather"][value=false]').locator("..").click();
   } finally {
     release();
   }
   await expect(page.locator("#data-status")).toContainText("Ready:");
-  await expect(page.locator("#pole-disc-length")).toHaveValue("12");
-  await expect(page.locator("#tip-height")).toBeEnabled();
+  await expect(page.getByLabel("Pole 000001: Tip height above ground (m)", { exact: true })).toHaveValue("9.6");
+  await expect(page.getByLabel("Pole 000001: Tip height above ground (m)", { exact: true })).toBeEnabled();
   await page.reload();
   await expect(page.locator("#data-status")).toContainText("Ready:");
-  await expect(page.locator('input[name="acceptable-weather"][value=false]')).toBeChecked();
-  await multiple(page);
   await expect(page.getByLabel("Pole 000001: Tip height above ground (m)", { exact: true })).toHaveValue("9.6");
   await expect(page.getByLabel("Pole 000001: Tip height above ground (m)", { exact: true })).toBeEnabled();
   await page.unroute("**/data/poles.json", slowData);
 });
 
 test("saved details remain visible if data loading fails and restore on retry", async ({ page }) => {
-  await page.locator("#pole-number").fill("000000");
-  await page.locator("#pole-number").press("Enter");
-  await singleMeasurements(page, "9.65");
-  await multiple(page);
   await add(page, "000001");
   await measurements(page, "000001");
   const fail = async (route: Route): Promise<void> => { await route.fulfill({ status: 503, body: "Synthetic data failure" }); };
@@ -450,20 +313,14 @@ test("saved details remain visible if data loading fails and restore on retry", 
   await expect(page.locator("#data-status")).toContainText("Data loading failed:");
   await expect(page.getByLabel("Pole 000001: Tip height above ground (m)", { exact: true })).toHaveValue("9.6");
   await expect(page.getByLabel("Pole 000001: Tip height above ground (m)", { exact: true })).toBeDisabled();
-  await single(page);
-  await expect(page.locator("#tip-height")).toHaveValue("9.65");
-  await expect(page.locator("#tip-height")).toBeDisabled();
   await page.unroute("**/data/poles.json", fail);
   await page.locator("#retry").click();
   await expect(page.locator("#data-status")).toContainText("Ready:");
-  await expect(page.locator("#tip-height")).toHaveValue("9.65");
-  await expect(page.locator("#tip-height")).toBeEnabled();
-  await multiple(page);
   await expect(page.getByLabel("Pole 000001: Tip height above ground (m)", { exact: true })).toHaveValue("9.6");
+  await expect(page.getByLabel("Pole 000001: Tip height above ground (m)", { exact: true })).toBeEnabled();
 });
 
 test("saved poles missing from refreshed data are dropped with an accessible nonvisual notice", async ({ page }) => {
-  await multiple(page);
   await add(page, "000001");
   await add(page, "000002");
   await page.route("**/data/poles.json", async (route) => {
@@ -478,10 +335,8 @@ test("saved poles missing from refreshed data are dropped with an accessible non
 
 test("pole register removes redundant text and uses compact paste and mobile layouts", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await multiple(page);
   const search = page.locator("#batch-pole-number");
   await expect(search).toHaveAttribute("placeholder", "e.g. FF48002");
-  await expect(page.locator("#pole-number")).toHaveAttribute("placeholder", "e.g. FF48002");
   for (const id of ["batch-pole-help", "batch-pole-status", "register-status", "batch-measurement-help"]) {
     await expect(page.locator(`#${id}`)).toBeHidden();
   }
@@ -517,26 +372,8 @@ test("pole register removes redundant text and uses compact paste and mobile lay
   expect(headerBox.height).toBeLessThanOrEqual(40);
 });
 
-test("incomplete results explain the confirmed issue and actual lookup values in both modes", async ({ page }) => {
+test("incomplete results explain the confirmed issue and actual lookup values", async ({ page }) => {
   await loadDiagnosticPoles(page);
-  await assessDiagnosticSingle(page);
-  await expect(page.locator("#outcome-title")).toHaveText("Please consult Ausgrid");
-  await expect(page.locator("#outcome-diagnostic")).toContainText("No PEC record matches this combination of values.");
-  await expect(page.locator("#outcome-guidance")).toContainText("Do not treat an incomplete assessment as a pass");
-  const singleHelp = page.getByRole("button", { name: "Help: why this assessment is incomplete" });
-  const singlePanel = page.locator("#single-diagnostic-help");
-  await singleHelp.hover();
-  await expect(singlePanel).toBeVisible();
-  await expect(singlePanel).toContainText("12 m (on-site)");
-  await expect(singlePanel).toContainText("32 kN (on-site)");
-  await expect(singlePanel).toContainText("does not identify any single value");
-  await page.keyboard.press("Escape");
-  await expect(singlePanel).toBeHidden();
-  await singleHelp.focus();
-  await expect(singlePanel).toBeVisible();
-  await page.locator("#tip-height").fill("9.65");
-  await expect(singlePanel).toHaveCount(0);
-  await multiple(page);
   await add(page, "000000");
   await add(page, "000001");
   await measurements(page, "000000", "2.4", "12", "32");
@@ -548,10 +385,14 @@ test("incomplete results explain the confirmed issue and actual lookup values in
   await missingSoil.locator(":scope > summary").click();
   await expect(noMatch).toContainText("No PEC record matches this combination of values.");
   await expect(missingSoil).toContainText("The pole record has no soil code.");
+  await expect(noMatch).toContainText("Please consult Ausgrid");
+  await expect(noMatch).toContainText("Do not treat an incomplete assessment as a pass");
   const matchHelp = noMatch.getByRole("button", { name: "Help: why pole 000000 could not be assessed" });
   const soilHelp = missingSoil.getByRole("button", { name: "Help: why pole 000001 could not be assessed" });
   await matchHelp.click();
   await expect(page.locator("#batch-diagnostic-help-0")).toContainText("12 m (on-site)");
+  await expect(page.locator("#batch-diagnostic-help-0")).toContainText("32 kN (on-site)");
+  await expect(page.locator("#batch-diagnostic-help-0")).toContainText("does not identify any single value");
   await soilHelp.click();
   await expect(page.locator("#batch-diagnostic-help-0")).toBeHidden();
   await expect(page.locator("#batch-diagnostic-help-1")).toBeVisible();
@@ -573,23 +414,19 @@ test("incomplete details remain available without native popovers", async ({ pag
     Object.defineProperty(HTMLElement.prototype, "showPopover", { value: undefined, configurable: true });
   });
   await loadDiagnosticPoles(page);
-  await assessDiagnosticSingle(page);
-  await expect(page.locator("#single-diagnostic-help")).toBeVisible();
-  await expect(page.locator("#single-diagnostic-help")).toContainText("12 m (on-site)");
-  await expect(page.locator('[data-help="single-diagnostic-help"]')).toBeHidden();
-  await multiple(page);
   await add(page, "000001");
   await measurements(page, "000001");
   await calculateBatch(page);
   await page.locator('.batch-result[data-pole-number="000001"] > summary').click();
   await expect(page.locator("#batch-diagnostic-help-0")).toBeVisible();
   await expect(page.locator("#batch-diagnostic-help-0")).toContainText("soil code");
+  await expect(page.locator('[data-help="batch-diagnostic-help-0"]')).toBeHidden();
 });
 
 test("shared help supports hover, focus and dismissal without submitting the form", async ({ page }) => {
   await expect(page.locator(".notice")).toHaveText("All requests require submission to Ausgrid and approval to authorise excavation.");
-  const trigger = page.getByRole("button", { name: "Help: Assessment mode", exact: true });
-  const panel = page.locator("#mode-help");
+  const trigger = page.getByRole("button", { name: "Help: Pole register", exact: true });
+  const panel = page.locator("#register-help");
   await expect(panel).toBeHidden();
   await trigger.hover();
   await expect(panel).toBeVisible();
@@ -626,54 +463,46 @@ test("shared help supports hover, focus and dismissal without submitting the for
   await page.evaluate(() => window.scrollBy(0, 120));
   await expect(panel).toBeHidden();
   await expect(page.locator("#form-error")).toBeHidden();
-  await expect(page.locator("#confirmation")).not.toBeChecked();
+  await expect(page.locator("#batch-confirmation")).not.toBeChecked();
 });
 
-test("help fits the viewport in both modes and essential guidance stays visible", async ({ page }, testInfo) => {
-  const modeHelp = page.getByRole("button", { name: "Help: Assessment mode", exact: true });
+test("help fits the viewport across breakpoints and essential guidance stays visible", async ({ page }, testInfo) => {
   const dataHelp = page.getByRole("button", { name: "Help: Data status", exact: true });
-  for (const mode of ["single", "multiple"] as const) {
-    if (mode === "multiple") await multiple(page);
-    for (const width of [320, 390, 768, 1024, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
-      for (const [trigger, id] of [[modeHelp, "mode-help"], [dataHelp, "data-help"]] as const) {
-        await trigger.click();
-        const panel = page.locator(`#${id}`);
-        await expect(panel).toBeVisible();
-        const box = await panel.boundingBox();
-        if (!box) throw new Error("Missing help panel.");
-        expect(box.x).toBeGreaterThanOrEqual(0);
-        expect(box.y).toBeGreaterThanOrEqual(0);
-        expect(box.x + box.width).toBeLessThanOrEqual(width);
-        expect(box.y + box.height).toBeLessThanOrEqual(900);
-        if (id === "data-help" && (width === 390 || width === 1440)) {
-          await page.screenshot({ path: testInfo.outputPath(`help-${mode}-${width}.png`) });
-        }
-        await page.keyboard.press("Escape");
+  const registerHelp = page.getByRole("button", { name: "Help: Pole register", exact: true });
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [trigger, id] of [[dataHelp, "data-help"], [registerHelp, "register-help"]] as const) {
+      await trigger.click();
+      const panel = page.locator(`#${id}`);
+      await expect(panel).toBeVisible();
+      const box = await panel.boundingBox();
+      if (!box) throw new Error("Missing help panel.");
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      expect(box.y + box.height).toBeLessThanOrEqual(900);
+      if (id === "data-help" && (width === 390 || width === 1440)) {
+        await page.screenshot({ path: testInfo.outputPath(`help-${width}.png`) });
       }
-      expect(await modeHelp.evaluate((button) => getComputedStyle(button).fontSize))
-        .toBe(await dataHelp.evaluate((button) => getComputedStyle(button).fontSize));
-      expect(await page.locator("#mode-help").evaluate((panel) => getComputedStyle(panel).fontSize))
-        .toBe(await page.locator("#data-help").evaluate((panel) => getComputedStyle(panel).fontSize));
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
-    }
-    for (const id of mode === "single" ? ["pole-help"] : ["batch-pole-help", "batch-measurement-help"]) {
-      await expect(page.locator(`#${id}`)).toBeHidden();
-      await page.locator(`button[data-help="${id}"]`).click();
-      await expect(page.locator(`#${id}`)).toBeVisible();
       await page.keyboard.press("Escape");
     }
-    if (mode === "single") await expect(page.locator("#measurement-help")).toBeVisible();
-    await expect(page.locator("#data-status")).toContainText("Ready:");
+    expect(await dataHelp.evaluate((button) => getComputedStyle(button).fontSize))
+      .toBe(await registerHelp.evaluate((button) => getComputedStyle(button).fontSize));
+    expect(await page.locator("#data-help").evaluate((panel) => getComputedStyle(panel).fontSize))
+      .toBe(await page.locator("#register-help").evaluate((panel) => getComputedStyle(panel).fontSize));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   }
+  for (const id of ["batch-pole-help", "batch-measurement-help"]) {
+    await expect(page.locator(`#${id}`)).toBeHidden();
+    await page.locator(`button[data-help="${id}"]`).click();
+    await expect(page.locator(`#${id}`)).toBeVisible();
+    await page.keyboard.press("Escape");
+  }
+  await expect(page.locator("#data-status")).toContainText("Ready:");
   await page.getByRole("button", { name: "Help: Conditions for all poles", exact: true }).click();
   await expect(page.locator("#batch-criteria-help")).toBeVisible();
-  await single(page);
-  await expect(page.locator("#batch-criteria-help")).toBeHidden();
-  await page.getByRole("button", { name: "Help: Measurements and options", exact: true }).click();
-  await expect(page.locator("#measurements-help")).toBeVisible();
   await page.getByRole("button", { name: "Start over" }).click();
-  await expect(page.locator("#measurements-help")).toBeHidden();
+  await expect(page.locator("#batch-criteria-help")).toBeHidden();
 });
 
 test("explanatory text remains available without native popover support", async ({ page }) => {
@@ -682,18 +511,17 @@ test("explanatory text remains available without native popover support", async 
   });
   await page.reload();
   await expect(page.locator("#data-status")).toContainText("Ready:");
-  await expect(page.locator("#mode-help")).toBeVisible();
-  await expect(page.locator("#mode-help")).toContainText("Each mode keeps its own draft");
-  await expect(page.locator('[data-help="mode-help"]')).toBeHidden();
-  await multiple(page);
+  await expect(page.locator("#register-help")).toBeVisible();
+  await expect(page.locator("#register-help")).toContainText("Select a suggestion to add a pole immediately");
+  await expect(page.locator('[data-help="register-help"]')).toBeHidden();
   await expect(page.locator("#batch-criteria-help")).toBeVisible();
 });
 
 test.describe("touch help", () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 900 } });
   test("a first tap opens help, a second closes it, and outside taps dismiss it", async ({ page }) => {
-    const trigger = page.getByRole("button", { name: "Help: Assessment mode", exact: true });
-    const panel = page.locator("#mode-help");
+    const trigger = page.getByRole("button", { name: "Help: Pole register", exact: true });
+    const panel = page.locator("#register-help");
     await trigger.tap();
     await expect(panel).toBeVisible();
     await trigger.tap();
@@ -706,50 +534,17 @@ test.describe("touch help", () => {
   });
   test("incomplete assessment details open and close on tap", async ({ page }) => {
     await loadDiagnosticPoles(page);
-    await assessDiagnosticSingle(page);
-    const trigger = page.getByRole("button", { name: "Help: why this assessment is incomplete" });
-    const panel = page.locator("#single-diagnostic-help");
+    await add(page, "000001");
+    await measurements(page, "000001");
+    await calculateBatch(page);
+    await page.locator('.batch-result[data-pole-number="000001"] > summary').click();
+    const trigger = page.getByRole("button", { name: "Help: why pole 000001 could not be assessed" });
+    const panel = page.locator("#batch-diagnostic-help-0");
     await trigger.tap();
     await expect(panel).toBeVisible();
     await trigger.tap();
     await expect(panel).toBeHidden();
   });
-});
-
-test("single-pole autocomplete, validation and a genuine PDF download still work", async ({ page }) => {
-  await expect(page.getByRole("radio", { name: "Single pole", exact: true })).toBeChecked();
-  const input = page.locator("#pole-number");
-  await input.fill("000");
-  await expect(page.locator("#pole-matches [role=option]")).toHaveCount(20);
-  await page.getByRole("button", { name: "More matches", exact: true }).click();
-  await expect(page.locator("#pole-matches [role=option]").first()).toHaveText("000020");
-  await input.press("ArrowDown");
-  await input.press("Enter");
-  await expect(input).toHaveValue("000020");
-  await expect(page.locator("#tip-height")).toBeFocused();
-  await input.fill("07");
-  await input.press("Enter");
-  await expect(page.locator("#pole-status")).toContainText("Selected pole 07.");
-  await singleMeasurements(page);
-  await page.locator("#occurrence").selectOption("Generally");
-  await page.locator("#criticality").selectOption("3");
-  await page.locator("#calculate").click();
-  await expect(page.locator("#form-error")).toContainText("Confirm");
-  await page.locator("#confirmation").check();
-  await page.locator("#calculate").click();
-  await expect(page.locator("#outcome-title")).toHaveText("Excavation can proceed");
-  await page.getByRole("checkbox", { name: "Voltage test before contact" }).check();
-  await expect(page.locator("#outcome-title")).toHaveText("Excavation can proceed");
-  await page.locator("#report-contractor-name").fill("Synthetic Contractor");
-  await page.locator("#report-company-name").fill("Example Civil");
-  await page.locator("#report-contact-email").fill("contractor@example.test");
-  const downloadPromise = page.waitForEvent("download");
-  await page.locator("#download-report").click();
-  const download = await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/^TEA Results Example Civil \d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z\.pdf$/);
-  const path = await download.path();
-  if (!path) throw new Error("PDF download has no local path.");
-  expect((await readFile(path)).subarray(0, 5).toString()).toBe("%PDF-");
 });
 
 test("pole disc measurements are used and stored SAP values are never fallbacks", async ({ page }) => {
@@ -764,20 +559,6 @@ test("pole disc measurements are used and stored SAP values are never fallbacks"
   });
   await page.reload();
   await expect(page.locator("#data-status")).toContainText("Ready:");
-  await page.locator("#pole-number").fill("000000");
-  await page.locator("#pole-number").press("Enter");
-  await singleMeasurements(page, "9.6", "12", "32");
-  await page.locator("#criticality").selectOption("3");
-  await page.locator("#confirmation").check();
-  await page.locator("#calculate").click();
-  await expect(page.locator("#outcome-facts")).toContainText("12 m (pole disc)");
-  await expect(page.locator("#outcome-facts")).toContainText("32 kN (8 kN working)");
-  await page.getByRole("group", { name: "Pole disc present?" }).getByText("No", { exact: true }).click();
-  await page.locator("#calculate").click();
-  await expect(page.locator("#outcome-title")).toHaveText("Review the information");
-  await page.getByRole("button", { name: "Help: why this assessment is incomplete" }).click();
-  await expect(page.locator("#single-diagnostic-help")).toContainText("Circumference at ground level");
-  await multiple(page);
   await add(page, "000000");
   await measurements(page, "000000", "2.4", "12", "32");
   await calculateBatch(page);
@@ -802,22 +583,6 @@ test("new poles default occurrence and criticality while allowing independent ed
   });
   await page.reload();
   await expect(page.locator("#data-status")).toContainText("Ready:");
-  await page.locator("#pole-number").fill("000000");
-  await page.locator("#pole-number").press("Enter");
-  await expect(page.locator("#occurrence")).toHaveValue("Generally");
-  expect(await page.locator("#occurrence option").evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value)))
-    .toEqual(["Crests & Upper Slopes", "Drainage", "Generally"]);
-  await expect(page.locator("#criticality")).toHaveValue("2");
-  expect(await page.locator("#criticality option").evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value)))
-    .toEqual(["1", "2", "3"]);
-  await singleMeasurements(page);
-  await page.locator("#confirmation").check();
-  await page.locator("#calculate").click();
-  await expect(page.locator("#outcome-title")).toHaveText("Excavation can proceed");
-  await page.locator("#occurrence").selectOption("Drainage");
-  await page.locator("#criticality").selectOption("3");
-  await expect(page.locator("#results")).toBeHidden();
-  await multiple(page);
   await add(page, "000000");
   const firstOccurrence = page.getByLabel("Pole 000000: Occurrence (required)", { exact: true });
   const firstCriticality = page.getByLabel("Pole 000000: Criticality (required)", { exact: true });
@@ -839,37 +604,17 @@ test("new poles default occurrence and criticality while allowing independent ed
     await expect(page.getByLabel(`Pole ${pole}: Occurrence (required)`, { exact: true })).toHaveValue("Generally");
     await expect(page.getByLabel(`Pole ${pole}: Criticality (required)`, { exact: true })).toHaveValue("2");
   }
-  await single(page);
-  await expect(page.locator("#occurrence")).toHaveValue("Drainage");
-  await expect(page.locator("#criticality")).toHaveValue("3");
-  await page.locator("#pole-number").fill("000001");
-  await page.locator("#pole-number").press("Enter");
-  await expect(page.locator("#occurrence")).toHaveValue("Generally");
-  await expect(page.locator("#criticality")).toHaveValue("2");
 
   await page.evaluate(() => {
-    for (const [key, multiple] of [["excavation-assessment:single-draft", false], ["excavation-assessment:multiple-draft", true]] as const) {
-      const saved = JSON.parse(localStorage.getItem(key)!);
-      const values = multiple ? saved.draft.rows[0].values : saved.draft.values;
-      values.occurrence = "Occasionally";
-      values.criticality = "7";
-      values.poleDiscLengthM = "999";
-      localStorage.setItem(key, JSON.stringify(saved));
-    }
+    const saved = JSON.parse(localStorage.getItem("excavation-assessment:multiple-draft")!);
+    const values = saved.draft.rows[0].values;
+    values.occurrence = "Occasionally";
+    values.criticality = "7";
+    values.poleDiscLengthM = "999";
+    localStorage.setItem("excavation-assessment:multiple-draft", JSON.stringify(saved));
   });
   await page.reload();
   await expect(page.locator("#data-status")).toContainText("Ready:");
-  await expect(page.locator("#occurrence")).toHaveValue("");
-  await expect(page.locator("#criticality")).toHaveValue("");
-  await expect(page.locator("#pole-disc-length")).toHaveValue("");
-  await expect(page.locator("#pole-status")).toContainText("Saved occurrence is no longer available");
-  await expect(page.locator("#pole-status")).toContainText("Saved criticality is no longer available");
-  await expect(page.locator("#pole-status")).toContainText("Saved pole length is no longer available");
-  await page.locator("#occurrence").selectOption("Drainage");
-  await page.locator("#criticality").selectOption("3");
-  await expect(page.locator("#occurrence")).toHaveValue("Drainage");
-  await expect(page.locator("#criticality")).toHaveValue("3");
-  await multiple(page);
   await expect(page.getByLabel("Pole 000000: Occurrence (required)", { exact: true })).toHaveValue("");
   await expect(page.getByLabel("Pole 000000: Criticality (required)", { exact: true })).toHaveValue("");
   await expect(page.getByLabel("Pole 000000: Pole length on disc (m)", { exact: true })).toHaveValue("");
@@ -904,25 +649,25 @@ test("no-disc timber form infers length and strength from height, circumference 
   });
   await page.reload();
   await expect(page.locator("#data-status")).toContainText("Ready:");
-  await page.locator("#pole-number").fill("000000");
-  await page.locator("#pole-number").press("Enter");
-  await page.locator("#tip-height").fill("9.6");
-  await page.locator("#circumference").fill("900");
-  await page.locator("#species").selectOption("TEST");
-  await page.locator("#confirmation").check();
-  await page.locator("#calculate").click();
-  await expect(page.locator("#outcome-title")).toHaveText("Excavation can proceed");
-  await expect(page.locator("#outcome-facts")).toContainText("12 m (estimated from tip height)");
-  await expect(page.locator("#outcome-facts")).toContainText("2.4 m");
-  await expect(page.locator("#outcome-facts")).toContainText("20 kN (5 kN working)");
-  await expect(page.locator("#outcome-facts")).toContainText("NS220 timber formula (f'b S1)");
-  await expect(page.locator("#outcome-facts")).toContainText("Calculated strength before PEC rounding");
-  await expect(page.locator("#outcome-facts")).toContainText("19.24 kN");
-  await expect(page.locator("#outcome-facts")).toContainText("Rounded PEC strength used");
-  await expect(page.locator("#outcome-facts")).toContainText("20 kN");
+  await add(page, "000000");
+  await page.getByLabel("Pole 000000: Tip height above ground (m)", { exact: true }).fill("9.6");
+  await page.getByLabel("Pole 000000: Circumference at ground (mm)", { exact: true }).fill("900");
+  await page.getByLabel("Pole 000000: Pole species (optional)", { exact: true }).selectOption("TEST");
+  await calculateBatch(page);
+  const pole = page.locator('.batch-result[data-pole-number="000000"]');
+  await pole.locator(":scope > summary").click();
+  await expect(pole).toContainText("Excavation can proceed");
+  await expect(pole).toContainText("12 m (estimated from tip height)");
+  await expect(pole).toContainText("2.4 m");
+  await expect(pole).toContainText("20 kN (5 kN working)");
+  await expect(pole).toContainText("NS220 timber formula (f'b S1)");
+  await expect(pole).toContainText("Calculated strength before PEC rounding");
+  await expect(pole).toContainText("19.24 kN");
+  await expect(pole).toContainText("Rounded PEC strength used");
+  await expect(pole).toContainText("20 kN");
 });
 
-test("missing default occurrence is visible and requires a selection in both modes", async ({ page }) => {
+test("missing default occurrence is visible and produces an incomplete result until selected", async ({ page }) => {
   await page.route("**/data/pec-*.json", async (route) => {
     const filename = new URL(route.request().url()).pathname.split("/").pop();
     const material = poleMaterials.find((value) => pecDatasetFiles[value] === filename);
@@ -931,22 +676,17 @@ test("missing default occurrence is visible and requires a selection in both mod
   });
   await page.reload();
   await expect(page.locator("#data-status")).toContainText("Ready:");
-  await page.locator("#pole-number").fill("000000");
-  await page.locator("#pole-number").press("Enter");
-  await expect(page.locator("#occurrence")).toHaveValue("");
-  await expect(page.locator("#criticality")).toHaveValue("2");
-  await expect(page.locator("#pole-status")).toContainText("Generally is unavailable");
-  await singleMeasurements(page);
-  await page.locator("#confirmation").check();
-  await page.locator("#calculate").click();
-  await expect(page.locator("#form-error")).toContainText("occurrence");
-  await page.locator("#occurrence").selectOption("Drainage");
-  await expect(page.locator("#occurrence")).toHaveValue("Drainage");
-  await multiple(page);
   await add(page, "000000");
   await expect(page.getByLabel("Pole 000000: Occurrence (required)", { exact: true })).toHaveValue("");
   await expect(page.getByLabel("Pole 000000: Criticality (required)", { exact: true })).toHaveValue("2");
   await expect(page.locator("#register-status")).toContainText("Generally is unavailable");
+  await page.getByRole("group", { name: "Pole 000000: Pole disc?" }).getByText("Yes", { exact: true }).click();
+  await page.getByLabel("Pole 000000: Tip height above ground (m)", { exact: true }).fill("9.6");
+  await page.getByLabel("Pole 000000: Pole length on disc (m)", { exact: true }).selectOption("12");
+  await page.getByLabel("Pole 000000: Pole disc strength (kN)", { exact: true }).selectOption("48");
+  await calculateBatch(page);
+  const pole = page.locator('.batch-result[data-pole-number="000000"]');
+  await expect(pole).toContainText("Review the information");
   await page.getByLabel("Pole 000000: Occurrence (required)", { exact: true }).selectOption("Drainage");
   await expect(page.getByLabel("Pole 000000: Occurrence (required)", { exact: true })).toHaveValue("Drainage");
   await page.locator("#batch-paste summary").click();
@@ -958,40 +698,7 @@ test("missing default occurrence is visible and requires a selection in both mod
   await expect(page.locator("#register-status")).toContainText("Generally is unavailable");
 });
 
-test("modes retain separate drafts, invalidate results and reset only the active mode", async ({ page }) => {
-  await page.locator("#pole-number").fill("000000");
-  await page.locator("#pole-number").press("Enter");
-  await singleMeasurements(page, "9.65");
-  await page.locator('input[name="pole-not-condemned"][value=false]').locator("..").click();
-  await page.locator("#confirmation").check();
-  await page.locator("#calculate").click();
-  await expect(page.locator("#results")).toBeVisible();
-  await page.locator("#report-contractor-name").fill("Keep this draft");
-  await multiple(page);
-  await expect(page.locator("#results")).toBeHidden();
-  await add(page, "000001");
-  await measurements(page, "000001");
-  await calculateBatch(page);
-  await single(page);
-  await expect(page.locator("#batch-results")).toBeHidden();
-  await expect(page.locator("#tip-height")).toHaveValue("9.65");
-  await expect(page.locator("#confirmation")).toBeChecked();
-  await expect(page.locator("#report-contractor-name")).toHaveValue("Keep this draft");
-  await expect(page.locator('input[name="pole-not-condemned"][value=false]')).toBeChecked();
-  await expect(page.locator("#results")).toBeHidden();
-  await page.getByRole("button", { name: "Start over" }).click();
-  await expect(page.locator("#pole-number")).toHaveValue("");
-  await multiple(page);
-  await expect(page.locator("#register-rows tr")).toHaveCount(1);
-  await expect(page.getByLabel("Pole 000001: Tip height above ground (m)", { exact: true })).toHaveValue("9.6");
-  await expect(page.locator("#batch-confirmation")).toBeChecked();
-  await page.getByRole("button", { name: "Start over" }).click();
-  await expect(page.locator("#register-rows tr")).toHaveCount(0);
-  await expect(page.locator("#batch-confirmation")).toBeDisabled();
-});
-
 test("shared questions synchronize exceptions, disclosures and the report-wide review", async ({ page }) => {
-  await multiple(page);
   await add(page, "000000");
   await add(page, "000001");
   const weather = question(page, "acceptable-weather");
@@ -1020,12 +727,9 @@ test("shared questions synchronize exceptions, disclosures and the report-wide r
   await weather.getByText("Yes", { exact: true }).click();
   await expect(weather.getByLabel("Pole 000001", { exact: true })).not.toBeChecked();
   await expect(question(page, "pole-not-condemned").getByRole("radio", { name: "Yes", exact: true })).toBeChecked();
-  await single(page);
-  await expect(page.locator('input[name="acceptable-weather"][value=true]')).toBeChecked();
 });
 
 test("clicking a suggestion adds it immediately, hides registered poles and restores removed poles", async ({ page }) => {
-  await multiple(page);
   const search = page.locator("#batch-pole-number");
   const suggestions = page.locator("#batch-pole-matches");
   await search.fill("000");
@@ -1047,7 +751,6 @@ test("clicking a suggestion adds it immediately, hides registered poles and rest
 });
 
 test("pasted pole review adds only ready entries and preserves existing assessment data", async ({ page }) => {
-  await multiple(page);
   await add(page, "000000");
   await measurements(page, "000000");
   const group = question(page, "pole-not-condemned");
@@ -1085,8 +788,6 @@ test("pasted pole review adds only ready entries and preserves existing assessme
   await expect(group.getByLabel("Pole 000001", { exact: true })).not.toBeChecked();
   await expect(page.locator("#batch-paste-status")).toContainText("Added 2 poles. 4 entries were not added.");
   await expect(page.locator("#batch-paste-review")).toContainText("Line 3: 1 - Not found");
-  await single(page);
-  await multiple(page);
   await expect(input).toHaveValue("000001\n000002\n1\n000001\n000000\n000003\tother");
   await page.getByRole("button", { name: "Start over" }).click();
   await expect(input).toHaveValue("");
@@ -1094,7 +795,6 @@ test("pasted pole review adds only ready entries and preserves existing assessme
 });
 
 test("pasted list requires a fresh check and respects remaining capacity", async ({ page }) => {
-  await multiple(page);
   await page.locator("#batch-paste summary").click();
   const input = page.locator("#batch-paste-input");
   await input.fill("000001\n000002");
@@ -1122,7 +822,6 @@ test("pasted list requires a fresh check and respects remaining capacity", async
 });
 
 test("Yes collapses the exception panel even when Yes was already selected", async ({ page }) => {
-  await multiple(page);
   await add(page, "000000");
   const group = question(page, "acceptable-weather");
   await group.getByText("No", { exact: true }).click();
@@ -1140,7 +839,6 @@ test("Yes collapses the exception panel even when Yes was already selected", asy
 });
 
 test("mixed outcomes use all poles in the summary, retain individual answers and clear on edits", async ({ page }, testInfo) => {
-  await multiple(page);
   for (let index = 0; index < 5; index += 1) {
     const pole = String(index).padStart(6, "0");
     await add(page, pole);
@@ -1203,7 +901,6 @@ test("mixed outcomes use all poles in the summary, retain individual answers and
 });
 
 test("register additions/removals preserve other exceptions and material-specific fields", async ({ page }) => {
-  await multiple(page);
   await add(page, "000000");
   await add(page, "900001");
   await expect(page.getByLabel("Pole 000000: Pole length on disc (m)", { exact: true }).locator("option")).toHaveText(["12"]);
@@ -1225,7 +922,6 @@ test("register additions/removals preserve other exceptions and material-specifi
 
 test("registered poles stay out of search and the row limit prevents further additions", async ({ page }) => {
   test.setTimeout(120_000);
-  await multiple(page);
   await page.locator("#calculate").click();
   await expect(page.locator("#form-error")).toContainText("Add at least one");
   await page.locator("#batch-pole-number").fill("000");
@@ -1250,62 +946,7 @@ test("registered poles stay out of search and the row limit prevents further add
   await expect(page.locator("#register-rows tr")).toHaveCount(batchAssessmentPolicy.maximumPoles);
 });
 
-test("switching modes cancels an in-flight PDF without preventing a later single-pole report", async ({ page }) => {
-  let release: () => void = () => { throw new Error("PDF route has not started."); };
-  const blocked = new Promise<void>((resolve) => { release = resolve; });
-  await page.route("**/pdf-report.ts", async (route) => {
-    await blocked;
-    await route.fulfill({
-      contentType: "application/javascript",
-      body: 'document.body.dataset.pdfModuleLoaded = "yes"; export function downloadAssessmentPdf() { document.body.dataset.pdfCalls = String(Number(document.body.dataset.pdfCalls ?? 0) + 1); }',
-    });
-  });
-  await page.locator('input[name="pole-not-condemned"][value=false]').locator("..").click();
-  await page.locator("#confirmation").check();
-  await page.locator("#calculate").click();
-  await page.locator("#report-contractor-name").fill("Synthetic Contractor");
-  await page.locator("#report-contact-email").fill("contractor@example.test");
-  const requested = page.waitForRequest("**/pdf-report.ts");
-  await page.locator("#download-report").click();
-  await requested;
-  await multiple(page);
-  release();
-  await page.waitForFunction(() => document.body.dataset.pdfModuleLoaded === "yes");
-  await expect(page.locator("body")).not.toHaveAttribute("data-pdf-calls");
-  await single(page);
-  await page.locator("#calculate").click();
-  await page.locator("#download-report").click();
-  await expect(page.locator("body")).toHaveAttribute("data-pdf-calls", "1");
-});
-
-test("report contacts keep separate mode drafts and Start over clears only the active contacts", async ({ page }) => {
-  await page.locator('input[name="pole-not-condemned"][value=false]').locator("..").click();
-  await page.locator("#confirmation").check();
-  await page.locator("#calculate").click();
-  await page.locator("#report-contractor-name").fill("Single draft");
-  await multiple(page);
-  await add(page, "000000");
-  await measurements(page, "000000");
-  await calculateBatch(page);
-  await expect(page.locator("#report-contractor-name")).toHaveValue("");
-  await page.locator("#report-contractor-name").fill("Batch draft");
-  await single(page);
-  await page.locator("#calculate").click();
-  await expect(page.locator("#report-contractor-name")).toHaveValue("Single draft");
-  await multiple(page);
-  await calculateBatch(page);
-  await expect(page.locator("#report-contractor-name")).toHaveValue("Batch draft");
-  await page.getByRole("button", { name: "Start over", exact: true }).click();
-  await add(page, "000000");
-  await measurements(page, "000000");
-  await calculateBatch(page);
-  await expect(page.locator("#report-contractor-name")).toHaveValue("");
-  await single(page);
-  await page.locator("#calculate").click();
-  await expect(page.locator("#report-contractor-name")).toHaveValue("Single draft");
-});
-
-for (const action of ["measurement", "contact", "mode", "reset"] as const) {
+for (const action of ["measurement", "contact", "reset"] as const) {
   test(`batch PDF pending import is cancelled by ${action} changes and can be retried`, async ({ page }) => {
     let release = (): void => { throw new Error("Missing pending PDF import."); };
     const blocked = new Promise<void>((resolve) => { release = resolve; });
@@ -1316,7 +957,6 @@ for (const action of ["measurement", "contact", "mode", "reset"] as const) {
         body: 'document.body.dataset.pdfModuleLoaded = "yes"; export function downloadBatchAssessmentPdf() { document.body.dataset.pdfCalls = String(Number(document.body.dataset.pdfCalls ?? 0) + 1); }',
       });
     });
-    await multiple(page);
     await add(page, "000000");
     await measurements(page, "000000");
     await calculateBatch(page);
@@ -1327,12 +967,10 @@ for (const action of ["measurement", "contact", "mode", "reset"] as const) {
     await requested;
     if (action === "measurement") await measurements(page, "000000", "2.5");
     if (action === "contact") await page.locator("#report-contractor-name").fill("Changed contact");
-    if (action === "mode") await single(page);
     if (action === "reset") await page.getByRole("button", { name: "Start over", exact: true }).click();
     release();
     await page.waitForFunction(() => document.body.dataset.pdfModuleLoaded === "yes");
     await expect(page.locator("body")).not.toHaveAttribute("data-pdf-calls");
-    if (action === "mode") await multiple(page);
     if (action === "reset") {
       await add(page, "000000");
       await measurements(page, "000000");
@@ -1346,7 +984,6 @@ for (const action of ["measurement", "contact", "mode", "reset"] as const) {
 }
 
 test("register and expanded questions fit phones, tablets and desktop without page overflow", async ({ page }, testInfo) => {
-  await multiple(page);
   await add(page, "000000");
   await add(page, "000001");
   await measurements(page, "000000");
@@ -1371,7 +1008,7 @@ test("register and expanded questions fit phones, tablets and desktop without pa
     const aboutBox = await page.locator("#scope-card").boundingBox();
     const dataBox = await page.locator("#data-card").boundingBox();
     if (!beforeBox || !questionBox || !actionsBox || !aboutBox || !dataBox) throw new Error("Missing responsive layout region.");
-    if (width <= 900) expect(beforeBox.y).toBeGreaterThanOrEqual(actionsBox.y + actionsBox.height);
+    if (width <= 900) expect(actionsBox.y + actionsBox.height).toBeLessThanOrEqual(beforeBox.y + 1);
     else {
       expect(beforeBox.x).toBeGreaterThan(questionBox.x + questionBox.width);
       expect(Math.abs(beforeBox.y - questionBox.y)).toBeLessThanOrEqual(1);
@@ -1392,70 +1029,36 @@ test("register and expanded questions fit phones, tablets and desktop without pa
   }
 });
 
-test("About panel stays under Data status in single mode and aligns with multiple questions", async ({ page }) => {
-  for (const mode of ["single", "multiple"] as const) {
-    if (mode === "multiple") {
-      await multiple(page);
-      await add(page, "000000");
-    }
-    await page.setViewportSize({ width: 1440, height: 900 });
-    const aboutBox = await page.locator("#scope-card").boundingBox();
-    if (!aboutBox) throw new Error("Missing About panel.");
-    if (mode === "single") {
-      const dataBox = await page.locator("#data-card").boundingBox();
-      if (!dataBox) throw new Error("Missing Data status panel.");
-      expect(aboutBox.y).toBeGreaterThanOrEqual(dataBox.y + dataBox.height);
-      expect(Math.abs(aboutBox.x - dataBox.x)).toBeLessThanOrEqual(1);
-      expect(Math.abs(aboutBox.width - dataBox.width)).toBeLessThanOrEqual(1);
-    } else {
-      const questionBox = await page.locator("#batch-question-column").boundingBox();
-      if (!questionBox) throw new Error("Missing multiple-pole questions.");
-      const bottomDifference = Math.abs(aboutBox.y + aboutBox.height - questionBox.y - questionBox.height);
-      expect(bottomDifference, `multiple About/question bottom-edge difference: ${bottomDifference}px`).toBeLessThanOrEqual(1);
-    }
-
-    await page.setViewportSize({ width: 390, height: 844 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
-    expect(await page.locator("#scope-card").isVisible()).toBe(true);
-  }
-});
-
-test("question text is vertically centered with controls in both modes", async ({ page }) => {
-  for (const mode of ["single", "multiple"] as const) {
-    if (mode === "multiple") {
-      await multiple(page);
-      await add(page, "000000");
-    }
-    for (const width of [1440, 768, 390]) {
-      await page.setViewportSize({ width, height: 900 });
-      const positions = await page.locator(`#${mode === "single" ? "single" : "batch"}-mode .question`).evaluateAll((groups) => groups.map((group) => {
-        const text = group.querySelector("legend > span:last-child");
-        const number = group.querySelector(".question-number");
-        const controls = group.querySelector(".batch-question-controls, .question-options");
-        if (!text || !number || !controls) throw new Error("Missing question layout elements.");
-        const textBox = text.getBoundingClientRect();
-        const numberBox = number.getBoundingClientRect();
-        const controlsBox = controls.getBoundingClientRect();
-        return {
-          textCenter: textBox.y + textBox.height / 2,
-          numberCenter: numberBox.y + numberBox.height / 2,
-          controlsCenter: controlsBox.y + controlsBox.height / 2,
-          textBottom: textBox.bottom,
-          controlsTop: controlsBox.top,
-        };
-      }));
-      expect(positions).toHaveLength(10);
-      for (const position of positions) {
-        expect(Math.abs(position.textCenter - position.numberCenter)).toBeLessThanOrEqual(1);
-        if (width > 560) expect(Math.abs(position.textCenter - position.controlsCenter)).toBeLessThanOrEqual(1);
-        else expect(position.controlsTop).toBeGreaterThanOrEqual(position.textBottom);
-      }
+test("question text is vertically centered with controls", async ({ page }) => {
+  await add(page, "000000");
+  for (const width of [1440, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const positions = await page.locator("#batch-mode .question").evaluateAll((groups) => groups.map((group) => {
+      const text = group.querySelector("legend > span:last-child");
+      const number = group.querySelector(".question-number");
+      const controls = group.querySelector(".batch-question-controls, .question-options");
+      if (!text || !number || !controls) throw new Error("Missing question layout elements.");
+      const textBox = text.getBoundingClientRect();
+      const numberBox = number.getBoundingClientRect();
+      const controlsBox = controls.getBoundingClientRect();
+      return {
+        textCenter: textBox.y + textBox.height / 2,
+        numberCenter: numberBox.y + numberBox.height / 2,
+        controlsCenter: controlsBox.y + controlsBox.height / 2,
+        textBottom: textBox.bottom,
+        controlsTop: controlsBox.top,
+      };
+    }));
+    expect(positions).toHaveLength(10);
+    for (const position of positions) {
+      expect(Math.abs(position.textCenter - position.numberCenter)).toBeLessThanOrEqual(1);
+      if (width > 560) expect(Math.abs(position.textCenter - position.controlsCenter)).toBeLessThanOrEqual(1);
+      else expect(position.controlsTop).toBeGreaterThanOrEqual(position.textBottom);
     }
   }
 });
 
 test("multiple-pole guidance stacks all three cards beside the questions with a full-width register", async ({ page }, testInfo) => {
-  await multiple(page);
   await add(page, "000000");
   await measurements(page, "000000");
   const questionnaire = page.locator("#batch-questionnaire");
@@ -1489,7 +1092,8 @@ test("multiple-pole guidance stacks all three cards beside the questions with a 
   });
   expect(gutter.color).toBe(gutter.pageColor);
   expect(actionsBox.y).toBeGreaterThanOrEqual(questionBox.y + questionBox.height);
-  expect(actionsBox.x + actionsBox.width).toBeLessThanOrEqual(questionBox.x + questionBox.width + 1);
+  expect(Math.abs(actionsBox.x - questionBox.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(actionsBox.x + actionsBox.width - (questionBox.x + questionBox.width))).toBeLessThanOrEqual(1);
   expect(aboutBox.y).toBeGreaterThanOrEqual(dataBox.y + dataBox.height);
   expect(Math.abs(aboutBox.x - dataBox.x)).toBeLessThanOrEqual(1);
   expect(Math.abs(aboutBox.width - dataBox.width)).toBeLessThanOrEqual(1);
@@ -1506,32 +1110,13 @@ test("multiple-pole guidance stacks all three cards beside the questions with a 
   const phoneBefore = await before.boundingBox();
   const phoneData = await data.boundingBox();
   if (!phoneActions || !phoneBefore || !phoneData) throw new Error("Missing phone layout.");
-  expect(phoneBefore.y).toBeGreaterThanOrEqual(phoneActions.y + phoneActions.height);
+  expect(phoneActions.y + phoneActions.height).toBeLessThanOrEqual(phoneBefore.y + 1);
   expect(phoneData.y).toBeGreaterThanOrEqual(phoneBefore.y + phoneBefore.height);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath("questionnaire-sidebar-mobile.png"), fullPage: true });
 });
 
-test("switching modes restores the original single-pole guidance and action layout", async ({ page }) => {
-  const before = page.locator('[aria-labelledby="before-heading"]');
-  const about = page.locator('[aria-labelledby="scope-heading"]');
-  const originalBefore = await before.boundingBox();
-  const originalAbout = await about.boundingBox();
-  const originalActions = await page.locator(".form-footer").boundingBox();
-  for (let iteration = 0; iteration < 3; iteration += 1) {
-    await multiple(page);
-    await single(page);
-    expect(await before.boundingBox()).toEqual(originalBefore);
-    expect(await about.boundingBox()).toEqual(originalAbout);
-    expect(await page.locator(".form-footer").boundingBox()).toEqual(originalActions);
-    await expect(page.locator("#data-status")).toHaveCount(1);
-    await expect(page.locator("#retry")).toHaveCount(1);
-    await expect(page.locator("#scope-heading")).toHaveCount(1);
-    await expect(page.locator(".sidebar .scope-card")).toBeVisible();
-  }
-});
-
-test("TEA Process checkboxes can be toggled and stay checked when switching modes", async ({ page }) => {
+test("TEA Process checkboxes can be toggled", async ({ page }) => {
   const checklist = page.locator("#before-card");
   const boxes = checklist.getByRole("checkbox");
   await expect(boxes).toHaveCount(4);
@@ -1540,22 +1125,17 @@ test("TEA Process checkboxes can be toggled and stay checked when switching mode
   await boxes.nth(1).focus();
   await page.keyboard.press("Space");
   await expect(boxes.nth(1)).toBeChecked();
-  await multiple(page);
-  await expect(boxes.nth(0)).toBeChecked();
-  await expect(boxes.nth(1)).toBeChecked();
   await boxes.nth(0).uncheck();
-  await single(page);
   await expect(boxes.nth(0)).not.toBeChecked();
   await expect(boxes.nth(1)).toBeChecked();
 });
 
-test("data failures disable both workflows and Retry restores the multiple-pole controls", async ({ page }) => {
+test("data failures disable the batch workflow and Retry restores it", async ({ page }) => {
   const fail = async (route: Route): Promise<void> => { await route.fulfill({ status: 503, body: "Synthetic data failure" }); };
   await page.route("**/data/poles.json", fail);
   await page.reload();
   await expect(page.locator("#data-status")).toContainText("Data loading failed:");
   await expect(page.locator("#calculate")).toBeDisabled();
-  await multiple(page);
   await expect(page.locator("#batch-pole-number")).toBeDisabled();
   await expect(page.locator("#batch-paste-input")).toBeDisabled();
   await expect(page.locator("#batch-paste-check")).toBeDisabled();
@@ -1575,10 +1155,6 @@ test("data failures disable both workflows and Retry restores the multiple-pole 
     await expect(page.locator("#batch-pole-number")).toBeDisabled();
     await expect(page.locator("#batch-confirmation")).toBeDisabled();
     await expect(page.locator("#calculate")).toBeDisabled();
-    await single(page);
-    await expect(page.locator("#pole-number")).toBeDisabled();
-    await multiple(page);
-    await expect(page.locator("#batch-pole-number")).toBeDisabled();
     await expect(page.locator("#form-error")).toBeHidden();
   } finally {
     await pending.fallback();
