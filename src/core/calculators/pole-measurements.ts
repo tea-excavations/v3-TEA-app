@@ -3,7 +3,7 @@ import type { PoleSpeciesLookup } from "../data/species-map.js";
 import { normalizeMaterial } from "../data/materials.js";
 import type { PoleStressGrade } from "../data/records.js";
 import { calculationFailure } from "../failures.js";
-import type { Outcome, PoleMaterial } from "../models/calculator.js";
+import { calculatorPolicy, type Outcome, type PoleMaterial } from "../models/calculator.js";
 import type { PoleMeasurementResult } from "../models/pole-measurements.js";
 
 const timberKFactor = 0.8;
@@ -103,13 +103,23 @@ function chooseNearestLength(lengths: readonly number[], target: number, tipHeig
   return selected;
 }
 
-function roundStrengthDown(strengths: readonly number[], value: number): number | undefined {
-  let selected: number | undefined;
+function roundStrengthToPecOption(strengths: readonly number[], value: number): number | undefined {
+  const lowest = strengths[0];
+  if (lowest === undefined) return undefined;
+  const withinTopTenPercent = strengths.find((strength) => value <= strength && value >= 0.9 * strength);
+  if (withinTopTenPercent !== undefined) return withinTopTenPercent;
+  if (value < lowest) return lowest;
+  let selected = lowest;
   for (const strength of strengths) {
     if (strength > value) break;
     selected = strength;
   }
   return selected;
+}
+
+function strengthForLength(available: readonly number[] | undefined, rounded: number): number | undefined {
+  if (!available) return undefined;
+  return available.find((strength) => strength >= rounded);
 }
 
 export function derivePoleMeasurements(
@@ -153,6 +163,7 @@ export function derivePoleMeasurements(
   } else {
     const theoreticalEmbedmentM = (0.1 * input.tipHeightAboveGroundM + 0.6) / 0.9;
     const estimatedLengthM = input.tipHeightAboveGroundM + theoreticalEmbedmentM;
+    if (estimatedLengthM > calculatorPolicy.maximumPoleLengthM) return calculationFailure("pole-out-of-scope");
     const selectedLength = chooseNearestLength(dataset.lengthsM, estimatedLengthM, input.tipHeightAboveGroundM);
     if (selectedLength === undefined) return calculationFailure("no-usable-pole-length");
     poleLengthM = selectedLength;
@@ -185,22 +196,11 @@ export function derivePoleMeasurements(
     if (!Number.isFinite(calculatedUltimateStrengthKn) || calculatedUltimateStrengthKn <= 0) {
       return calculationFailure("invalid-input", "circumferenceMm");
     }
-    const roundedStrength = roundStrengthDown(dataset.strengthsKn, calculatedUltimateStrengthKn);
-    if (roundedStrength === undefined) {
-      const failed = calculationFailure("no-usable-pole-strength");
-      return {
-        ...failed,
-        failure: {
-          ...failed.failure,
-          poleStrengthDiagnostics: {
-            calculatedUltimateStrengthKn,
-            roundedUltimateStrengthKn: null,
-            minimumAvailableStrengthKn: dataset.strengthsKn[0] ?? null,
-          },
-        },
-      };
-    }
-    ultimateStrengthKn = roundedStrength;
+    const roundedStrength = roundStrengthToPecOption(dataset.strengthsKn, calculatedUltimateStrengthKn);
+    if (roundedStrength === undefined) return calculationFailure("no-usable-pole-strength");
+    const lengthStrength = strengthForLength(dataset.strengthsByLengthKn.get(poleLengthM), roundedStrength);
+    if (lengthStrength === undefined) return calculationFailure("pole-out-of-scope");
+    ultimateStrengthKn = lengthStrength;
     strengthMethod = "ns220-formula";
   }
 

@@ -57,7 +57,7 @@ export const calculatorFailureCodes = Object.freeze([
   "invalid-length-source", "no-usable-pole-length",
   "invalid-strength-source", "no-usable-pole-strength",
   "pole-formula-not-supported", "unknown-pole-species",
-  "pole-length-exceeds-limit",
+  "pole-length-exceeds-limit", "pole-out-of-scope",
   "missing-pec-dataset", "invalid-dataset", "data-unavailable",
   "no-pec-match", "ambiguous-pec-match", "invalid-pec-calculation",
   "invalid-required-depth", "unexpected-error",

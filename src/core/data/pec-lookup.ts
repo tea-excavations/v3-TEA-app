@@ -17,6 +17,7 @@ export interface PreparedPecDataset {
   readonly occurrences: readonly string[];
   readonly lengthsM: readonly number[];
   readonly strengthsKn: readonly number[];
+  readonly strengthsByLengthKn: ReadonlyMap<number, readonly number[]>;
 }
 
 export function serializePecKey(key: PecLookupKey): string {
@@ -33,6 +34,7 @@ export function preparePecDataset(material: PoleMaterial, data: unknown): Outcom
   const occurrences = new Set<string>();
   const lengths = new Set<number>();
   const strengths = new Set<number>();
+  const strengthSetsByLength = new Map<number, Set<number>>();
   try {
     for (const record of data) {
       assertPecRecord(record);
@@ -49,6 +51,9 @@ export function preparePecDataset(material: PoleMaterial, data: unknown): Outcom
         || record["ground-slope"] !== calculatorPolicy.groundSlope
         || record["partial-excavation-depth"] !== calculatorPolicy.excavationDepthM
         || !soilCode || !occurrence || record.length === null || strength === null) continue;
+      const lengthStrengths = strengthSetsByLength.get(record.length) ?? new Set<number>();
+      lengthStrengths.add(strength);
+      strengthSetsByLength.set(record.length, lengthStrengths);
       const key = serializePecKey({
         material, soilCode, occurrence, lengthM: record.length, ultimateTipLoadKn: strength,
         backfill: record.backfill, criticality, groundSlope: record["ground-slope"],
@@ -73,6 +78,9 @@ export function preparePecDataset(material: PoleMaterial, data: unknown): Outcom
       occurrences: Object.freeze([...occurrences].sort()),
       lengthsM: Object.freeze([...lengths].sort((first, second) => first - second)),
       strengthsKn: Object.freeze([...strengths].sort((first, second) => first - second)),
+      strengthsByLengthKn: new Map([...strengthSetsByLength].map(([length, set]) => [
+        length, Object.freeze([...set].sort((first, second) => first - second)),
+      ])),
     }),
   };
 }

@@ -1,7 +1,7 @@
 import type { CalculatorFailureCode, ExcavationAssessmentResult } from "../index.js";
 import type { OutcomeDetail } from "./assessment-outcome.js";
 
-type IncompleteFailureCode = Exclude<CalculatorFailureCode, "pole-length-exceeds-limit">;
+type IncompleteFailureCode = Exclude<CalculatorFailureCode, "pole-length-exceeds-limit" | "pole-out-of-scope">;
 
 const explanations = {
   "invalid-input": ["Review a pole measurement.", "The field listed below is missing, incomplete, or invalid. Correct it before reassessing."],
@@ -45,7 +45,7 @@ export interface AssessmentDiagnostic {
 export function incompleteAssessmentDiagnostic(assessment: ExcavationAssessmentResult): AssessmentDiagnostic | null {
   if (assessment.status === "questionnaire-blocked" || assessment.calculator.status !== "failed") return null;
   const { failure } = assessment.calculator;
-  if (failure.code === "pole-length-exceeds-limit") return null;
+  if (failure.code === "pole-length-exceeds-limit" || failure.code === "pole-out-of-scope") return null;
   const [defaultSummary, defaultExplanation] = explanations[failure.code];
   let summary: string = defaultSummary;
   let explanation: string = defaultExplanation;

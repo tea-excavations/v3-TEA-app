@@ -98,7 +98,8 @@ function classifyAssessment(assessment: ExcavationAssessmentResult): PoleAssessm
   const { calculator } = assessment;
   if (calculator.status === "failed") {
     switch (calculator.failure.code) {
-      case "pole-length-exceeds-limit": return "criteria-not-met";
+      case "pole-length-exceeds-limit":
+      case "pole-out-of-scope": return "criteria-not-met";
       case "invalid-input": return "invalid-input";
       default: return "unable-to-assess";
     }
