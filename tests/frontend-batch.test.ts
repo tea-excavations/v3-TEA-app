@@ -95,7 +95,7 @@ describe("multiple-pole frontend draft", () => {
     expect(add(removed, "extra").rows).toHaveLength(batchAssessmentPolicy.maximumPoles);
   });
 
-  it("initialises only new rows with editable defaults and leaves occurrence blank when unavailable", () => {
+  it("initialises only new rows with editable defaults and leaves occurrence blank when Generally is unavailable", () => {
     const first = add(createBatchDraft(), "000000");
     expect(first.rows[0]?.values).toMatchObject({ occurrence: "Generally", criticality: "2" });
     const edited: BatchDraft = {
@@ -104,7 +104,8 @@ describe("multiple-pole frontend draft", () => {
     const second = add(edited, "000001");
     expect(second.rows[0]?.values).toMatchObject({ occurrence: "Occasionally", criticality: "3" });
     expect(second.rows[1]?.values).toMatchObject({ occurrence: "Generally", criticality: "2" });
-    expect(add(second, "000002", ["Occasionally"]).rows[2]?.values).toMatchObject({ occurrence: "", criticality: "2" });
+    expect(add(second, "000002", ["Drainage"]).rows[2]?.values).toMatchObject({ occurrence: "", criticality: "2" });
+    expect(add(second, "000002", ["Occasionally"]).rows[2]?.values).toMatchObject({ occurrence: "Generally", criticality: "2" });
   });
 
   it.each(assessmentQuestions)("derives independent answers for $id without modifying other conditions", (question) => {

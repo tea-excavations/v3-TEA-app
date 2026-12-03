@@ -149,35 +149,31 @@ test("measurement fields stay visible, disable when inactive, and show paired di
   await expect(batchDisc).toBeEnabled();
 });
 
-test("below-minimum strength details are available for single and batch assessments", async ({ page }) => {
+test("formula strength below the lowest PEC option rounds up to it in single and batch assessments", async ({ page }) => {
   await page.locator("#pole-number").fill("000000");
   await page.locator("#pole-number").press("Enter");
-  await page.locator("#tip-height").fill("10");
+  await page.locator("#tip-height").fill("9.6");
   await page.locator("#circumference").fill("500");
+  await page.locator("#criticality").selectOption("3");
   await page.locator("#confirmation").check();
   await page.locator("#calculate").click();
-  await expect(page.locator("#outcome-title")).toHaveText("Please consult Ausgrid");
-  const singleHelp = page.getByRole("button", { name: "Help: why this assessment is incomplete" });
-  await singleHelp.hover();
-  const singleDiagnostic = page.locator("#single-diagnostic-help");
-  await expect(singleDiagnostic).toContainText("2.53 kN");
-  await expect(singleDiagnostic).toContainText("No available strength at or below 2.53 kN");
-  await expect(singleDiagnostic).toContainText("Minimum available PEC strength");
-  await expect(singleDiagnostic).toContainText("48 kN");
+  await expect(page.locator("#outcome-title")).toHaveText("Excavation can proceed");
+  await expect(page.locator("#outcome-facts")).toContainText("Calculated strength before PEC rounding");
+  await expect(page.locator("#outcome-facts")).toContainText("2.64 kN");
+  await expect(page.locator("#outcome-facts")).toContainText("Rounded PEC strength used");
+  await expect(page.locator("#outcome-facts")).toContainText("48 kN");
+  await expect(page.getByRole("button", { name: "Help: why this assessment is incomplete" })).toHaveCount(0);
 
   await multiple(page);
   await add(page, "000000");
-  await page.getByLabel("Pole 000000: Tip height above ground (m)", { exact: true }).fill("10");
+  await page.getByLabel("Pole 000000: Tip height above ground (m)", { exact: true }).fill("9.6");
   await page.getByLabel("Pole 000000: Circumference at ground (mm)", { exact: true }).fill("500");
+  await page.getByLabel("Pole 000000: Criticality (required)", { exact: true }).selectOption("3");
   await calculateBatch(page);
   const pole = page.locator('.batch-result[data-pole-number="000000"]');
   await pole.locator(":scope > summary").click();
-  await pole.getByRole("button", { name: "Help: why pole 000000 could not be assessed" }).hover();
-  const batchDiagnostic = pole.locator("#batch-diagnostic-help-0");
-  await expect(batchDiagnostic).toContainText("2.53 kN");
-  await expect(batchDiagnostic).toContainText("No available strength at or below 2.53 kN");
-  await expect(batchDiagnostic).toContainText("Minimum available PEC strength");
-  await expect(batchDiagnostic).toContainText("48 kN");
+  await expect(pole.getByRole("button", { name: "Help: why pole 000000 could not be assessed" })).toHaveCount(0);
+  await expect(pole).toContainText("Excavation can proceed");
 });
 
 test("measurement guides are available in both modes and the pole register fits without horizontal scrolling", async ({ page }) => {
@@ -918,12 +914,12 @@ test("no-disc timber form infers length and strength from height, circumference 
   await expect(page.locator("#outcome-title")).toHaveText("Excavation can proceed");
   await expect(page.locator("#outcome-facts")).toContainText("12 m (estimated from tip height)");
   await expect(page.locator("#outcome-facts")).toContainText("2.4 m");
-  await expect(page.locator("#outcome-facts")).toContainText("16 kN (4 kN working)");
+  await expect(page.locator("#outcome-facts")).toContainText("20 kN (5 kN working)");
   await expect(page.locator("#outcome-facts")).toContainText("NS220 timber formula (f'b S1)");
   await expect(page.locator("#outcome-facts")).toContainText("Calculated strength before PEC rounding");
   await expect(page.locator("#outcome-facts")).toContainText("19.24 kN");
   await expect(page.locator("#outcome-facts")).toContainText("Rounded PEC strength used");
-  await expect(page.locator("#outcome-facts")).toContainText("16 kN");
+  await expect(page.locator("#outcome-facts")).toContainText("20 kN");
 });
 
 test("missing default occurrence is visible and requires a selection in both modes", async ({ page }) => {
@@ -1210,8 +1206,8 @@ test("register additions/removals preserve other exceptions and material-specifi
   await multiple(page);
   await add(page, "000000");
   await add(page, "900001");
-  await expect(page.getByLabel("Pole 000000: Pole length on disc (m)", { exact: true }).locator("option")).toHaveText(["Choose", "12"]);
-  await expect(page.getByLabel("Pole 900001: Pole length on disc (m)", { exact: true }).locator("option")).toHaveText(["Choose", "14"]);
+  await expect(page.getByLabel("Pole 000000: Pole length on disc (m)", { exact: true }).locator("option")).toHaveText(["12"]);
+  await expect(page.getByLabel("Pole 900001: Pole length on disc (m)", { exact: true }).locator("option")).toHaveText(["14"]);
   const group = question(page, "pole-not-condemned");
   await group.getByText("No", { exact: true }).click();
   await group.getByLabel("Pole 000000", { exact: true }).check();

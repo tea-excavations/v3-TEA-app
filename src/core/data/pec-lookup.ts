@@ -15,6 +15,7 @@ export interface PreparedPecDataset {
   readonly matches: ReadonlyMap<string, PecMatch>;
   readonly soilCodes: ReadonlySet<string>;
   readonly occurrences: readonly string[];
+  readonly occurrencesBySoilCode: ReadonlyMap<string, readonly string[]>;
   readonly lengthsM: readonly number[];
   readonly strengthsKn: readonly number[];
   readonly strengthsByLengthKn: ReadonlyMap<number, readonly number[]>;
@@ -32,6 +33,7 @@ export function preparePecDataset(material: PoleMaterial, data: unknown): Outcom
   const matches = new Map<string, PecMatch>();
   const soilCodes = new Set<string>();
   const occurrences = new Set<string>();
+  const occurrenceSetsBySoilCode = new Map<string, Set<string>>();
   const lengths = new Set<number>();
   const strengths = new Set<number>();
   const strengthSetsByLength = new Map<number, Set<number>>();
@@ -51,6 +53,9 @@ export function preparePecDataset(material: PoleMaterial, data: unknown): Outcom
         || record["ground-slope"] !== calculatorPolicy.groundSlope
         || record["partial-excavation-depth"] !== calculatorPolicy.excavationDepthM
         || !soilCode || !occurrence || record.length === null || strength === null) continue;
+      const soilOccurrences = occurrenceSetsBySoilCode.get(soilCode) ?? new Set<string>();
+      soilOccurrences.add(occurrence);
+      occurrenceSetsBySoilCode.set(soilCode, soilOccurrences);
       const lengthStrengths = strengthSetsByLength.get(record.length) ?? new Set<number>();
       lengthStrengths.add(strength);
       strengthSetsByLength.set(record.length, lengthStrengths);
@@ -76,6 +81,9 @@ export function preparePecDataset(material: PoleMaterial, data: unknown): Outcom
     value: Object.freeze({
       material, matches, soilCodes,
       occurrences: Object.freeze([...occurrences].sort()),
+      occurrencesBySoilCode: new Map([...occurrenceSetsBySoilCode].map(([soilCode, set]) => [
+        soilCode, Object.freeze([...set].sort()),
+      ])),
       lengthsM: Object.freeze([...lengths].sort((first, second) => first - second)),
       strengthsKn: Object.freeze([...strengths].sort((first, second) => first - second)),
       strengthsByLengthKn: new Map([...strengthSetsByLength].map(([length, set]) => [
