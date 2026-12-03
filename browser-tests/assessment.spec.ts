@@ -96,7 +96,7 @@ test("title page gates Start on disclaimer acceptance and header returns home", 
   await expect(page.locator("#assessment-page")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Temporary excavation assessment" })).toBeFocused();
 
-  await page.getByRole("link", { name: "Excavation services home" }).click();
+  await page.getByRole("button", { name: "Excavation services home" }).click();
   await expect(page.locator("#title-page")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Temporary Excavation Assessment" })).toBeFocused();
 });

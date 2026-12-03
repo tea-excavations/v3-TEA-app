@@ -24,7 +24,7 @@ p { margin-bottom: 14px; }
 /* Service header */
 .service-header { background: white; border-top: 3px solid var(--blue); border-bottom: 1px solid var(--border); }
 .header-inner { max-width: 1180px; margin: auto; padding: 20px 28px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.service-home { color: inherit; text-decoration: none; }
+button.service-home, button.service-home:hover { min-height: 0; padding: 0; border: 0; background: transparent; color: inherit; font-weight: inherit; text-align: left; }
 .service-home:focus-visible { border-radius: 2px; }
 .service-identity { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .service-identity strong { color: #122d47; font-size: 1.2rem; letter-spacing: -0.025em; }
