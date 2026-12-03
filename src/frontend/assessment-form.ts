@@ -1,8 +1,7 @@
 import {
-  assessExcavation, derivePoleMeasurements, evaluateAssessmentQuestions, getCalculatorOptions, isWeatherOnlyAssessmentFailure,
-  normalizeMaterial, validateCalculatorInput,
-  type CalculatorContext, type ExcavationAssessmentResult,
-  type PoleMeasurementInput, type PoleMeasurementResult, type PoleSpeciesLookup,
+  getCalculatorOptions,
+  type CalculatorContext,
+  type PoleMeasurementInput, type PoleMeasurementResult,
 } from "../index.js";
 import type { OutcomeDetail } from "./assessment-outcome.js";
 
@@ -17,10 +16,6 @@ export interface FormValues {
   occurrence: string;
   criticality: string;
 }
-
-export type FormOutcome =
-  | { status: "error"; message: string }
-  | { status: "result"; assessment: ExcavationAssessmentResult; poleMeasurements: PoleMeasurementResult | null };
 
 export const tipHeightFormatMessage = "Tip height above ground must be a positive measurement in metres.";
 export const defaultOccurrence = "Generally";
@@ -171,51 +166,5 @@ export function calculatorInputFromMeasurements(
     onSiteEmbedmentDepthM: measurements.embedmentDepthM,
     occurrence: values.occurrence,
     criticality: decimal(values.criticality),
-  };
-}
-
-export function assessForm(
-  answers: unknown,
-  confirmed: boolean,
-  selectedPole: string | null,
-  values: FormValues,
-  context: CalculatorContext,
-  speciesLookup: PoleSpeciesLookup,
-): FormOutcome {
-  if (!confirmed) return { status: "error", message: "Confirm that you have reviewed all ten screening criteria before calculating." };
-  const questionnaire = evaluateAssessmentQuestions(answers);
-  if (questionnaire.status === "blocked" && !isWeatherOnlyAssessmentFailure(questionnaire)) {
-    return { status: "result", assessment: assessExcavation(answers, undefined, context), poleMeasurements: null };
-  }
-  if (selectedPole === null || selectedPole !== values.poleNumber.trim()) {
-    return { status: "error", message: "Find and select a pole before calculating." };
-  }
-  const record = context.poles.get(selectedPole);
-  if (!record) return { status: "error", message: "The selected pole is no longer available. Search and select it again." };
-  const material = normalizeMaterial(record["type-material"] ?? "");
-  const measurement = derivePoleMeasurements(
-    poleMeasurementInputCandidate(values, material ?? record["type-material"] ?? ""),
-    context,
-    speciesLookup,
-  );
-  if (measurement.status === "failed") {
-    return {
-      status: "result",
-      assessment: assessExcavation(answers, undefined, context, undefined, measurement),
-      poleMeasurements: null,
-    };
-  }
-  const validated = validateCalculatorInput(calculatorInputFromMeasurements(values, selectedPole, measurement.value));
-  if (validated.status === "failed") {
-    return {
-      status: "error",
-      message: validated.failure.issues?.map((issue) => `${issue.field}: ${issue.message}`).join("\n")
-        ?? `${validated.failure.code}: ${validated.failure.message}`,
-    };
-  }
-  return {
-    status: "result",
-    assessment: assessExcavation(answers, validated.value, context),
-    poleMeasurements: measurement.value,
   };
 }

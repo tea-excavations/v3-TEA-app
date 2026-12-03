@@ -8,7 +8,6 @@ import {
   calculatorInputFromMeasurements, createDefaultFormValues, poleMeasurementInputCandidate, type FormValues,
 } from "./assessment-form.js";
 
-export type AssessmentMode = "single" | "multiple";
 export type SharedQuestion = { readonly kind: "all-meet" } | { readonly kind: "exceptions"; readonly poleIds: readonly string[] };
 export interface PoleDraft {
   readonly id: string;

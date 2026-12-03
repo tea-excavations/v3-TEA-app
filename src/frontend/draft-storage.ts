@@ -1,19 +1,13 @@
 import {
-  assessmentQuestions, batchAssessmentPolicy, criticalityOptions, createDefaultAssessmentAnswers,
-  type AssessmentAnswers, type AssessmentQuestionId,
+  assessmentQuestions, batchAssessmentPolicy, criticalityOptions,
+  type AssessmentQuestionId,
 } from "../index.js";
 import { availableOccurrenceOptions, type FormValues } from "./assessment-form.js";
-import { createBatchDraft, type AssessmentMode, type BatchDraft, type PoleDraft, type SharedQuestion } from "./batch-form.js";
+import { createBatchDraft, type BatchDraft, type PoleDraft, type SharedQuestion } from "./batch-form.js";
 
 /* Saved drafts deliberately exclude the review declaration, results and contact details. */
 export type DraftStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 export type MeasurementValues = Omit<FormValues, "poleNumber">;
-export interface SingleDraft {
-  readonly selectedPole: string | null;
-  readonly poleNumberText: string;
-  readonly values: MeasurementValues;
-  readonly answers: AssessmentAnswers;
-}
 export interface AvailableValues {
   readonly lengthsM: readonly number[];
   readonly strengthsKn: readonly number[];
@@ -23,11 +17,7 @@ export interface AvailableValues {
 
 const version = 1;
 const maximumTextLength = 64;
-const keys = {
-  mode: "excavation-assessment:mode",
-  single: "excavation-assessment:single-draft",
-  multiple: "excavation-assessment:multiple-draft",
-} as const;
+const multipleDraftKey = "excavation-assessment:multiple-draft";
 const textFields = [
   "tipHeightAboveGroundM", "poleDiscLengthM", "poleDiscStrengthKn", "circumferenceMm",
   "speciesKey", "occurrence", "criticality",
@@ -48,27 +38,6 @@ function parseValues(value: unknown): MeasurementValues | null {
     parsed[field] = value[field];
   }
   return parsed as unknown as MeasurementValues;
-}
-
-function parseAnswers(value: unknown): AssessmentAnswers | null {
-  if (!isRecord(value)) return null;
-  const answers = createDefaultAssessmentAnswers();
-  for (const question of assessmentQuestions) {
-    const answer = value[question.id];
-    if (typeof answer !== "boolean") return null;
-    answers[question.id] = answer;
-  }
-  return answers;
-}
-
-function parseSingle(value: unknown): SingleDraft | null {
-  if (!isRecord(value)) return null;
-  const { selectedPole, poleNumberText } = value;
-  if (selectedPole !== null && !isText(selectedPole)) return null;
-  if (!isText(poleNumberText)) return null;
-  const values = parseValues(value.values);
-  const answers = parseAnswers(value.answers);
-  return values && answers ? { selectedPole, poleNumberText, values, answers } : null;
 }
 
 function parseQuestion(value: unknown, rowIds: ReadonlySet<string>): SharedQuestion | null {
@@ -124,21 +93,9 @@ export function createDraftStore(storage: DraftStorage | null) {
     try { storage?.removeItem(key); } catch { /* Saving is best-effort. */ }
   }
   return {
-    loadMode(): AssessmentMode | null {
-      const mode = read(keys.mode);
-      return mode === "single" || mode === "multiple" ? mode : null;
-    },
-    saveMode(mode: AssessmentMode): void { write(keys.mode, mode); },
-    loadSingle(): SingleDraft | null { return parseSingle(read(keys.single)); },
-    saveSingle(draft: SingleDraft): void {
-      write(keys.single, {
-        selectedPole: draft.selectedPole, poleNumberText: draft.poleNumberText,
-        values: draft.values, answers: draft.answers,
-      });
-    },
-    loadMultiple(): BatchDraft | null { return parseMultiple(read(keys.multiple)); },
+    loadMultiple(): BatchDraft | null { return parseMultiple(read(multipleDraftKey)); },
     saveMultiple(draft: BatchDraft): void {
-      write(keys.multiple, {
+      write(multipleDraftKey, {
         rows: draft.rows.map((row) => {
           const { poleNumber: _poleNumber, ...values } = row.values;
           return { id: row.id, poleNumber: row.poleNumber, values };
@@ -146,7 +103,7 @@ export function createDraftStore(storage: DraftStorage | null) {
         questions: draft.questions, nextRowId: draft.nextRowId,
       });
     },
-    clear(mode: AssessmentMode): void { remove(keys[mode]); },
+    clear(): void { remove(multipleDraftKey); },
   };
 }
 export type DraftStore = ReturnType<typeof createDraftStore>;
