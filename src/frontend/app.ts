@@ -20,6 +20,9 @@ const assessmentPage = element("assessment-page", HTMLElement);
 const assessmentHeading = element("assessment-page-heading", HTMLHeadingElement);
 const disclaimerAccepted = element("disclaimer-accepted", HTMLInputElement);
 const startAssessment = element("start-assessment", HTMLButtonElement);
+const disclaimerDialog = element("disclaimer-dialog", HTMLDialogElement);
+const openDisclaimer = element("open-disclaimer", HTMLButtonElement);
+const disclaimerHint = element("disclaimer-hint", HTMLParagraphElement);
 const serviceHome = element("service-home", HTMLButtonElement);
 const batchMode = element("batch-mode", HTMLDivElement);
 const batchResults = element("batch-results", HTMLElement);
@@ -76,6 +79,19 @@ function showPage(page: HTMLElement, heading: HTMLHeadingElement, hide: HTMLElem
   }, reducedMotion ? 0 : leaveDurationMs);
 }
 
+openDisclaimer.addEventListener("click", () => {
+  disclaimerDialog.showModal();
+  disclaimerDialog.querySelector<HTMLElement>(".dialog-body")?.scrollTo(0, 0);
+  disclaimerAccepted.disabled = false;
+  disclaimerHint.hidden = true;
+});
+for (const id of ["close-disclaimer", "close-disclaimer-footer"]) {
+  element(id, HTMLButtonElement).addEventListener("click", () => disclaimerDialog.close());
+}
+disclaimerDialog.addEventListener("click", (event) => {
+  if (event.target === disclaimerDialog) disclaimerDialog.close();
+});
+disclaimerDialog.addEventListener("close", () => openDisclaimer.focus());
 disclaimerAccepted.addEventListener("change", () => {
   startAssessment.disabled = !disclaimerAccepted.checked;
 });

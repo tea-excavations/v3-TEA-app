@@ -29,18 +29,50 @@
         <p class="title-description">Explore the calculator for proposed temporary excavation near Ausgrid poles.</p>
         <aside class="disclaimer">
           <h2>Disclaimer</h2>
-          <p class="disclaimer-label">Design concept &middot; Not for field use</p>
-          <p>Final determination criteria must be confirmed by Ausgrid. This concept is not operational safety advice. Final calculation rules remain unprovided.</p>
+          <p class="disclaimer-label">Prototype / Beta</p>
+          <p>A beta decision-support tool to help authorised civil contractors assess excavations up to 600 mm deep around Ausgrid poles. It supports, but does not replace, the contractor's own site risk assessment, and an outcome is not Ausgrid approval. If site or ground conditions differ from those assessed, work must stop and be referred to Ausgrid. Any suspected errors must be reported to Ausgrid.</p>
+          <button id="open-disclaimer" class="link-button" type="button" aria-haspopup="dialog">Read full disclaimer</button>
         </aside>
         <label class="disclaimer-acceptance">
-          <input id="disclaimer-accepted" type="checkbox">
+          <input id="disclaimer-accepted" type="checkbox" aria-describedby="disclaimer-hint" disabled>
           <span>I have read and accept the disclaimer.</span>
         </label>
+        <p id="disclaimer-hint" class="disclaimer-hint">Open the full disclaimer to continue.</p>
         <button id="start-assessment" class="start-button" type="button" disabled>
           <span>Start</span>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </section>
+      <dialog id="disclaimer-dialog" class="disclaimer-dialog" aria-labelledby="disclaimer-dialog-title">
+        <div class="dialog-header">
+          <h2 id="disclaimer-dialog-title">Temporary Excavation Assessment</h2>
+          <button id="close-disclaimer" class="dialog-close" type="button" aria-label="Close full disclaimer">&times;</button>
+        </div>
+        <div class="dialog-body" tabindex="0">
+          <p>The Temporary Excavation Assessment application is a prototype decision-support tool developed by Ausgrid to assist authorised civil contractors in assessing proposed excavations around Ausgrid poles to a maximum depth of 600 mm.</p>
+          <p>Based on the information entered and the applicable assessment criteria, the application will return one of the following outcomes:</p>
+          <ul>
+            <li>Works may proceed</li>
+            <li>Works may proceed subject to additional controls</li>
+            <li>Further engineering assessment is required</li>
+          </ul>
+          <p>The application is intended to support the contractor's site-specific risk assessment and planning process. It does not replace the contractor's obligation to undertake an appropriate risk assessment, identify site-specific hazards, implement required controls, or comply with applicable Ausgrid requirements and safe work practices.</p>
+          <h3>Prototype / Beta Status</h3>
+          <p>The application is currently in beta and remains under development. Users may experience unexpected behaviour, errors or incorrect outputs. Any suspected errors, inconsistent results or unexpected behaviour must be reported to Ausgrid so they can be investigated and addressed in future revisions.</p>
+          <h3>Disclaimer</h3>
+          <p class="dialog-note">For Official use only</p>
+          <p>The Temporary Excavation Assessment application and associated information are provided by Ausgrid to assist authorised civil contractors in assessing proposed excavation works in proximity to Ausgrid poles.</p>
+          <p>The assessment relies on engineering assumptions, defined assessment criteria and information entered or confirmed by the user. Any assessment outcome is valid only where the actual pole, loading, excavation and site conditions are consistent with the information and conditions on which the assessment is based.</p>
+          <p>Before relying on an assessment, the contractor must verify, as far as reasonably practicable, the relevant site conditions, pole information, excavation details and other inputs used by the application. Where actual conditions differ from those assessed, or unexpected or potentially unsuitable conditions are identified during the works, the assessment must not be relied upon and the works must be stopped or referred for further assessment in accordance with the applicable requirements.</p>
+          <p>Ausgrid makes no representation or warranty as to the accuracy, reliability, completeness or suitability for a particular purpose of the application, its underlying information or its outputs. The contractor remains responsible for verifying the information used in the assessment and for identifying and managing site-specific hazards.</p>
+          <p>An application outcome indicating that works may proceed, with or without additional controls, does not constitute approval of the proposed works by Ausgrid.</p>
+          <p>Ausgrid reserves the right to review any submitted design or assessment and to make the final determination regarding the acceptability of the proposed works.</p>
+          <p><strong>Unexpected ground conditions:</strong> Where excavation identifies weak or unstable ground, such as loose sand, soft material, voids, significantly disturbed ground or high water table, and these conditions may extend into the remaining pole foundation, the assessment should no longer be relied upon without further consideration. Stop work and either escalate to Ausgrid or implement the approved pole-holding method before continuing.</p>
+        </div>
+        <div class="dialog-footer">
+          <button id="close-disclaimer-footer" type="button">Close</button>
+        </div>
+      </dialog>
       <footer class="title-footer">
         <span>Ausgrid</span>
         <span aria-hidden="true">/</span>

@@ -43,9 +43,29 @@ main { max-width: 1180px; margin: auto; padding: 30px 28px 24px; }
 .disclaimer { margin-bottom: 16px; padding: 16px 18px; border-radius: 8px; background: #f3f6f8; }
 .disclaimer h2 { margin-bottom: 5px; font-size: 0.88rem; letter-spacing: 0; }
 .disclaimer-label { margin-bottom: 6px; color: #40566b; font-size: 0.64rem; font-weight: 700; letter-spacing: 0.035em; text-transform: uppercase; }
-.disclaimer p:last-child { margin-bottom: 0; color: var(--muted); font-size: 0.82rem; }
-.disclaimer-acceptance { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; font-size: 0.82rem; }
+.disclaimer p:not(.disclaimer-label) { margin-bottom: 10px; color: var(--muted); font-size: 0.82rem; }
+button.link-button, button.link-button:hover { min-height: 0; padding: 0; border: 0; border-radius: 2px; background: transparent; color: var(--blue); font-size: 0.82rem; font-weight: 600; }
+button.link-button:hover { text-decoration: underline; }
+.disclaimer-acceptance { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.82rem; }
+.disclaimer-acceptance:has(input:disabled) { color: var(--muted); }
 .disclaimer-acceptance input { width: 18px; height: 18px; margin: 0; }
+.disclaimer-hint { margin-bottom: 20px; padding-left: 28px; color: var(--muted); font-size: 0.74rem; }
+.disclaimer-hint[hidden] + .start-button { margin-top: 20px; }
+.disclaimer-dialog { width: min(640px, calc(100vw - 32px)); max-height: min(80vh, 720px); padding: 0; border: 1px solid var(--border); border-radius: 12px; background: white; color: inherit; box-shadow: 0 12px 40px #122d4733; overflow: hidden; }
+.disclaimer-dialog[open] { display: flex; flex-direction: column; animation: dialog-in 240ms cubic-bezier(0.22, 0.61, 0.36, 1); }
+.disclaimer-dialog::backdrop { background: #122d4766; animation: dialog-fade 240ms ease; }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes dialog-fade { from { opacity: 0; } }
+.dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 24px; border-bottom: 1px solid var(--border); }
+.dialog-header h2 { margin: 0; font-size: 1.1rem; }
+button.dialog-close, button.dialog-close:hover { flex-shrink: 0; width: 32px; min-height: 32px; padding: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 1.4rem; line-height: 1; }
+button.dialog-close:hover { background: #ebeff3; }
+.dialog-body { flex: 1; overflow-y: auto; padding: 20px 24px; font-size: 0.86rem; }
+.dialog-body h3 { margin: 22px 0 8px; font-size: 0.95rem; }
+.dialog-body p, .dialog-body ul { margin-bottom: 12px; }
+.dialog-body ul { padding-left: 22px; }
+.dialog-note { color: var(--muted); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.dialog-footer { display: flex; justify-content: flex-end; padding: 14px 24px; border-top: 1px solid var(--border); }
 .start-button { display: inline-flex; min-width: 115px; align-items: center; justify-content: center; gap: 12px; }
 .start-button svg { width: 16px; height: 16px; }
 .title-footer { display: flex; gap: 10px; padding-top: 12px; color: var(--muted); font-size: 0.7rem; }
@@ -54,6 +74,7 @@ main { max-width: 1180px; margin: auto; padding: 30px 28px 24px; }
 .screen-leaving { opacity: 0; transform: translateY(-6px); transition: opacity 200ms ease-in, transform 200ms ease-in; }
 @media (prefers-reduced-motion: reduce) {
   .screen-transition, .screen-leaving { transition-duration: 0.01ms; transform: none; }
+  .disclaimer-dialog[open], .disclaimer-dialog::backdrop { animation: none; }
 }
 .eyebrow { color: var(--muted); font-size: 0.75rem; margin-bottom: 12px; }
 .page-description { color: var(--muted); margin-bottom: 20px; }
@@ -221,6 +242,7 @@ input:disabled, select:disabled { background: #f5f7f9; color: var(--muted); curs
   main { padding: 24px 16px; }
   .title-page { min-height: calc(100vh - 80px); padding: 28px 16px 16px; }
   .title-card { padding: 24px 20px; }
+  .dialog-header, .dialog-body, .dialog-footer { padding-left: 18px; padding-right: 18px; }
   .form-section, .form-footer { padding: 18px; }
   .outcome-content { padding: 12px 18px 18px; }
   .outcome-facts dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
