@@ -15,7 +15,7 @@ function memoryStorage(): DraftStorage & { readonly items: Map<string, string> }
 }
 
 const measurementValues = {
-  poleDiscPresent: true, tipHeightAboveGroundM: "9.6", poleDiscLengthM: "12", poleDiscStrengthKn: "16",
+  poleDiscPresent: true, lengthAboveGroundM: "9.6", poleDiscLengthM: "12", poleDiscStrengthKn: "16",
   circumferenceMm: "", speciesKey: "SG", occurrence: "Generally", criticality: "3",
 };
 const available = { lengthsM: [11, 12], strengthsKn: [16, 20], occurrences: ["Generally"], speciesKeys: ["SG"] };

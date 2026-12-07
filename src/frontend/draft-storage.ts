@@ -19,7 +19,7 @@ const version = 1;
 const maximumTextLength = 64;
 const multipleDraftKey = "excavation-assessment:multiple-draft";
 const textFields = [
-  "tipHeightAboveGroundM", "poleDiscLengthM", "poleDiscStrengthKn", "circumferenceMm",
+  "lengthAboveGroundM", "poleDiscLengthM", "poleDiscStrengthKn", "circumferenceMm",
   "speciesKey", "occurrence", "criticality",
 ] as const satisfies readonly (keyof MeasurementValues)[];
 

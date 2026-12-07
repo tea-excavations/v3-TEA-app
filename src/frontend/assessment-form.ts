@@ -1,5 +1,5 @@
 import {
-  getCalculatorOptions,
+  getCalculatorOptions, poleStrengthCapRepresentativeKn, poleStrengthDisplayCapKn,
   type CalculatorContext,
   type PoleMeasurementInput, type PoleMeasurementResult,
 } from "../index.js";
@@ -8,7 +8,7 @@ import type { OutcomeDetail } from "./assessment-outcome.js";
 export interface FormValues {
   poleNumber: string;
   poleDiscPresent: boolean;
-  tipHeightAboveGroundM: string;
+  lengthAboveGroundM: string;
   poleDiscLengthM: string;
   poleDiscStrengthKn: string;
   circumferenceMm: string;
@@ -17,7 +17,7 @@ export interface FormValues {
   criticality: string;
 }
 
-export const tipHeightFormatMessage = "Tip height above ground must be a positive measurement in metres.";
+export const tipHeightFormatMessage = "Length of Pole Above Ground must be a positive measurement in metres.";
 export const defaultOccurrence = "Generally";
 export const defaultCriticality = "2";
 
@@ -42,9 +42,9 @@ export function poleMeasurementDetails(measurements: PoleMeasurementResult): Out
   return [
     {
       label: "Pole length",
-      value: `${measurements.poleLengthM} m (${measurements.lengthMethod === "pole-disc" ? "pole disc" : "estimated from tip height"})`,
+      value: `${measurements.poleLengthM} m (${measurements.lengthMethod === "pole-disc" ? "pole disc" : "estimated from length of pole above ground"})`,
     },
-    { label: "Tip height above ground", value: `${measurements.tipHeightAboveGroundM} m` },
+    { label: "Length of Pole Above Ground", value: `${measurements.lengthAboveGroundM} m` },
     { label: "Inferred embedment depth", value: `${measurements.embedmentDepthM} m` },
     {
       label: "Ultimate pole strength (working strength)",
@@ -71,7 +71,7 @@ export function poleDetailsWithMeasurements(
   if (!measurements) return [...details];
   const resolvedLength: OutcomeDetail = {
     label: "Resolved pole length",
-    value: `${measurements.poleLengthM} m (${measurements.lengthMethod === "pole-disc" ? "pole disc" : "estimated from tip height"})`,
+    value: `${measurements.poleLengthM} m (${measurements.lengthMethod === "pole-disc" ? "pole disc" : "estimated from length of pole above ground"})`,
   };
   const strengthSource = measurements.strengthMethod === "pole-disc"
     ? "Pole disc" : `NS220 timber formula (f'b ${measurements.stressGrade ?? "S2"})`;
@@ -88,8 +88,8 @@ export function poleDetailsWithMeasurements(
 
 export function siteMeasurementDetails(values: FormValues): OutcomeDetail[] {
   const details: OutcomeDetail[] = [];
-  if (values.tipHeightAboveGroundM.trim()) {
-    details.push({ label: "Tip height above ground", value: `${values.tipHeightAboveGroundM.trim()} m` });
+  if (values.lengthAboveGroundM.trim()) {
+    details.push({ label: "Length of Pole Above Ground", value: `${values.lengthAboveGroundM.trim()} m` });
   }
   if (values.poleDiscPresent && values.poleDiscLengthM.trim()) {
     details.push({ label: "Pole length from disc", value: `${values.poleDiscLengthM.trim()} m` });
@@ -111,7 +111,7 @@ export function createDefaultFormValues(poleNumber: string, occurrences: readonl
   return {
     poleNumber,
     poleDiscPresent: false,
-    tipHeightAboveGroundM: "",
+    lengthAboveGroundM: "",
     poleDiscLengthM: "",
     poleDiscStrengthKn: "",
     circumferenceMm: "",
@@ -126,7 +126,12 @@ export function poleStrengthOptionLabel(ultimateStrengthKn: number): string {
 }
 
 export function poleStrengthOptions(strengthsKn: readonly number[]): { value: string; label: string }[] {
-  return strengthsKn.map((strength) => ({ value: String(strength), label: poleStrengthOptionLabel(strength) }));
+  const options = strengthsKn.filter((strength) => strength <= poleStrengthDisplayCapKn)
+    .map((strength) => ({ value: String(strength), label: poleStrengthOptionLabel(strength) }));
+  if (strengthsKn.some((strength) => strength > poleStrengthDisplayCapKn)) {
+    options.push({ value: String(poleStrengthCapRepresentativeKn), label: `>${poleStrengthDisplayCapKn} kN` });
+  }
+  return options;
 }
 
 export function availableDefaultOccurrence(occurrences: readonly string[]): string {
@@ -148,7 +153,7 @@ export function poleMeasurementInputCandidate(values: FormValues, material: stri
       strengthKn: strength,
       strengthBasis: strength === null ? null : "ultimate",
     } : null,
-    tipHeightAboveGroundM: decimal(values.tipHeightAboveGroundM),
+    lengthAboveGroundM: decimal(values.lengthAboveGroundM),
     circumferenceMm: formulaRequired && values.circumferenceMm.trim() ? decimal(values.circumferenceMm) : null,
     speciesKey: formulaRequired && values.speciesKey.trim() ? values.speciesKey.trim() : null,
   };

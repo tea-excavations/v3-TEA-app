@@ -9,8 +9,8 @@ const context = calculatorContext(["000123", "000124", "000125", "ABC123", "AB",
 
 describe("future UI data helpers", () => {
   test("returns material-specific numeric options and global occurrences", () => {
-    expect(getCalculatorOptions(context, "wood")).toEqual({ status: "ok", value: { lengthsM: [12, 15], strengthsKn: [16, 48], occurrences: ["Generally", "River Flats"], criticalities: [1, 2, 3] } });
-    expect(getCalculatorOptions(context, "metal")).toMatchObject({ status: "ok", value: { lengthsM: [11] } });
+    expect(getCalculatorOptions(context, "wood")).toEqual({ status: "ok", value: { lengthsM: [12, 14, 15, 15.5, 17, 18.5, 20, 21.5, 23], strengthsKn: [16, 24, 32, 48, 64, 100], occurrences: ["Generally", "River Flats"], criticalities: [1, 2, 3] } });
+    expect(getCalculatorOptions(context, "metal")).toMatchObject({ status: "ok", value: { lengthsM: [11, 18.5, 20, 21.5, 22, 23, 24, 24.5, 26, 28, 30, 32, 34] } });
   });
   test("returns clean errors for unsupported or unavailable material", () => {
     expect(getCalculatorOptions(context, "unknown")).toMatchObject({ status: "failed", failure: { code: "unsupported-material" } });

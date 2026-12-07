@@ -47,7 +47,7 @@ describe("assessment report contact validation", () => {
 describe("assessment input details", () => {
   it("does not report disabled pole-disc/formula values as active inputs", () => {
     const details = assessmentInputDetails({
-      poleNumber: "000123", poleDiscPresent: false, tipHeightAboveGroundM: "9.6",
+      poleNumber: "000123", poleDiscPresent: false, lengthAboveGroundM: "9.6",
       poleDiscLengthM: "12", poleDiscStrengthKn: "16", circumferenceMm: "900",
       speciesKey: "TEST", occurrence: "Generally", criticality: "2",
     });

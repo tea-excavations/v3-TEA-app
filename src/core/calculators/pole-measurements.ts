@@ -17,7 +17,7 @@ interface ValidatedInput {
     strengthKn: number | null;
     strengthBasis: "ultimate" | "working" | null;
   };
-  tipHeightAboveGroundM: number;
+  lengthAboveGroundM: number;
   circumferenceMm: number | null;
   speciesKey: string | null;
   poleYear: number | null;
@@ -37,12 +37,12 @@ function finitePositive(value: unknown): value is number {
 
 function validateInput(value: unknown): Outcome<ValidatedInput> {
   if (!isRecord(value) || hasUnexpectedKeys(value, [
-    "material", "poleDisc", "tipHeightAboveGroundM", "circumferenceMm", "speciesKey", "poleYear",
+    "material", "poleDisc", "lengthAboveGroundM", "circumferenceMm", "speciesKey", "poleYear",
   ])) return calculationFailure("invalid-input");
 
   const material = normalizeMaterial(value.material);
   if (!material) return calculationFailure("unsupported-material", "material");
-  if (!finitePositive(value.tipHeightAboveGroundM)) return calculationFailure("invalid-input", "tipHeightAboveGroundM");
+  if (!finitePositive(value.lengthAboveGroundM)) return calculationFailure("invalid-input", "lengthAboveGroundM");
   if (!Object.hasOwn(value, "poleDisc")) return calculationFailure("invalid-input", "poleDisc");
 
   let poleDisc: ValidatedInput["poleDisc"] = null;
@@ -85,7 +85,7 @@ function validateInput(value: unknown): Outcome<ValidatedInput> {
 
   return {
     status: "ok",
-    value: { material, poleDisc, tipHeightAboveGroundM: value.tipHeightAboveGroundM, circumferenceMm, speciesKey, poleYear },
+    value: { material, poleDisc, lengthAboveGroundM: value.lengthAboveGroundM, circumferenceMm, speciesKey, poleYear },
   };
 }
 
@@ -133,11 +133,14 @@ export function derivePoleMeasurements(
   const dataset = context.pec.get(input.material);
   if (!dataset) return calculationFailure("missing-pec-dataset");
 
+  if (input.poleDisc && input.poleDisc.lengthM > calculatorPolicy.maximumPoleLengthM) {
+    return calculationFailure("pole-out-of-scope");
+  }
   if (input.poleDisc && !dataset.lengthsM.includes(input.poleDisc.lengthM)) {
     return calculationFailure("invalid-input", "poleDisc.lengthM");
   }
-  if (input.poleDisc && input.poleDisc.lengthM <= input.tipHeightAboveGroundM) {
-    return calculationFailure("invalid-input", "tipHeightAboveGroundM");
+  if (input.poleDisc && input.poleDisc.lengthM <= input.lengthAboveGroundM) {
+    return calculationFailure("invalid-input", "lengthAboveGroundM");
   }
 
   const strengthFromDisc = input.poleDisc?.strengthKn !== null && input.poleDisc?.strengthKn !== undefined;
@@ -161,17 +164,17 @@ export function derivePoleMeasurements(
     poleLengthM = input.poleDisc.lengthM;
     lengthMethod = "pole-disc";
   } else {
-    const theoreticalEmbedmentM = (0.1 * input.tipHeightAboveGroundM + 0.6) / 0.9;
-    const estimatedLengthM = input.tipHeightAboveGroundM + theoreticalEmbedmentM;
+    const theoreticalEmbedmentM = (0.1 * input.lengthAboveGroundM + 0.6) / 0.9;
+    const estimatedLengthM = input.lengthAboveGroundM + theoreticalEmbedmentM;
     if (estimatedLengthM > calculatorPolicy.maximumPoleLengthM) return calculationFailure("pole-out-of-scope");
-    const selectedLength = chooseNearestLength(dataset.lengthsM, estimatedLengthM, input.tipHeightAboveGroundM);
+    const selectedLength = chooseNearestLength(dataset.pecLengthsM, estimatedLengthM, input.lengthAboveGroundM);
     if (selectedLength === undefined) return calculationFailure("no-usable-pole-length");
     poleLengthM = selectedLength;
     lengthMethod = "inferred";
   }
 
-  const embedmentDepthM = Number((poleLengthM - input.tipHeightAboveGroundM).toFixed(2));
-  if (!Number.isFinite(embedmentDepthM) || embedmentDepthM <= 0) return calculationFailure("invalid-input", "tipHeightAboveGroundM");
+  const embedmentDepthM = Number((poleLengthM - input.lengthAboveGroundM).toFixed(2));
+  if (!Number.isFinite(embedmentDepthM) || embedmentDepthM <= 0) return calculationFailure("invalid-input", "lengthAboveGroundM");
 
   let calculatedUltimateStrengthKn: number;
   let ultimateStrengthKn: number;
@@ -192,11 +195,11 @@ export function derivePoleMeasurements(
     const fbMpa = stressGradeStrengthMpa[grade];
     if (circumferenceMm === null) return calculationFailure("invalid-input", "circumferenceMm");
     const diameterM = circumferenceMm / 1000 / Math.PI;
-    calculatedUltimateStrengthKn = (1000 * (timberKFactor * fbMpa * Math.PI * diameterM ** 3)) / (32 * input.tipHeightAboveGroundM);
+    calculatedUltimateStrengthKn = (1000 * (timberKFactor * fbMpa * Math.PI * diameterM ** 3)) / (32 * input.lengthAboveGroundM);
     if (!Number.isFinite(calculatedUltimateStrengthKn) || calculatedUltimateStrengthKn <= 0) {
       return calculationFailure("invalid-input", "circumferenceMm");
     }
-    const roundedStrength = roundStrengthToPecOption(dataset.strengthsKn, calculatedUltimateStrengthKn);
+    const roundedStrength = roundStrengthToPecOption(dataset.pecStrengthsKn, calculatedUltimateStrengthKn);
     if (roundedStrength === undefined) return calculationFailure("no-usable-pole-strength");
     const lengthStrength = strengthForLength(dataset.strengthsByLengthKn.get(poleLengthM), roundedStrength);
     if (lengthStrength === undefined) return calculationFailure("pole-out-of-scope");
@@ -207,7 +210,7 @@ export function derivePoleMeasurements(
   return {
     status: "ok",
     value: Object.freeze({
-      material: input.material, poleLengthM, tipHeightAboveGroundM: input.tipHeightAboveGroundM,
+      material: input.material, poleLengthM, lengthAboveGroundM: input.lengthAboveGroundM,
       embedmentDepthM, circumferenceMm, ultimateStrengthKn,
       workingStrengthKn: ultimateStrengthKn / 4, calculatedUltimateStrengthKn,
       lengthMethod, strengthMethod, speciesKey, stressGrade, poleYear: input.poleYear,

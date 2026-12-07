@@ -24,7 +24,7 @@ afterEach(async () => {
 
 describe("interactive calculator walkthrough", () => {
   test.each([["2.3", "FAIL"], ["2.35", "FAIL"], ["2.4", "PASS"], ["2.45", "PASS"], ["2.5", "PASS"]])("prints the actual calculator outcome for depth %s", async (depth, decision) => {
-    const demo = transcript([...yesAnswers(), "000123", "1", "1", "1", "3", depth, "n"]);
+    const demo = transcript([...yesAnswers(), "000123", "1", "3", "1", "3", depth, "n"]);
     await runCalculatorDemo(calculatorContext(), demo.io);
     const output = demo.messages.join("\n");
     expect(output).toContain(`CALCULATOR ${decision}`);
@@ -46,7 +46,7 @@ describe("interactive calculator walkthrough", () => {
     expect(demo.messages).not.toContain("Selected strength: 48 kN (sap)");
   });
   test("retries invalid choices and depth without rounding", async () => {
-    const demo = transcript([...yesAnswers(), "missing", "000123", "12", "1", "-1", "1", "99", "1", "3", "2.345", "0", "12", "2.4", "maybe", "n"]);
+    const demo = transcript([...yesAnswers(), "missing", "000123", "12", "1", "-1", "3", "99", "1", "3", "2.345", "0", "12", "2.4", "maybe", "n"]);
     await runCalculatorDemo(calculatorContext(), demo.io);
     expect(demo.messages).toContain("No matching pole numbers. Enter an available number or a longer prefix.");
     expect(demo.messages).toContain("Choose a listed option number, or 0 when unavailable.");
@@ -63,13 +63,13 @@ describe("interactive calculator walkthrough", () => {
     expect(demo.messages).toContain("Unable to complete this assessment with the available information. Please consult Ausgrid or Mains Design.");
   });
   test("runs another assessment using the same prepared context", async () => {
-    const demo = transcript([...yesAnswers(), "000123", "1", "1", "1", "3", "2.3", "y", ...yesAnswers(), "000123", "1", "1", "1", "3", "2.4", "n"]);
+    const demo = transcript([...yesAnswers(), "000123", "1", "1", "1", "3", "2.3", "y", ...yesAnswers(), "000123", "1", "3", "1", "3", "2.4", "n"]);
     await runCalculatorDemo(calculatorContext(), demo.io);
     expect(demo.messages.filter((message) => /^CALCULATOR (PASS|FAIL)$/.test(message))).toEqual(["CALCULATOR FAIL", "CALCULATOR PASS"]);
   });
   test("selects a numbered prefix match while preserving leading zeros", async () => {
     const context = calculatorContext([poleRecord(), poleRecord({ "pole-number": "000124" })]);
-    const demo = transcript([...yesAnswers(), "000", "2", "1", "1", "1", "3", "2.4", "n"]);
+    const demo = transcript([...yesAnswers(), "000", "2", "1", "3", "1", "3", "2.4", "n"]);
     await runCalculatorDemo(context, demo.io);
     expect(demo.messages).toContain("  2. 000124");
     expect(demo.messages.join("\n")).toContain("Pole: 000124;");
@@ -82,14 +82,14 @@ describe("interactive calculator walkthrough", () => {
   });
   test.each([1, 2, 3])("prompts for and displays criticality %s", async (criticality) => {
     const context = calculatorContext([poleRecord()], { timber: [pecRecord({ criticality })] });
-    const demo = transcript([...yesAnswers(), "000123", "1", "1", "1", String(criticality), "2.4", "n"]);
+    const demo = transcript([...yesAnswers(), "000123", "1", "3", "1", String(criticality), "2.4", "n"]);
     await runCalculatorDemo(context, demo.io);
     expect(demo.messages).toContain("Criticality options: 1, 2, 3");
     expect(demo.messages).toContain(`Criticality: ${criticality}`);
     expect(demo.messages).toContain("CALCULATOR PASS");
   });
   test("retries invalid criticality without silently choosing a default", async () => {
-    const demo = transcript([...yesAnswers(), "000123", "1", "1", "1", "0", "4", "1.5", "", "3", "2.4", "n"]);
+    const demo = transcript([...yesAnswers(), "000123", "1", "3", "1", "0", "4", "1.5", "", "3", "2.4", "n"]);
     await runCalculatorDemo(calculatorContext(), demo.io);
     expect(demo.messages.filter((message) => message === "Choose criticality 1, 2 or 3.")).toHaveLength(4);
     expect(demo.messages).toContain("Criticality: 3");
@@ -119,7 +119,7 @@ describe("interactive calculator walkthrough", () => {
     const replies = yesAnswers();
     const weatherIndex = assessmentQuestions.findIndex(({ id }) => id === "acceptable-weather");
     replies[weatherIndex] = "n";
-    const demo = transcript([...replies, "000123", "1", "1", "1", "3", "2.4", "n"]);
+    const demo = transcript([...replies, "000123", "1", "3", "1", "3", "2.4", "n"]);
     await runCalculatorDemo(calculatorContext(), demo.io);
     expect(demo.messages).toContain("CALCULATOR PASS");
     expect(demo.messages).toContain("ASSESSMENT RESTRICTED");
@@ -127,7 +127,7 @@ describe("interactive calculator walkthrough", () => {
     expect(demo.messages.join("\n")).toContain("Weather conditions must be suitable before work begins");
   });
   test("restarts screening after a blocked run rather than retaining a prior pass", async () => {
-    const demo = transcript(["n", ...yesAnswers().slice(1), "y", ...yesAnswers(), "000123", "1", "1", "1", "3", "2.4", "n"]);
+    const demo = transcript(["n", ...yesAnswers().slice(1), "y", ...yesAnswers(), "000123", "1", "3", "1", "3", "2.4", "n"]);
     await runCalculatorDemo(calculatorContext(), demo.io);
     expect(demo.messages.filter((message) => /^ASSESSMENT (PASS|FAIL)$/.test(message))).toEqual(["ASSESSMENT FAIL", "ASSESSMENT PASS"]);
     expect(demo.prompts.filter((prompt) => prompt === `${assessmentQuestions[0]!.text} (y/n): `)).toHaveLength(2);

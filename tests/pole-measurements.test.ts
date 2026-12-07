@@ -34,13 +34,13 @@ describe("pole species lookup", () => {
 describe("flowchart pole measurements", () => {
   test("uses timber species and measured circumference/height, then rounds calculated values to PEC options", () => {
     const result = derivePoleMeasurements({
-      material: "timber", poleDisc: null, tipHeightAboveGroundM: 10, circumferenceMm: 900, speciesKey: "sg", poleYear: 1985,
+      material: "timber", poleDisc: null, lengthAboveGroundM: 10, circumferenceMm: 900, speciesKey: "sg", poleYear: 1985,
     }, contextFor("wood", [11, 12], [14, 16]), speciesLookup());
 
     expect(result).toMatchObject({
       status: "ok",
       value: {
-        poleLengthM: 12, tipHeightAboveGroundM: 10, embedmentDepthM: 2,
+        poleLengthM: 12, lengthAboveGroundM: 10, embedmentDepthM: 2,
         ultimateStrengthKn: 16, workingStrengthKn: 4, calculatedUltimateStrengthKn: expect.closeTo(14.76, 1),
         lengthMethod: "inferred", strengthMethod: "ns220-formula", speciesKey: "SG", stressGrade: "S2",
         poleYear: 1985,
@@ -50,7 +50,7 @@ describe("flowchart pole measurements", () => {
 
   test("uses S2 when timber species is absent and rounds an exact length tie down", () => {
     const result = derivePoleMeasurements({
-      material: "timber", poleDisc: null, tipHeightAboveGroundM: 9.75, circumferenceMm: 900,
+      material: "timber", poleDisc: null, lengthAboveGroundM: 9.75, circumferenceMm: 900,
     }, contextFor("wood", [11, 12], [14, 16]), speciesLookup());
 
     expect(result).toMatchObject({
@@ -64,7 +64,7 @@ describe("flowchart pole measurements", () => {
 
   test("uses pole-disc length and strength and converts working strength to ultimate", () => {
     const result = derivePoleMeasurements({
-      material: "steel", tipHeightAboveGroundM: 10, poleYear: 1990,
+      material: "steel", lengthAboveGroundM: 10, poleYear: 1990,
       poleDisc: { lengthM: 12, strengthKn: 4, strengthBasis: "working" },
     }, contextFor("steel", [12], [16]), speciesLookup());
 
@@ -79,7 +79,7 @@ describe("flowchart pole measurements", () => {
 
   test("derives timber disc strength from species when the disc has no kN value", () => {
     const result = derivePoleMeasurements({
-      material: "timber", tipHeightAboveGroundM: 10, circumferenceMm: 900, speciesKey: "GI",
+      material: "timber", lengthAboveGroundM: 10, circumferenceMm: 900, speciesKey: "GI",
       poleDisc: { lengthM: 12, strengthKn: null },
     }, contextFor("wood", [12], [16, 20]), speciesLookup());
 
@@ -94,7 +94,7 @@ describe("flowchart pole measurements", () => {
 
   test("rounds calculated strength up to the lowest PEC option when it is below every option", () => {
     const result = derivePoleMeasurements({
-      material: "timber", poleDisc: null, tipHeightAboveGroundM: 10, circumferenceMm: 500,
+      material: "timber", poleDisc: null, lengthAboveGroundM: 10, circumferenceMm: 500,
     }, contextFor("wood", [12], [16, 24]), speciesLookup());
 
     expect(result).toMatchObject({
@@ -106,7 +106,7 @@ describe("flowchart pole measurements", () => {
   test("rounds up within 90-100% of a PEC option and otherwise rounds down", () => {
     const context = contextFor("wood", [12], [10, 14, 16, 24]);
     const derive = (circumferenceMm: number) => derivePoleMeasurements({
-      material: "timber", poleDisc: null, tipHeightAboveGroundM: 10, circumferenceMm,
+      material: "timber", poleDisc: null, lengthAboveGroundM: 10, circumferenceMm,
     }, context, speciesLookup());
     expect(derive(900)).toMatchObject({ status: "ok", value: { calculatedUltimateStrengthKn: expect.closeTo(14.76, 1), ultimateStrengthKn: 16 } });
     expect(derive(850)).toMatchObject({ status: "ok", value: { calculatedUltimateStrengthKn: expect.closeTo(12.4, 1), ultimateStrengthKn: 10 } });
@@ -120,7 +120,7 @@ describe("flowchart pole measurements", () => {
     ];
     const context = calculatorContext([poleRecord()], { timber: records });
     const derive = (circumferenceMm: number) => derivePoleMeasurements({
-      material: "timber", poleDisc: null, tipHeightAboveGroundM: 8.5, circumferenceMm,
+      material: "timber", poleDisc: null, lengthAboveGroundM: 8.5, circumferenceMm,
     }, context, speciesLookup());
     expect(derive(450)).toMatchObject({ status: "ok", value: { poleLengthM: 10, ultimateStrengthKn: 100 } });
   });
@@ -128,7 +128,7 @@ describe("flowchart pole measurements", () => {
   test("is out of scope when no higher kN exists for the length or the estimated length exceeds the maximum", () => {
     const context = contextFor("wood", [12, 17], [16, 24]);
     expect(derivePoleMeasurements({
-      material: "timber", poleDisc: null, tipHeightAboveGroundM: 10, circumferenceMm: 1500,
+      material: "timber", poleDisc: null, lengthAboveGroundM: 10, circumferenceMm: 1500,
     }, calculatorContext([poleRecord()], { timber: [
       pecRecord({ length: 12, "ultimate-tip-load": 16 }), pecRecord({ length: 11, "ultimate-tip-load": 24 }),
     ] }), speciesLookup())).toMatchObject({
@@ -136,27 +136,37 @@ describe("flowchart pole measurements", () => {
       failure: { code: "pole-out-of-scope", message: expect.stringMatching(/out of scope/i) },
     });
     expect(derivePoleMeasurements({
-      material: "timber", poleDisc: null, tipHeightAboveGroundM: 16, circumferenceMm: 900,
+      material: "timber", poleDisc: null, lengthAboveGroundM: 16, circumferenceMm: 900,
     }, context, speciesLookup())).toMatchObject({ status: "failed", failure: { code: "pole-out-of-scope" } });
+  });
+
+  test("rejects a pole-disc length above the maximum and keeps formula lengths to PEC-backed values", () => {
+    const context = contextFor("wood", [12, 15], [16, 24]);
+    expect(derivePoleMeasurements({
+      material: "timber", poleDisc: { lengthM: 18.5, strengthKn: 24, strengthBasis: "ultimate" }, lengthAboveGroundM: 10, circumferenceMm: null,
+    }, context, speciesLookup())).toMatchObject({ status: "failed", failure: { code: "pole-out-of-scope" } });
+    expect(derivePoleMeasurements({
+      material: "timber", poleDisc: null, lengthAboveGroundM: 11.5, circumferenceMm: 1500,
+    }, context, speciesLookup())).toMatchObject({ status: "ok", value: { poleLengthM: 12 } });
   });
 
   test("fails closed for unknown species and invalid measurement values", () => {
     const context = contextFor("wood", [12], [16]);
     expect(derivePoleMeasurements({
-      material: "timber", poleDisc: null, tipHeightAboveGroundM: 10, circumferenceMm: 900, speciesKey: "unknown",
+      material: "timber", poleDisc: null, lengthAboveGroundM: 10, circumferenceMm: 900, speciesKey: "unknown",
     }, context, speciesLookup())).toMatchObject({ status: "failed", failure: { code: "unknown-pole-species" } });
     expect(derivePoleMeasurements({
-      material: "timber", poleDisc: null, tipHeightAboveGroundM: 0, circumferenceMm: 900,
-    }, context, speciesLookup())).toMatchObject({ status: "failed", failure: { code: "invalid-input", field: "tipHeightAboveGroundM" } });
+      material: "timber", poleDisc: null, lengthAboveGroundM: 0, circumferenceMm: 900,
+    }, context, speciesLookup())).toMatchObject({ status: "failed", failure: { code: "invalid-input", field: "lengthAboveGroundM" } });
     expect(derivePoleMeasurements({
-      material: "timber", poleDisc: null, tipHeightAboveGroundM: 10, circumferenceMm: 0,
+      material: "timber", poleDisc: null, lengthAboveGroundM: 10, circumferenceMm: 0,
     }, context, speciesLookup())).toMatchObject({ status: "failed", failure: { code: "invalid-input", field: "circumferenceMm" } });
   });
 
   test("returns an explicit future-support error for non-timber poles without usable disc strength", () => {
     const context = contextFor("steel", [12], [16]);
     for (const poleDisc of [null, { lengthM: 12, strengthKn: null }]) {
-      const result = derivePoleMeasurements({ material: "steel", poleDisc, tipHeightAboveGroundM: 10 }, context, speciesLookup());
+      const result = derivePoleMeasurements({ material: "steel", poleDisc, lengthAboveGroundM: 10 }, context, speciesLookup());
       expect(result).toMatchObject({
         status: "failed",
         failure: { code: "pole-formula-not-supported", message: expect.stringMatching(/not yet implemented.*future/i) },
@@ -167,11 +177,11 @@ describe("flowchart pole measurements", () => {
   test("rejects disc values outside available PEC options and requires circumference for formula strength", () => {
     const context = contextFor("wood", [12], [16]);
     expect(derivePoleMeasurements({
-      material: "timber", tipHeightAboveGroundM: 10,
+      material: "timber", lengthAboveGroundM: 10,
       poleDisc: { lengthM: 12, strengthKn: 3, strengthBasis: "working" },
     }, context, speciesLookup())).toMatchObject({ status: "failed", failure: { code: "invalid-input", field: "poleDisc.strengthKn" } });
     expect(derivePoleMeasurements({
-      material: "timber", tipHeightAboveGroundM: 10, poleDisc: null,
+      material: "timber", lengthAboveGroundM: 10, poleDisc: null,
     }, context, speciesLookup())).toMatchObject({ status: "failed", failure: { code: "invalid-input", field: "circumferenceMm" } });
   });
 });

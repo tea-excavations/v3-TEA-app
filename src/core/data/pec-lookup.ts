@@ -2,6 +2,7 @@ import { calculatorPolicy, isCriticality, type Outcome, type PecLookupKey, type 
 import { calculationFailure } from "../failures.js";
 import { assertPecRecord } from "./records.js";
 import { normalizeMaterial } from "./materials.js";
+import { realLifePoleOptions } from "./real-life-pole-options.js";
 
 export interface PecMatch {
   readonly validCalc: boolean | null;
@@ -18,6 +19,8 @@ export interface PreparedPecDataset {
   readonly occurrencesBySoilCode: ReadonlyMap<string, readonly string[]>;
   readonly lengthsM: readonly number[];
   readonly strengthsKn: readonly number[];
+  readonly pecLengthsM: readonly number[];
+  readonly pecStrengthsKn: readonly number[];
   readonly strengthsByLengthKn: ReadonlyMap<number, readonly number[]>;
 }
 
@@ -84,8 +87,10 @@ export function preparePecDataset(material: PoleMaterial, data: unknown): Outcom
       occurrencesBySoilCode: new Map([...occurrenceSetsBySoilCode].map(([soilCode, set]) => [
         soilCode, Object.freeze([...set].sort()),
       ])),
-      lengthsM: Object.freeze([...lengths].sort((first, second) => first - second)),
-      strengthsKn: Object.freeze([...strengths].sort((first, second) => first - second)),
+      pecLengthsM: Object.freeze([...lengths].sort((first, second) => first - second)),
+      pecStrengthsKn: Object.freeze([...strengths].sort((first, second) => first - second)),
+      lengthsM: Object.freeze([...new Set([...lengths, ...realLifePoleOptions[material].lengthsM])].sort((first, second) => first - second)),
+      strengthsKn: Object.freeze([...new Set([...strengths, ...realLifePoleOptions[material].strengthsKn])].sort((first, second) => first - second)),
       strengthsByLengthKn: new Map([...strengthSetsByLength].map(([length, set]) => [
         length, Object.freeze([...set].sort((first, second) => first - second)),
       ])),

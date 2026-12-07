@@ -12,7 +12,7 @@ export interface PoleDiscMeasurement {
 export interface PoleMeasurementInput {
   readonly material: PoleMaterial | string;
   readonly poleDisc: PoleDiscMeasurement | null;
-  readonly tipHeightAboveGroundM: number;
+  readonly lengthAboveGroundM: number;
   readonly circumferenceMm?: number | null;
   readonly speciesKey?: string | null;
   readonly poleYear?: number | null;
@@ -21,7 +21,7 @@ export interface PoleMeasurementInput {
 export interface PoleMeasurementResult {
   readonly material: PoleMaterial;
   readonly poleLengthM: number;
-  readonly tipHeightAboveGroundM: number;
+  readonly lengthAboveGroundM: number;
   readonly embedmentDepthM: number;
   readonly circumferenceMm: number | null;
   readonly ultimateStrengthKn: number;

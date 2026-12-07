@@ -10,7 +10,7 @@ import { calculatorContext, calculatorInput, poleRecord } from "./fixtures/calcu
 
 const contact = { contractorName: "Batch Contractor", companyName: null, email: "batch@example.test", phone: null };
 const measurements: PoleMeasurementResult = {
-  material: "timber", poleLengthM: 12, tipHeightAboveGroundM: 9.6, embedmentDepthM: 2.4,
+  material: "timber", poleLengthM: 12, lengthAboveGroundM: 9.6, embedmentDepthM: 2.4,
   circumferenceMm: null, ultimateStrengthKn: 48, workingStrengthKn: 12, calculatedUltimateStrengthKn: 48,
   lengthMethod: "pole-disc", strengthMethod: "pole-disc", speciesKey: null, stressGrade: null, poleYear: null,
 };
@@ -23,7 +23,7 @@ function snapshots(count = 6): PoleSnapshot[] {
     return {
       id: `row-${index}`, poleNumber, answers,
       values: {
-        poleNumber, poleDiscPresent: true, tipHeightAboveGroundM: index === 3 ? "9.7" : index === 4 ? "" : "9.6",
+        poleNumber, poleDiscPresent: true, lengthAboveGroundM: index === 3 ? "9.7" : index === 4 ? "" : "9.6",
         poleDiscLengthM: "12", poleDiscStrengthKn: "48",
         circumferenceMm: "", speciesKey: "",
         occurrence: "Generally", criticality: "3",
@@ -36,7 +36,7 @@ function completed(rows: readonly PoleSnapshot[]) {
   const context = calculatorContext([...new Set(rows.map((row) => row.poleNumber))].map((poleNumber, index) =>
     poleRecord({ "pole-number": poleNumber, "soil-type": index === 5 ? null : "ad" })));
   const result = assessExcavationBatch(rows.map((row, index) => index === 4
-    ? { answers: row.answers, poleNumber: row.poleNumber, measurementFailure: calculationFailure("invalid-input", "tipHeightAboveGroundM") }
+    ? { answers: row.answers, poleNumber: row.poleNumber, measurementFailure: calculationFailure("invalid-input", "lengthAboveGroundM") }
     : {
       answers: row.answers,
       calculatorInput: {
@@ -84,8 +84,8 @@ describe("batch report snapshots", () => {
     expect(data.disclaimers.join(" ").toLowerCase()).not.toContain("do not excavate");
     expect(data.disclaimers.join(" ")).toContain("consult Ausgrid");
     expect(data.poles.flatMap((pole) => pole.calculatedSections.flatMap((section) => section.details)).some(({ label }) => label === "Ground slope")).toBe(false);
-    rows[0] = { ...rows[0]!, values: { ...rows[0]!.values, tipHeightAboveGroundM: "99" } };
-    expect(data.poles[0]?.assessmentInputs.find(({ label }) => label === "Tip height above ground entered")?.value).toBe("9.6");
+    rows[0] = { ...rows[0]!, values: { ...rows[0]!.values, lengthAboveGroundM: "99" } };
+    expect(data.poles[0]?.assessmentInputs.find(({ label }) => label === "Length of Pole Above Ground entered")?.value).toBe("9.6");
     expect(data.summary).not.toBe(result.summary);
   });
 
@@ -363,7 +363,7 @@ describe("batch PDF layout", () => {
 
   it("keeps all text inside page bounds for 50 poles and oversized retained invalid values", () => {
     const rows = snapshots(batchAssessmentPolicy.maximumPoles);
-    rows[4] = { ...rows[4]!, values: { ...rows[4]!.values, tipHeightAboveGroundM: `${"invalid ".repeat(1500)}END-OF-LONG-INPUT` } };
+    rows[4] = { ...rows[4]!, values: { ...rows[4]!.values, lengthAboveGroundM: `${"invalid ".repeat(1500)}END-OF-LONG-INPUT` } };
     const pdf = createBatchAssessmentPdf(report(rows));
     const contents = pdf.output();
     expect(pdf.getNumberOfPages()).toBeGreaterThan(2);

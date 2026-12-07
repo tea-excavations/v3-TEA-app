@@ -29,7 +29,7 @@ const measurementFieldLabels: Readonly<Record<string, string>> = {
   "poleDisc.lengthM": "Pole disc length",
   "poleDisc.strengthKn": "Pole disc strength",
   "poleDisc.strengthBasis": "Strength shown on disc",
-  tipHeightAboveGroundM: "Tip height above ground",
+  lengthAboveGroundM: "Length of Pole Above Ground",
   circumferenceMm: "Circumference at ground level",
   speciesKey: "Pole species",
   occurrence: "Occurrence",
