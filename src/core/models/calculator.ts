@@ -33,7 +33,7 @@ export interface PoleInfo {
 }
 
 export const calculatorPolicy = Object.freeze({
-  backfill: "Site Spoil",
+  backfill: "Cement Stabilised",
   groundSlope: 0,
   excavationDepthM: 0.6,
   maximumPoleLengthM: 17,

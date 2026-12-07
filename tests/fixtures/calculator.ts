@@ -16,7 +16,7 @@ export function poleRecord(overrides: Partial<PoleRecord> = {}): PoleRecord {
 
 export function pecRecord(overrides: Partial<PecRecord> = {}): PecRecord {
   return {
-    "pole-type": "Timber", length: 12, "ultimate-tip-load": 48, backfill: "Site Spoil", "soil-code": "ad",
+    "pole-type": "Timber", length: 12, "ultimate-tip-load": 48, backfill: "Cement Stabilised", "soil-code": "ad",
     occurrence: "Generally", criticality: 3, "ground-slope": 0, "valid-calc": true,
     "required-embedment-depth-sustained": 2, "required-embedment-depth-serviceability": 2,
     "required-embedment-depth-ultimate": 2, "partial-excavation-depth": 0.6,
