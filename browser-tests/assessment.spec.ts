@@ -56,7 +56,7 @@ function question(page: Page, id: string) {
 }
 async function measurements(page: Page, pole: string, depth = "2.4", length = "12", strength = "48"): Promise<void> {
   await page.getByRole("group", { name: `Pole ${pole}: Pole disc?` }).getByText("Yes", { exact: true }).click();
-  await page.getByLabel(`Pole ${pole}: Tip height above ground (m)`, { exact: true }).fill(String(Number(length) - Number(depth)));
+  await page.getByLabel(`Pole ${pole}: Length of Pole Above Ground (m)`, { exact: true }).fill(String(Number(length) - Number(depth)));
   await page.getByLabel(`Pole ${pole}: Pole length on disc (m)`, { exact: true }).selectOption(length);
   await page.getByLabel(`Pole ${pole}: Pole disc strength (kN)`, { exact: true }).selectOption(strength);
   await page.getByLabel(`Pole ${pole}: Occurrence (required)`, { exact: true }).selectOption("Generally");
@@ -168,7 +168,7 @@ test("measurement fields stay visible, disable when inactive, and show paired di
 
 test("formula strength below the lowest PEC option rounds up to it", async ({ page }) => {
   await add(page, "000000");
-  await page.getByLabel("Pole 000000: Tip height above ground (m)", { exact: true }).fill("9.6");
+  await page.getByLabel("Pole 000000: Length of Pole Above Ground (m)", { exact: true }).fill("9.6");
   await page.getByLabel("Pole 000000: Circumference at ground (mm)", { exact: true }).fill("500");
   await page.getByLabel("Pole 000000: Criticality (required)", { exact: true }).selectOption("3");
   await calculateBatch(page);
@@ -184,7 +184,7 @@ test("formula strength below the lowest PEC option rounds up to it", async ({ pa
 
 test("measurement guides are visible and the pole register fits without horizontal scrolling", async ({ page }) => {
   const expectedGuides = [
-    ["How to measure tip height from ground", "https://checkmyheight.com/tree-height/"],
+    ["How to measure length of pole above ground", "https://checkmyheight.com/tree-height/"],
     ["Manual measuring guide", "https://sensazioni.org/utility-pole-height-measurement-guide"],
   ] as const;
   async function expectGuides(id: string): Promise<void> {
@@ -292,9 +292,9 @@ test("result message leads neutral detail sections with guidance shown first", a
   expect(batchHeaders.map((header) => header.radius)).toEqual(Array(5).fill("7px"));
   await expect(await batchSections.evaluateAll((elements) => elements.map((element) => getComputedStyle(element).backgroundColor)))
     .toEqual(Array(5).fill("rgb(255, 255, 255)"));
-  await expect(pole.getByText("Tip height above ground", { exact: true })).toBeHidden();
+  await expect(pole.getByText("Length of Pole Above Ground", { exact: true })).toBeHidden();
   await batchSections.locator("summary").filter({ hasText: "Site Measurements" }).click();
-  await expect(pole.getByText("Tip height above ground", { exact: true })).toBeVisible();
+  await expect(pole.getByText("Length of Pole Above Ground", { exact: true })).toBeVisible();
   await expect(pole.getByText("Required before excavating", { exact: true })).toBeHidden();
   await batchSections.locator("summary").filter({ hasText: "Site Comparison" }).click();
   await expect(pole.getByText("Required before excavating", { exact: true })).toBeVisible();
@@ -317,7 +317,7 @@ test("entered values survive a refresh without restoring the declaration or cont
   await expect(page.locator("#data-status")).toContainText("Ready:");
   await expect(page.locator("#batch-mode")).toBeVisible();
   await expect(page.locator("#register-rows tr")).toHaveCount(2);
-  await expect(page.getByLabel("Pole 000002: Tip height above ground (m)", { exact: true })).toHaveValue("9.6");
+  await expect(page.getByLabel("Pole 000002: Length of Pole Above Ground (m)", { exact: true })).toHaveValue("9.6");
   await expect(page.getByLabel("Pole 000002: Pole length on disc (m)", { exact: true })).toHaveValue("12");
   await expect(page.getByLabel("Pole 000002: Criticality (required)", { exact: true })).toHaveValue("3");
   await expect(page.getByRole("group", { name: "Pole 000002: Pole disc?" }).getByLabel("Yes", { exact: true })).toBeChecked();
@@ -349,21 +349,21 @@ test("saved drafts appear while data is loading, then are validated before use",
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(page.locator("#batch-mode")).toBeVisible();
     await expect(page.locator("#register-rows")).toContainText("000001");
-    await expect(page.getByLabel("Pole 000001: Tip height above ground (m)", { exact: true })).toHaveValue("9.6");
+    await expect(page.getByLabel("Pole 000001: Length of Pole Above Ground (m)", { exact: true })).toHaveValue("9.6");
     await expect(page.getByLabel("Pole 000001: Pole length on disc (m)", { exact: true })).toHaveValue("12");
     await expect(page.locator("#register-status")).toContainText("validat");
-    await expect(page.getByLabel("Pole 000001: Tip height above ground (m)", { exact: true })).toBeDisabled();
+    await expect(page.getByLabel("Pole 000001: Length of Pole Above Ground (m)", { exact: true })).toBeDisabled();
     await expect(page.locator("#calculate")).toBeDisabled();
   } finally {
     release();
   }
   await expect(page.locator("#data-status")).toContainText("Ready:");
-  await expect(page.getByLabel("Pole 000001: Tip height above ground (m)", { exact: true })).toHaveValue("9.6");
-  await expect(page.getByLabel("Pole 000001: Tip height above ground (m)", { exact: true })).toBeEnabled();
+  await expect(page.getByLabel("Pole 000001: Length of Pole Above Ground (m)", { exact: true })).toHaveValue("9.6");
+  await expect(page.getByLabel("Pole 000001: Length of Pole Above Ground (m)", { exact: true })).toBeEnabled();
   await page.reload();
   await expect(page.locator("#data-status")).toContainText("Ready:");
-  await expect(page.getByLabel("Pole 000001: Tip height above ground (m)", { exact: true })).toHaveValue("9.6");
-  await expect(page.getByLabel("Pole 000001: Tip height above ground (m)", { exact: true })).toBeEnabled();
+  await expect(page.getByLabel("Pole 000001: Length of Pole Above Ground (m)", { exact: true })).toHaveValue("9.6");
+  await expect(page.getByLabel("Pole 000001: Length of Pole Above Ground (m)", { exact: true })).toBeEnabled();
   await page.unroute("**/data/poles.json", slowData);
 });
 
@@ -374,13 +374,13 @@ test("saved details remain visible if data loading fails and restore on retry", 
   await page.route("**/data/poles.json", fail);
   await page.reload();
   await expect(page.locator("#data-status")).toContainText("Data loading failed:");
-  await expect(page.getByLabel("Pole 000001: Tip height above ground (m)", { exact: true })).toHaveValue("9.6");
-  await expect(page.getByLabel("Pole 000001: Tip height above ground (m)", { exact: true })).toBeDisabled();
+  await expect(page.getByLabel("Pole 000001: Length of Pole Above Ground (m)", { exact: true })).toHaveValue("9.6");
+  await expect(page.getByLabel("Pole 000001: Length of Pole Above Ground (m)", { exact: true })).toBeDisabled();
   await page.unroute("**/data/poles.json", fail);
   await page.locator("#retry").click();
   await expect(page.locator("#data-status")).toContainText("Ready:");
-  await expect(page.getByLabel("Pole 000001: Tip height above ground (m)", { exact: true })).toHaveValue("9.6");
-  await expect(page.getByLabel("Pole 000001: Tip height above ground (m)", { exact: true })).toBeEnabled();
+  await expect(page.getByLabel("Pole 000001: Length of Pole Above Ground (m)", { exact: true })).toHaveValue("9.6");
+  await expect(page.getByLabel("Pole 000001: Length of Pole Above Ground (m)", { exact: true })).toBeEnabled();
 });
 
 test("saved poles missing from refreshed data are dropped with an accessible nonvisual notice", async ({ page }) => {
@@ -713,14 +713,14 @@ test("no-disc timber form infers length and strength from height, circumference 
   await page.reload();
   await expect(page.locator("#data-status")).toContainText("Ready:");
   await add(page, "000000");
-  await page.getByLabel("Pole 000000: Tip height above ground (m)", { exact: true }).fill("9.6");
+  await page.getByLabel("Pole 000000: Length of Pole Above Ground (m)", { exact: true }).fill("9.6");
   await page.getByLabel("Pole 000000: Circumference at ground (mm)", { exact: true }).fill("900");
   await page.getByLabel("Pole 000000: Pole species (optional)", { exact: true }).selectOption("TEST");
   await calculateBatch(page);
   const pole = page.locator('.batch-result[data-pole-number="000000"]');
   await pole.locator(":scope > summary").click();
   await expect(pole).toContainText("Excavation can proceed");
-  await expect(pole).toContainText("12 m (estimated from tip height)");
+  await expect(pole).toContainText("12 m (estimated from length of pole above ground)");
   await expect(pole).toContainText("2.4 m");
   await expect(pole).toContainText("20 kN (5 kN working)");
   await expect(pole).toContainText("NS220 timber formula (f'b S1)");
@@ -744,7 +744,7 @@ test("missing default occurrence is visible and produces an incomplete result un
   await expect(page.getByLabel("Pole 000000: Criticality (required)", { exact: true })).toHaveValue("2");
   await expect(page.locator("#register-status")).toContainText("Generally is unavailable");
   await page.getByRole("group", { name: "Pole 000000: Pole disc?" }).getByText("Yes", { exact: true }).click();
-  await page.getByLabel("Pole 000000: Tip height above ground (m)", { exact: true }).fill("9.6");
+  await page.getByLabel("Pole 000000: Length of Pole Above Ground (m)", { exact: true }).fill("9.6");
   await page.getByLabel("Pole 000000: Pole length on disc (m)", { exact: true }).selectOption("12");
   await page.getByLabel("Pole 000000: Pole disc strength (kN)", { exact: true }).selectOption("48");
   await calculateBatch(page);
@@ -845,7 +845,7 @@ test("pasted pole review adds only ready entries and preserves existing assessme
   await expect(page.locator("#register-status")).toContainText("4 entries were not added");
   await expect(page.locator("#batch-results")).toBeHidden();
   await expect(page.locator("#batch-confirmation")).not.toBeChecked();
-  await expect(page.getByLabel("Pole 000000: Tip height above ground (m)", { exact: true })).toHaveValue("9.6");
+  await expect(page.getByLabel("Pole 000000: Length of Pole Above Ground (m)", { exact: true })).toHaveValue("9.6");
   await group.getByRole("button", { name: "Exception poles" }).click();
   await expect(group.getByLabel("Pole 000000", { exact: true })).toBeChecked();
   await expect(group.getByLabel("Pole 000001", { exact: true })).not.toBeChecked();
@@ -946,7 +946,7 @@ test("mixed outcomes use all poles in the summary, retain individual answers and
   await page.setViewportSize({ width: 390, height: 900 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath("mixed-results-mobile.png"), fullPage: true });
-  await page.getByLabel("Pole 000000: Tip height above ground (m)", { exact: true }).fill("bad");
+  await page.getByLabel("Pole 000000: Length of Pole Above Ground (m)", { exact: true }).fill("bad");
   await expect(results).toBeHidden();
   await expect(page.locator("#batch-report")).toBeHidden();
   await expect(page.locator("#batch-confirmation")).toBeChecked();
@@ -955,7 +955,7 @@ test("mixed outcomes use all poles in the summary, retain individual answers and
   const invalid = results.locator('[data-pole-number="000000"]');
   await invalid.locator(":scope > summary").click();
   await invalid.getByRole("button", { name: "Help: why pole 000000 could not be assessed" }).click();
-  await expect(invalid).toContainText("Tip height above ground");
+  await expect(invalid).toContainText("Length of Pole Above Ground");
   await page.getByRole("button", { name: "Remove pole 000000", exact: true }).click();
   await expect(results).toBeHidden();
   await expect(page.locator("#batch-confirmation")).not.toBeChecked();
@@ -1061,8 +1061,8 @@ test("register and expanded questions fit phones, tablets and desktop without pa
     if (width <= 560) {
       expect(await scroll.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
       expect(await scroll.locator("tbody tr").first().evaluate((element) => getComputedStyle(element).display)).toBe("grid");
-      await expect(scroll.locator('td[data-field="tipHeightAboveGroundM"]').first())
-        .toHaveAttribute("data-label", "Tip height above ground (m)");
+      await expect(scroll.locator('td[data-field="lengthAboveGroundM"]').first())
+        .toHaveAttribute("data-label", "Length of Pole Above Ground (m)");
     }
     else if (width <= 900) expect(await scroll.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
     const beforeBox = await page.locator("#before-card").boundingBox();

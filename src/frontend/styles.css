@@ -312,7 +312,7 @@ input:disabled, select:disabled { background: #f5f7f9; color: var(--muted); curs
 .pole-register td:first-child { min-width: 0; }
 .pole-register small { display: block; color: var(--muted); }
 .pole-register input, .pole-register select { min-width: 0; min-height: 40px; width: 100%; padding: 6px; font-size: 0.76rem; }
-.pole-register td[data-field="tipHeightAboveGroundM"] input { padding: 6px 4px; }
+.pole-register td[data-field="lengthAboveGroundM"] input { padding: 6px 4px; }
 .pole-register td[data-field="poleDiscPresent"] { text-align: center; }
 .pole-register td[data-field="poleDiscPresent"] .disc-toggle { width: 100%; padding: 2px; }
 .pole-register td[data-field="poleDiscPresent"] .disc-toggle legend { display: none; }

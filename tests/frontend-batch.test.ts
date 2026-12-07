@@ -32,7 +32,7 @@ function filled(count: number): BatchDraft {
     rows: draft.rows.map((row) => ({
       ...row,
       values: {
-        ...row.values, poleDiscPresent: true, tipHeightAboveGroundM: "9.6",
+        ...row.values, poleDiscPresent: true, lengthAboveGroundM: "9.6",
         poleDiscLengthM: "12", poleDiscStrengthKn: "48",
         occurrence: "Generally", criticality: "3",
       },
@@ -79,12 +79,12 @@ describe("multiple-pole frontend draft", () => {
   it("keeps raw fields independent and rejects trimmed duplicates without changing the existing row", () => {
     const first = filled(1);
     const second = add(first, "000001");
-    expect(second.rows[1]?.values.tipHeightAboveGroundM).toBe("");
+    expect(second.rows[1]?.values.lengthAboveGroundM).toBe("");
     expect(first.rows).toHaveLength(1);
     expect(second.confirmed).toBe(false);
     expect(addPoleDraft(second, " 000000 ", ["Generally"])).toMatchObject({ status: "error", message: expect.stringContaining("already") });
     expect(addPoleDraft(second, " ", ["Generally"])).toMatchObject({ status: "error" });
-    expect(second.rows[0]?.values.tipHeightAboveGroundM).toBe("9.6");
+    expect(second.rows[0]?.values.lengthAboveGroundM).toBe("9.6");
   });
 
   it("accepts exactly the shared maximum, rejects one more and permits adding after removal", () => {
@@ -192,7 +192,7 @@ describe("multiple-pole form adaptation", () => {
         ...row,
         values: {
           ...row.values,
-          tipHeightAboveGroundM: index === 3 ? "" : index === 4 ? "9.7" : "9.6",
+          lengthAboveGroundM: index === 3 ? "" : index === 4 ? "9.7" : "9.6",
         },
       })),
     };
@@ -222,7 +222,7 @@ describe("multiple-pole form adaptation", () => {
         ...row,
         values: {
           ...row.values, poleDiscPresent: false, poleDiscLengthM: "", poleDiscStrengthKn: "",
-          tipHeightAboveGroundM: "9.6", circumferenceMm: "900", speciesKey: "TEST",
+          lengthAboveGroundM: "9.6", circumferenceMm: "900", speciesKey: "TEST",
         },
       })),
     };
@@ -232,7 +232,7 @@ describe("multiple-pole form adaptation", () => {
     const outcome = assessBatchForm(draft, context, speciesLookup);
     if (outcome.status !== "result") throw new Error("Expected batch result.");
     expect(outcome.snapshots[0]?.measurements).toMatchObject({
-      poleLengthM: 12, tipHeightAboveGroundM: 9.6, embedmentDepthM: 2.4,
+      poleLengthM: 12, lengthAboveGroundM: 9.6, embedmentDepthM: 2.4,
       ultimateStrengthKn: 20, workingStrengthKn: 5, stressGrade: "S1",
       lengthMethod: "inferred", strengthMethod: "ns220-formula",
     });
@@ -243,7 +243,7 @@ describe("multiple-pole form adaptation", () => {
 
   it.each(["bad", "2e0", "", "-1", "0"])("does not coerce invalid tip height %j into a pass", (height) => {
     const source = filled(1);
-    const draft: BatchDraft = { ...source, rows: source.rows.map((row) => ({ ...row, values: { ...row.values, tipHeightAboveGroundM: height } })) };
+    const draft: BatchDraft = { ...source, rows: source.rows.map((row) => ({ ...row, values: { ...row.values, lengthAboveGroundM: height } })) };
     const context = calculatorContext([poleRecord({ "pole-number": "000000" })]);
     expect(assessBatchForm(draft, context, speciesLookup)).toMatchObject({
       status: "result", result: { status: "completed", summary: { counts: { "invalid-input": 1 }, criteriaMetPercentage: 0 } },
@@ -252,7 +252,7 @@ describe("multiple-pole form adaptation", () => {
 
   it("preserves screening-first gating despite invalid measurements, but weather still needs measurements", () => {
     let draft = filled(2);
-    draft = { ...draft, rows: draft.rows.map((row) => ({ ...row, values: { ...row.values, tipHeightAboveGroundM: "", occurrence: "" } })) };
+    draft = { ...draft, rows: draft.rows.map((row) => ({ ...row, values: { ...row.values, lengthAboveGroundM: "", occurrence: "" } })) };
     draft = setQuestionException(draft, "pole-not-condemned", draft.rows[0]!.id, true);
     draft = setQuestionException(draft, "acceptable-weather", draft.rows[1]!.id, true);
     const context = calculatorContext(draft.rows.map((row) => poleRecord({ "pole-number": row.poleNumber })));

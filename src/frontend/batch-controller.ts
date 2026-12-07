@@ -351,7 +351,7 @@ export function createBatchController(options: BatchControllerOptions) {
         } else if (control instanceof HTMLInputElement) {
           control.type = "text";
           control.inputMode = "decimal";
-          control.placeholder = key === "tipHeightAboveGroundM" ? "e.g. 10.2"
+          control.placeholder = key === "lengthAboveGroundM" ? "e.g. 10.2"
             : key === "poleDiscStrengthKn" ? "e.g. 16" : key === "circumferenceMm" ? "e.g. 900" : "";
         }
         if (control instanceof HTMLSelectElement || control instanceof HTMLInputElement) {
@@ -401,7 +401,7 @@ export function createBatchController(options: BatchControllerOptions) {
         : row.values.poleDiscStrengthKn ? [{ value: row.values.poleDiscStrengthKn, label: row.values.poleDiscStrengthKn }] : [];
       const occurrences = available?.status === "ok" ? available.value.occurrences : [row.values.occurrence];
       field("poleDiscPresent", "Pole disc?");
-      field("tipHeightAboveGroundM", "Tip height above ground (m)");
+      field("lengthAboveGroundM", "Length of Pole Above Ground (m)");
       field("poleDiscLengthM", "Pole length on disc (m)", lengths, null, !row.values.poleDiscPresent);
       field("poleDiscStrengthKn", "Pole disc strength (kN)", strengths, "No pole strength on disc", !row.values.poleDiscPresent);
       field("circumferenceMm", "Circumference at ground (mm)", undefined, "Choose", !needsFormula);

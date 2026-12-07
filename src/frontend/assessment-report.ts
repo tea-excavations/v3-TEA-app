@@ -80,7 +80,7 @@ export function assessmentInputDetails(values: FormValues): OutcomeDetail[] {
   return [
     { label: "Pole number entered", value: trimmed(values.poleNumber) || "Not provided" },
     { label: "Pole disc present", value: values.poleDiscPresent ? "Yes" : "No" },
-    { label: "Tip height above ground entered", value: trimmed(values.tipHeightAboveGroundM) || "Not provided" },
+    { label: "Length of Pole Above Ground entered", value: trimmed(values.lengthAboveGroundM) || "Not provided" },
     { label: "Pole disc length entered", value: discLength || "Not provided" },
     {
       label: "Pole disc strength entered",
