@@ -57,7 +57,7 @@ describe("typed assessment outcomes", () => {
         { label: "Material", value: "timber" }, { label: "Soil code", value: "ad" },
         { label: "Occurrence", value: "Generally" }, { label: "Pole length", value: "13 m (on-site)" },
         { label: "Ultimate tip load", value: "48 kN (on-site)" }, { label: "Criticality", value: "3" },
-        { label: "Backfill", value: "Site Spoil" }, { label: "Ground slope", value: "0 degrees" },
+        { label: "Backfill", value: "Cement Stabilised" }, { label: "Ground slope", value: "0 degrees" },
         { label: "Excavation depth", value: "0.6 m" },
       ]);
     });

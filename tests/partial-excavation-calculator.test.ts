@@ -16,7 +16,7 @@ describe("partial excavation calculator", () => {
 	});
 	test.each([[2.3, false], [2.4, true], [2.5, true]])("compares embedment %s at the exact threshold", (depth, eligible) => {
 		const result = assessPartialExcavation({ ...calculatorInput, onSiteEmbedmentDepthM: depth }, calculatorContext());
-		expect(result).toMatchObject({ status: "calculated", calculatorEligible: eligible, requiredDepthBeforeExcavatingM: 2.4, lookupKey: { backfill: "Site Spoil", criticality: 3, groundSlope: 0, partialExcavationDepthM: 0.6 } });
+		expect(result).toMatchObject({ status: "calculated", calculatorEligible: eligible, requiredDepthBeforeExcavatingM: 2.4, lookupKey: { backfill: "Cement Stabilised", criticality: 3, groundSlope: 0, partialExcavationDepthM: 0.6 } });
 	});
 	test("does not round a finer table threshold down to two decimals", () => {
 		const context = calculatorContext([poleRecord()], { timber: [pecRecord({ "required-embedment-depth-sustained-pe": 1.755 })] });
