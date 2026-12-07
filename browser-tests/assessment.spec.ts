@@ -144,7 +144,7 @@ test("measurement fields stay visible, disable when inactive, and show paired di
   await expect(species.locator("option").first()).toHaveText("No species info");
   await expect(discLength).toBeVisible();
   await expect(discLength).toBeDisabled();
-  await expect(discLength.locator("option")).toHaveText(["12"]);
+  await expect(discLength.locator("option")).toHaveText(["12", "14", "15.5", "17", "18.5", "20", "21.5", "23"]);
   await expect(discLength).toHaveValue("");
   await expect(discStrength).toBeVisible();
   await expect(discStrength).toBeDisabled();
@@ -154,7 +154,7 @@ test("measurement fields stay visible, disable when inactive, and show paired di
   await page.getByRole("group", { name: "Pole 000000: Pole disc?" }).getByText("Yes", { exact: true }).click();
   await expect(discLength).toBeEnabled();
   await expect(discStrength.locator("option")).toHaveText([
-    "No pole strength on disc", "48 kN ultimate (12 kN working)",
+    "No pole strength on disc", "24 kN ultimate (6 kN working)", "32 kN ultimate (8 kN working)", "48 kN ultimate (12 kN working)", "64 kN ultimate (16 kN working)", ">80 kN",
   ]);
   await discStrength.selectOption("48");
   await expect(circumference).toBeDisabled();
@@ -966,8 +966,8 @@ test("mixed outcomes use all poles in the summary, retain individual answers and
 test("register additions/removals preserve other exceptions and material-specific fields", async ({ page }) => {
   await add(page, "000000");
   await add(page, "900001");
-  await expect(page.getByLabel("Pole 000000: Pole length on disc (m)", { exact: true }).locator("option")).toHaveText(["12"]);
-  await expect(page.getByLabel("Pole 900001: Pole length on disc (m)", { exact: true }).locator("option")).toHaveText(["14"]);
+  await expect(page.getByLabel("Pole 000000: Pole length on disc (m)", { exact: true }).locator("option")).toHaveText(["12", "14", "15.5", "17", "18.5", "20", "21.5", "23"]);
+  await expect(page.getByLabel("Pole 900001: Pole length on disc (m)", { exact: true }).locator("option")).toHaveText(["14", "17", "18.5", "20", "21.5", "23", "24", "26", "28", "30", "32", "34", "36", "38"]);
   const group = question(page, "pole-not-condemned");
   await group.getByText("No", { exact: true }).click();
   await group.getByLabel("Pole 000000", { exact: true }).check();

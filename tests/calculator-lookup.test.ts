@@ -92,8 +92,8 @@ describe("prepared PEC data", () => {
   });
   test("derives options independently of fixed calculator filters", () => {
     const dataset = calculatorContext([poleRecord()], { timber: [pecRecord(), pecRecord({ length: 15, "ultimate-tip-load": 16, backfill: "Concrete" })] }).pec.get("timber")!;
-    expect(dataset.lengthsM).toEqual([12, 15]);
-    expect(dataset.strengthsKn).toEqual([16, 48]);
+    expect(dataset.lengthsM).toEqual([12, 14, 15, 15.5, 17, 18.5, 20, 21.5, 23]);
+    expect(dataset.strengthsKn).toEqual([16, 24, 32, 48, 64, 100]);
   });
   test("handles invalid external data without propagating schema errors", () => {
     for (const [poles, datasets] of [[null, {}], [[poleRecord()], { timber: null }], [[poleRecord(), poleRecord()], {}], [[poleRecord()], { timber: [pecRecord({ "pole-type": "Steel" })] }], [[poleRecord()], { timber: [{ secret: "private" }] }]]) {

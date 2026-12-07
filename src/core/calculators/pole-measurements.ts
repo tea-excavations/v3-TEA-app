@@ -133,6 +133,9 @@ export function derivePoleMeasurements(
   const dataset = context.pec.get(input.material);
   if (!dataset) return calculationFailure("missing-pec-dataset");
 
+  if (input.poleDisc && input.poleDisc.lengthM > calculatorPolicy.maximumPoleLengthM) {
+    return calculationFailure("pole-out-of-scope");
+  }
   if (input.poleDisc && !dataset.lengthsM.includes(input.poleDisc.lengthM)) {
     return calculationFailure("invalid-input", "poleDisc.lengthM");
   }
@@ -164,7 +167,7 @@ export function derivePoleMeasurements(
     const theoreticalEmbedmentM = (0.1 * input.tipHeightAboveGroundM + 0.6) / 0.9;
     const estimatedLengthM = input.tipHeightAboveGroundM + theoreticalEmbedmentM;
     if (estimatedLengthM > calculatorPolicy.maximumPoleLengthM) return calculationFailure("pole-out-of-scope");
-    const selectedLength = chooseNearestLength(dataset.lengthsM, estimatedLengthM, input.tipHeightAboveGroundM);
+    const selectedLength = chooseNearestLength(dataset.pecLengthsM, estimatedLengthM, input.tipHeightAboveGroundM);
     if (selectedLength === undefined) return calculationFailure("no-usable-pole-length");
     poleLengthM = selectedLength;
     lengthMethod = "inferred";
@@ -196,7 +199,7 @@ export function derivePoleMeasurements(
     if (!Number.isFinite(calculatedUltimateStrengthKn) || calculatedUltimateStrengthKn <= 0) {
       return calculationFailure("invalid-input", "circumferenceMm");
     }
-    const roundedStrength = roundStrengthToPecOption(dataset.strengthsKn, calculatedUltimateStrengthKn);
+    const roundedStrength = roundStrengthToPecOption(dataset.pecStrengthsKn, calculatedUltimateStrengthKn);
     if (roundedStrength === undefined) return calculationFailure("no-usable-pole-strength");
     const lengthStrength = strengthForLength(dataset.strengthsByLengthKn.get(poleLengthM), roundedStrength);
     if (lengthStrength === undefined) return calculationFailure("pole-out-of-scope");

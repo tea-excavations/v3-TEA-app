@@ -26,6 +26,7 @@ export type { CalculatorContext } from "./core/data/calculator-context.js";
 export { normalizeMaterial, poleMaterials, pecDatasetFiles } from "./core/data/materials.js";
 export { parseSapStrength, resolvePoleInfo } from "./core/data/pole-resolution.js";
 export { preparePecDataset, findPecMatch } from "./core/data/pec-lookup.js";
+export { poleStrengthDisplayCapKn, poleStrengthCapRepresentativeKn } from "./core/data/real-life-pole-options.js";
 export type { PreparedPecDataset, PecMatch } from "./core/data/pec-lookup.js";
 export { getCalculatorOptions, searchPoleNumbers } from "./core/data/calculator-options.js";
 export type { CalculatorOptions, PoleSearchPage, PoleSearchOptions } from "./core/data/calculator-options.js";

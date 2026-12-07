@@ -1,5 +1,5 @@
 import {
-  getCalculatorOptions,
+  getCalculatorOptions, poleStrengthCapRepresentativeKn, poleStrengthDisplayCapKn,
   type CalculatorContext,
   type PoleMeasurementInput, type PoleMeasurementResult,
 } from "../index.js";
@@ -126,7 +126,12 @@ export function poleStrengthOptionLabel(ultimateStrengthKn: number): string {
 }
 
 export function poleStrengthOptions(strengthsKn: readonly number[]): { value: string; label: string }[] {
-  return strengthsKn.map((strength) => ({ value: String(strength), label: poleStrengthOptionLabel(strength) }));
+  const options = strengthsKn.filter((strength) => strength <= poleStrengthDisplayCapKn)
+    .map((strength) => ({ value: String(strength), label: poleStrengthOptionLabel(strength) }));
+  if (strengthsKn.some((strength) => strength > poleStrengthDisplayCapKn)) {
+    options.push({ value: String(poleStrengthCapRepresentativeKn), label: `>${poleStrengthDisplayCapKn} kN` });
+  }
+  return options;
 }
 
 export function availableDefaultOccurrence(occurrences: readonly string[]): string {

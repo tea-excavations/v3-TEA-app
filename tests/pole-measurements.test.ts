@@ -140,6 +140,16 @@ describe("flowchart pole measurements", () => {
     }, context, speciesLookup())).toMatchObject({ status: "failed", failure: { code: "pole-out-of-scope" } });
   });
 
+  test("rejects a pole-disc length above the maximum and keeps formula lengths to PEC-backed values", () => {
+    const context = contextFor("wood", [12, 15], [16, 24]);
+    expect(derivePoleMeasurements({
+      material: "timber", poleDisc: { lengthM: 18.5, strengthKn: 24, strengthBasis: "ultimate" }, tipHeightAboveGroundM: 10, circumferenceMm: null,
+    }, context, speciesLookup())).toMatchObject({ status: "failed", failure: { code: "pole-out-of-scope" } });
+    expect(derivePoleMeasurements({
+      material: "timber", poleDisc: null, tipHeightAboveGroundM: 11.5, circumferenceMm: 1500,
+    }, context, speciesLookup())).toMatchObject({ status: "ok", value: { poleLengthM: 12 } });
+  });
+
   test("fails closed for unknown species and invalid measurement values", () => {
     const context = contextFor("wood", [12], [16]);
     expect(derivePoleMeasurements({
