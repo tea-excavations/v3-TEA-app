@@ -599,6 +599,12 @@ test("the condemned pole question has a help popover with an example photo", asy
   expect(box!.y + box!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
 });
 
+test("the excavation zones diagram loads in the guidance sidebar", async ({ page }) => {
+  const diagram = page.locator(".pole-illustration img");
+  await expect(diagram).toBeVisible();
+  await expect.poll(() => diagram.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+});
+
 test("explanatory text remains available without native popover support", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(HTMLElement.prototype, "showPopover", { value: undefined, configurable: true });

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 30 680 460" font-family="Arial, Helvetica, sans-serif">
+  <title>Excavation zones around a pole, not to scale</title>
+  <g id="ground">
+    <path id="zone-0-left" d="M28 228C70 198 135 196 185 216C212 227 228 245 238 262L45 455H28Z" fill="#52f044"/>
+    <path id="zone-0-pole-left" d="M185 216C212 227 300 244 340 244V262H225Z" fill="#52f044"/>
+    <path id="zone-0-pole-edge" d="M362 244C395 250 430 256 460 262H362Z" fill="#52f044"/>
+    <path id="zone-0-right" d="M497 278C560 298 640 320 690 338V420L665 450Z" fill="#52f044"/>
+    <path id="zone-1-left" d="M238 262L45 455C100 468 160 476 205 478L238 447Z" fill="#f2a24d"/>
+    <path id="zone-1-right" d="M460 262L497 278L665 450C600 468 540 476 495 478L460 443Z" fill="#f2a24d"/>
+    <path id="zone-2-left" d="M238 262H340V345L238 447Z" fill="#f0505a"/>
+    <path id="zone-2-right" d="M362 262H460V443L362 345Z" fill="#f0505a"/>
+    <path id="zone-3" d="M340 244H362V345L495 478H205L340 345Z" fill="#474747"/>
+  </g>
+  <rect id="pole" x="340" y="38" width="18" height="206" fill="#b5600f"/>
+  <g id="guides" fill="none" stroke="#333" stroke-width="1">
+    <path d="M28 244H690" stroke-dasharray="1.5 3.5"/>
+    <path d="M45 455L238 262M497 278L665 450M238 262V447M460 262V443" stroke-dasharray="4 3"/>
+  </g>
+  <g id="labels" fill="#222" font-size="19">
+    <text x="115" y="306">ZONE 0</text>
+    <text x="153" y="386">ZONE 1</text>
+    <text x="265" y="332">ZONE 2</text>
+    <text x="386" y="332">ZONE 2</text>
+    <text x="497" y="384">ZONE 1</text>
+    <text x="590" y="360">ZONE 0</text>
+    <text x="342" y="448" fill="#fff" font-size="24" text-anchor="middle">ZONE 3</text>
+  </g>
+</svg>

@@ -190,7 +190,7 @@ input:disabled, select:disabled { background: #f5f7f9; color: var(--muted); curs
 .guidance-list strong { font-size: 0.8rem; font-weight: 600; }
 .guidance-list p { color: var(--muted); font-size: 0.76rem; margin: 4px 0 0; }
 .pole-illustration { margin: 20px 0 0; }
-.pole-illustration svg { display: block; width: 100%; border-radius: 6px; padding: 8px; background: #f5f7f9; }
+.pole-illustration img { display: block; width: 100%; height: auto; border-radius: 6px; background: white; }
 .pole-illustration figcaption { color: var(--muted); font-size: 0.7rem; margin-top: 8px; }
 .data-card #data-status { font-size: 0.82rem; font-weight: 600; overflow-wrap: anywhere; }
 .data-card button { margin-top: 12px; }
