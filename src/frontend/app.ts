@@ -17,6 +17,11 @@ const titlePage = element("title-page", HTMLElement);
 const titleHeading = element("title-heading", HTMLHeadingElement);
 const assessmentPage = element("assessment-page", HTMLElement);
 const assessmentHeading = element("assessment-page-heading", HTMLHeadingElement);
+const safetyPage = element("safety-page", HTMLElement);
+const safetyHeading = element("safety-heading", HTMLHeadingElement);
+const safetyChecks = Array.from(element("safety-list", HTMLUListElement).querySelectorAll<HTMLInputElement>("input[type=checkbox]"));
+const safetyContinue = element("safety-continue", HTMLButtonElement);
+const safetyBack = element("safety-back", HTMLButtonElement);
 const disclaimerAccepted = element("disclaimer-accepted", HTMLInputElement);
 const startAssessment = element("start-assessment", HTMLButtonElement);
 const disclaimerDialog = element("disclaimer-dialog", HTMLDialogElement);
@@ -96,12 +101,28 @@ disclaimerAccepted.addEventListener("change", () => {
 });
 startAssessment.addEventListener("click", () => {
   if (!disclaimerAccepted.checked) return;
-  showPage(assessmentPage, assessmentHeading, titlePage);
+  showPage(safetyPage, safetyHeading, titlePage);
+});
+function updateSafetyContinue(): void {
+  safetyContinue.disabled = !safetyChecks.every((check) => check.checked);
+}
+function resetSafetyChecks(): void {
+  for (const check of safetyChecks) check.checked = false;
+  updateSafetyContinue();
+}
+for (const check of safetyChecks) check.addEventListener("change", updateSafetyContinue);
+safetyContinue.addEventListener("click", () => {
+  if (safetyChecks.every((check) => check.checked)) showPage(assessmentPage, assessmentHeading, safetyPage);
+});
+safetyBack.addEventListener("click", () => {
+  resetSafetyChecks();
+  showPage(titlePage, titleHeading, safetyPage);
 });
 serviceHome.addEventListener("click", (event) => {
   event.preventDefault();
   if (!titlePage.hidden) return;
-  showPage(titlePage, titleHeading, assessmentPage);
+  resetSafetyChecks();
+  showPage(titlePage, titleHeading, safetyPage.hidden ? assessmentPage : safetyPage);
 });
 
 const batch = createBatchController({

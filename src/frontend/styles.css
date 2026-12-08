@@ -251,6 +251,7 @@ input:disabled, select:disabled { background: #f5f7f9; color: var(--muted); curs
   .title-card { padding: 24px 20px; }
   .dialog-header, .dialog-body, .dialog-footer { padding-left: 18px; padding-right: 18px; }
   .form-section, .form-footer { padding: 18px; }
+  .safety-item { padding: 12px 14px; }
   .outcome-content { padding: 12px 18px 18px; }
   .outcome-facts dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .outcome-facts dd { margin-bottom: 7px; }
@@ -262,6 +263,23 @@ input:disabled, select:disabled { background: #f5f7f9; color: var(--muted); curs
 }
 
 /* Multiple-pole register and shared questionnaire */
+.safety-card { width: min(100%, 780px); }
+.safety-card .title-description { margin-bottom: 18px; }
+.safety-list { margin: 0; padding: 0; list-style: none; overflow: hidden; border: 1px solid var(--border); border-radius: 8px; background: #f8fafc; }
+.safety-hint { margin: 12px 0 18px; padding-left: 0; }
+.safety-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.safety-list li + li { border-top: 1px solid var(--border); }
+.safety-item { display: flex; align-items: center; gap: 14px; padding: 14px 20px; cursor: pointer; transition: background-color 0.15s; }
+.safety-item:hover { background: #f1f6fc; }
+.safety-item:has(input:checked) { background: #eaf2ff; }
+.safety-item input { appearance: none; flex-shrink: 0; display: grid; place-content: center; width: 20px; height: 20px; margin: 0; border: 1.5px solid #8fa1b3; border-radius: 50%; background: white; cursor: pointer; transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s; }
+.safety-item input::after { content: ""; width: 10px; height: 10px; background: white; clip-path: polygon(14% 52%, 0 66%, 38% 100%, 100% 22%, 86% 8%, 38% 72%); transform: scale(0); transition: transform 0.12s ease-out; }
+.safety-item input:checked { border-color: var(--blue); background: var(--blue); }
+.safety-item input:checked::after { transform: scale(1); }
+.safety-item input:focus-visible { outline: 3px solid #a05a00; outline-offset: 2px; }
+.safety-text { display: grid; gap: 2px; min-width: 0; }
+.safety-text strong { font-size: 0.9rem; font-weight: 600; }
+.safety-text > span { color: var(--muted); font-size: 0.82rem; }
 #batch-register-fields { background: white; border: 1px solid var(--border); border-radius: 12px; }
 .batch-question-layout { display: grid; grid-template-columns: minmax(0, 1fr) 286px; gap: 22px; align-items: stretch; margin-top: 22px; }
 #batch-question-column { min-width: 0; padding: 24px; }
@@ -400,4 +418,10 @@ input:disabled, select:disabled { background: #f5f7f9; color: var(--muted); curs
 /* Forced-color selection state */
 @media (forced-colors: active) {
   .question-options input:checked + span { outline: 2px solid Highlight; outline-offset: -2px; }
+  .safety-item input { border-color: ButtonText; }
+  .safety-item input:checked { border-color: Highlight; background: Highlight; }
+  .safety-item input::after { background: HighlightText; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .safety-item, .safety-item input, .safety-item input::after { transition: none; }
 }
