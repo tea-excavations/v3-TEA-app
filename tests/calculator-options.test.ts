@@ -28,6 +28,13 @@ describe("future UI data helpers", () => {
     expect(searchPoleNumbers(context, "AB")).toMatchObject({ status: "ok", value: { poleNumbers: ["AB"], totalMatches: 1 } });
     expect(searchPoleNumbers(context, "000123")).toMatchObject({ status: "ok", value: { poleNumbers: ["000123"] } });
   });
+  test("matches pole numbers regardless of letter case and returns the stored spelling", () => {
+    const mixed = calculatorContext(["Hinted 2e2a18e6566c", "HV30515"].map((key) => poleRecord({ "pole-number": key })));
+    expect(searchPoleNumbers(mixed, "hv3051")).toMatchObject({ status: "ok", value: { poleNumbers: ["HV30515"], totalMatches: 1 } });
+    expect(searchPoleNumbers(mixed, "hinted 2E2a")).toMatchObject({ status: "ok", value: { poleNumbers: ["Hinted 2e2a18e6566c"], totalMatches: 1 } });
+    expect(searchPoleNumbers(mixed, "hv30515")).toMatchObject({ status: "ok", value: { poleNumbers: ["HV30515"], totalMatches: 1 } });
+    expect(searchPoleNumbers(context, "abc123")).toMatchObject({ status: "ok", value: { poleNumbers: ["ABC123"], totalMatches: 1 } });
+  });
   test("returns no suggestions for unknown or short prefixes", () => {
     expect(searchPoleNumbers(context, "ZZZ")).toMatchObject({ status: "ok", value: { poleNumbers: [], totalMatches: 0 } });
     expect(searchPoleNumbers(context, "00")).toMatchObject({ status: "ok", value: { poleNumbers: [], totalMatches: 0 } });

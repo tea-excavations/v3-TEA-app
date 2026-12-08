@@ -1,5 +1,5 @@
 import {
-  getCalculatorOptions, poleStrengthCapRepresentativeKn, poleStrengthDisplayCapKn,
+  findPole, getCalculatorOptions, poleStrengthCapRepresentativeKn, poleStrengthDisplayCapKn,
   type CalculatorContext,
   type PoleMeasurementInput, type PoleMeasurementResult,
 } from "../index.js";
@@ -30,7 +30,7 @@ export function availableOccurrenceOptions(occurrences: readonly string[]): stri
 }
 
 export function poleOccurrences(context: CalculatorContext, poleNumber: string): readonly string[] {
-  const record = context.poles.get(poleNumber);
+  const record = findPole(context.poles, poleNumber);
   if (!record) return [];
   const options = getCalculatorOptions(context, record["type-material"], record["soil-type"]);
   return options.status === "ok" ? options.value.occurrences : [];

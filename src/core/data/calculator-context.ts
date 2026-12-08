@@ -6,8 +6,11 @@ import { poleMaterials } from "./materials.js";
 import { preparePecDataset, type PreparedPecDataset } from "./pec-lookup.js";
 
 export interface CalculatorContext {
+  // Keyed by upper-cased pole number; use findPole or poleKey for lookups.
   readonly poles: ReadonlyMap<string, PoleRecord>;
+  // Dataset pole numbers as stored, ordered by their upper-cased key (see poleKeys).
   readonly poleNumbers: readonly string[];
+  readonly poleKeys: readonly string[];
   readonly pec: ReadonlyMap<PoleMaterial, PreparedPecDataset>;
   readonly occurrences: readonly string[];
 }
@@ -29,10 +32,14 @@ export function createCalculatorContext(poleData: unknown, pecData: unknown): Ou
       pec.set(material, prepared.value);
       for (const occurrence of prepared.value.occurrences) occurrences.add(occurrence);
     }
+    const sortedEntries = [...poles.entries()].sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0));
     return {
       status: "ok",
       value: Object.freeze({
-        poles, pec, poleNumbers: Object.freeze([...poles.keys()].sort()), occurrences: Object.freeze([...occurrences].sort()),
+        poles, pec,
+        poleKeys: Object.freeze(sortedEntries.map(([key]) => key)),
+        poleNumbers: Object.freeze(sortedEntries.map(([, record]) => record["pole-number"])),
+        occurrences: Object.freeze([...occurrences].sort()),
       }),
     };
   } catch {

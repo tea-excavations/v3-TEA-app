@@ -1,5 +1,5 @@
 import {
-  assessmentQuestions, batchAssessmentPolicy, criticalityOptions, getCalculatorOptions,
+  assessmentQuestions, batchAssessmentPolicy, criticalityOptions, findPole, getCalculatorOptions,
   type AssessmentQuestionId,
 } from "../index.js";
 import type { LoadedCalculatorContext } from "./data-loader.js";
@@ -348,7 +348,7 @@ export function createBatchController(options: BatchControllerOptions) {
     const context = options.context();
     rows.replaceChildren();
     for (const row of draft.rows) {
-      const record = context?.poles.get(row.poleNumber);
+      const record = context ? findPole(context.poles, row.poleNumber) : undefined;
       if (context && !record) throw new Error("Registered pole is missing from the loaded data.");
       const available = context && record ? getCalculatorOptions(context, record["type-material"], record["soil-type"]) : null;
       if (available?.status === "failed") throw new Error(available.failure.message);
@@ -558,7 +558,7 @@ export function createBatchController(options: BatchControllerOptions) {
       if (!context) return;
       const speciesKeys = [...context.speciesLookup.values()].map((item) => item.key);
       const restored = restoreBatchDraft(saved, (poleNumber) => {
-        const record = context.poles.get(poleNumber);
+        const record = findPole(context.poles, poleNumber);
         const available = record ? getCalculatorOptions(context, record["type-material"], record["soil-type"]) : null;
         return available?.status === "ok" ? { ...available.value, speciesKeys } : null;
       });

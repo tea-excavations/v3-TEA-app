@@ -1,4 +1,5 @@
 import type { CalculatorContext } from "../index.js";
+import { findPole } from "../index.js";
 import { searchAvailablePoleNumbers } from "./pole-search.js";
 
 interface AutocompleteOptions {
@@ -34,7 +35,11 @@ export function createPoleAutocomplete(options: AutocompleteOptions): { dismiss:
   }
   function searchable(): boolean {
     const query = input.value.trim();
-    return Boolean(options.context() && (query.length >= 3 || options.context()?.poles.has(query)));
+    return Boolean(options.context() && (query.length >= 3 || resolvedPole() !== undefined));
+  }
+  function resolvedPole(): string | undefined {
+    const context = options.context();
+    return context ? findPole(context.poles, input.value)?.["pole-number"] : undefined;
   }
   function select(number: string): void {
     if (options.excludedPoleNumbers?.().has(number)) { search(0); return; }
@@ -103,12 +108,13 @@ export function createPoleAutocomplete(options: AutocompleteOptions): { dismiss:
     if (event.key !== "Enter") return;
     event.preventDefault();
     const active = matches.hidden ? undefined : matches.children[activeIndex];
+    const exact = resolvedPole();
     if (active instanceof HTMLElement && active.dataset.poleNumber) select(active.dataset.poleNumber);
-    else if (options.context()?.poles.has(input.value.trim()) && !options.excludedPoleNumbers?.().has(input.value.trim())) select(input.value.trim());
+    else if (exact !== undefined && !options.excludedPoleNumbers?.().has(exact)) select(exact);
     else {
       if (matches.hidden && searchable()) search(0);
       status.textContent = !matches.hidden ? "Choose a pole number from the suggestions."
-        : input.value.trim().length < 3 && !options.context()?.poles.has(input.value.trim())
+        : input.value.trim().length < 3 && exact === undefined
           ? "Enter an exact pole number or at least three characters to see prefix suggestions." : noMatchesMessage;
     }
   });
