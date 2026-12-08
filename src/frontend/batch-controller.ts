@@ -4,7 +4,7 @@ import {
 } from "../index.js";
 import type { LoadedCalculatorContext } from "./data-loader.js";
 import {
-  addPoleDraft, assessBatchForm, batchQuestionText, createBatchDraft, removePoleDraft,
+  addPoleDraft, assessBatchForm, batchQuestionHelp, batchQuestionText, createBatchDraft, removePoleDraft,
   setQuestionAnswer, setQuestionException,
   type BatchDraft, type PoleSnapshot,
 } from "./batch-form.js";
@@ -48,7 +48,6 @@ export function createBatchController(options: BatchControllerOptions) {
   const pasteReview = element("batch-paste-review", HTMLUListElement);
   const pasteAdd = element("batch-paste-add", HTMLButtonElement);
   const questionnaire = element("batch-questionnaire", HTMLFieldSetElement);
-  const questionHelp = element("batch-questionnaire-help", HTMLParagraphElement);
   const questionContainer = element("batch-questions", HTMLDivElement);
   const confirmation = element("batch-confirmation", HTMLInputElement);
   let draft = createBatchDraft();
@@ -229,6 +228,59 @@ export function createBatchController(options: BatchControllerOptions) {
       const text = document.createElement("span");
       text.textContent = batchQuestionText[question.id];
       legend.append(number, text);
+      const questionHelp = batchQuestionHelp[question.id];
+      if (questionHelp) {
+        const helpButton = document.createElement("button");
+        helpButton.type = "button";
+        helpButton.className = "help-trigger";
+        helpButton.dataset.help = `batch-question-help-${question.id}`;
+        helpButton.setAttribute("aria-label", `Help: question ${index + 1} details`);
+        helpButton.hidden = true;
+        const icon = document.createElement("span");
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = "?";
+        helpButton.append(icon);
+        legend.append(helpButton);
+        const helpPanel = document.createElement("div");
+        helpPanel.id = `batch-question-help-${question.id}`;
+        helpPanel.className = "help-text question-help";
+        if (questionHelp.heading) {
+          const heading = document.createElement("p");
+          heading.className = "question-help-heading";
+          const strong = document.createElement("strong");
+          strong.textContent = questionHelp.heading;
+          heading.append(strong);
+          helpPanel.append(heading);
+        }
+        if (questionHelp.text) {
+          const intro = document.createElement("p");
+          intro.textContent = questionHelp.text;
+          helpPanel.append(intro);
+        }
+        if (questionHelp.list) {
+          const helpList = document.createElement("ol");
+          for (const item of questionHelp.list) {
+            const li = document.createElement("li");
+            if (item.term) {
+              const term = document.createElement("strong");
+              term.textContent = item.term;
+              li.append(term, " ");
+            }
+            li.append(item.text);
+            helpList.append(li);
+          }
+          helpPanel.append(helpList);
+        }
+        if (questionHelp.image) {
+          const picture = document.createElement("img");
+          picture.src = questionHelp.image.src;
+          picture.alt = questionHelp.image.alt;
+          picture.width = 1024;
+          picture.height = 768;
+          helpPanel.append(picture);
+        }
+        group.append(helpPanel);
+      }
       const controls = document.createElement("div");
       controls.className = "batch-question-controls";
       const radios = document.createElement("div");
@@ -289,6 +341,7 @@ export function createBatchController(options: BatchControllerOptions) {
       questionContainer.append(group);
       questionViews.set(question.id, { yes, no, button, panel, list, announcement, error });
     }
+    options.registerHelp(questionContainer);
   }
 
   function renderRows(): void {
@@ -440,7 +493,6 @@ export function createBatchController(options: BatchControllerOptions) {
     }
     count.textContent = `${draft.rows.length} of ${batchAssessmentPolicy.maximumPoles} poles`;
     questionnaire.disabled = !enabled || draft.rows.length === 0;
-    questionHelp.textContent = draft.rows.length ? "Review every condition for every pole, including newly added poles." : "Add poles first to review their conditions.";
     updateSearchAvailability();
   }
   function addSelectedPole(number: string): void {

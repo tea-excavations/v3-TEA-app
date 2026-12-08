@@ -61,8 +61,8 @@ describe("batch report snapshots", () => {
       "criteria-met", "weather-restricted", "criteria-not-met", "criteria-not-met", "invalid-input", "unable-to-assess",
     ]);
     expect(data.screeningAnswers).toHaveLength(10);
-    expect(data.screeningAnswers[8]).toMatchObject({ reference: "Q9", yes: 5, no: 1 });
-    expect(data.poles[1]?.exceptions).toEqual(["Q9: No"]);
+    expect(data.screeningAnswers[1]).toMatchObject({ reference: "Q2", yes: 5, no: 1 });
+    expect(data.poles[1]?.exceptions).toEqual(["Q2: No"]);
     expect(data.poles[2]?.exceptions).toEqual(["Q10: No"]);
     expect(data.poles[0]?.exceptions).toEqual([]);
     expect(data.poles[0]?.calculatedSections.flatMap((section) => section.details)).toContainEqual({
@@ -76,10 +76,10 @@ describe("batch report snapshots", () => {
     }));
     expect(data.poles[3]?.reasons.join(" ")).toContain("at least 2.4 m");
     expect(data.poles[4]?.reasons).toEqual([
-      "Unable to complete this assessment with the available information. Please consult Ausgrid or Mains Design.",
+      "Unable to complete this assessment with the available information. Consult Ausgrid or Mains Design.",
     ]);
     expect(data.poles[5]?.reasons.length).toBeGreaterThan(0);
-    expect(data.poles[5]?.reasons).toEqual(["Unable to complete this assessment with the available information. Please consult Ausgrid or Mains Design."]);
+    expect(data.poles[5]?.reasons).toEqual(["Unable to complete this assessment with the available information. Consult Ausgrid or Mains Design."]);
     expect(JSON.stringify(data.poles[5])).not.toContain("The pole record has no soil code");
     expect(data.disclaimers.join(" ").toLowerCase()).not.toContain("do not excavate");
     expect(data.disclaimers.join(" ")).toContain("consult Ausgrid");
@@ -129,7 +129,7 @@ describe("batch PDF layout", () => {
     for (const pole of data.poles) {
       expect(table).toContain(`(${pole.poleNumber})`);
     }
-    expect(table).toContain("Q9: No");
+    expect(table).toContain("Q2: No");
     expect(table).toContain("Q10: No");
     expect(table).toContain("weather");
     expect(table).toContain("at least 2.4 m");
@@ -167,7 +167,7 @@ describe("batch PDF layout", () => {
     const contents = createBatchAssessmentPdf(data).output();
     expect(contents).toContain("%PDF-");
     expect(contents).toContain("TEA Assessment Outcome Report");
-    expect(contents).toContain("Please email this report to Ausgrid and await for acceptance response.");
+    expect(contents).toContain("Email this report to Ausgrid and await acceptance response.");
     expect(contents).not.toContain("PRE-SCREENING ONLY - Ausgrid review and approval required before excavation.");
     expect(contents.indexOf("(Contractor contact)")).toBeLessThan(contents.indexOf("(Assessment summary)"));
     const summary = contents.slice(contents.indexOf("(Assessment summary)"), contents.indexOf("(Pole results)"));
@@ -186,7 +186,7 @@ describe("batch PDF layout", () => {
     expect(contents.match(/\(Risk Assessment Answers\)/g)).toHaveLength(1);
     expect(contents).toContain("Yes 5 / No 1");
     expect(contents).toContain("No screening exceptions.");
-    expect(contents).toContain("Q9: No");
+    expect(contents).toContain("Q2: No");
     let previous = -1;
     data.poles.forEach((pole, index) => {
       const position = contents.indexOf(`(Pole ${index + 1} of 6: ${pole.poleNumber})`);
@@ -201,7 +201,7 @@ describe("batch PDF layout", () => {
   it("keeps contractor contact close to the email instruction and uses the updated header colors", () => {
     const pdf = createBatchAssessmentPdf(report(snapshots(1)));
     const contents = pdf.output();
-    const email = contents.match(/0\. 0\.4 0\.439 rg\n[\d.]+ ([\d.]+) Td\n\(Please email this report to Ausgrid and await for acceptance response\.\) Tj/);
+    const email = contents.match(/0\. 0\.4 0\.439 rg\n[\d.]+ ([\d.]+) Td\n\(Email this report to Ausgrid and await acceptance response\.\) Tj/);
     const contactHeading = contents.match(/[\d.]+ ([\d.]+) Td\n\(Contractor contact\) Tj/);
     expect(email).not.toBeNull();
     expect(contactHeading).not.toBeNull();

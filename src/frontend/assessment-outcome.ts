@@ -42,7 +42,7 @@ export const outcomeCopy: Record<AssessmentOutcomeKind, OutcomeCopy> = {
   },
   "consult-ausgrid": {
     category: "ASSESSMENT REQUIRED",
-    title: "Please consult Ausgrid",
+    title: "Consult Ausgrid",
     description: "The available information or assessment criteria require Ausgrid consultation to determine whether support structures are needed.",
     guidance: "If a screening condition can be corrected, update it and reassess. Do not treat an incomplete assessment as a pass or permission to excavate.",
   },

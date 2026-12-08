@@ -84,7 +84,7 @@ describe("assessment questionnaire", () => {
     expect(evaluateAssessmentQuestions(createDefaultAssessmentAnswers()).status).toBe("passed");
     expect(Reflect.set(assessmentQuestions[0]!.failure, "message", "changed")).toBe(false);
     expect(Reflect.set(assessmentQuestions[0]!, "requiredAnswer", false)).toBe(false);
-    expect(assessmentQuestions[0]!.failure.message).toBe("The excavation must be open for less than 2 days.");
+    expect(assessmentQuestions[0]!.failure.message).toBe("The works, including the open excavation, must be completed and backfilled in accordance with 508726 Backfill Notes within 2 days.");
   });
 });
 

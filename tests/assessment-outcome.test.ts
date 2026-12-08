@@ -150,7 +150,7 @@ describe("typed assessment outcomes", () => {
     const answers = { ...createDefaultAssessmentAnswers(), "pole-not-condemned": false };
     expect(mapAssessmentOutcome(assessExcavation(answers, calculatorInput, calculatorContext()))).toMatchObject({
       kind: "consult-ausgrid",
-      copy: { title: "Please consult Ausgrid", guidance: expect.stringMatching(/correct.*reassess/i) },
+      copy: { title: "Consult Ausgrid", guidance: expect.stringMatching(/correct.*reassess/i) },
       reasons: [expect.stringContaining("condemned")],
     });
   });
@@ -172,7 +172,7 @@ describe("typed assessment outcomes", () => {
     );
     expect(mapAssessmentOutcome(assessment)).toMatchObject({
       kind: "consult-ausgrid",
-      copy: { title: "Please consult Ausgrid", description: expect.stringMatching(/support structures/i) },
+      copy: { title: "Consult Ausgrid", description: expect.stringMatching(/support structures/i) },
       reasons: expect.arrayContaining([expect.stringMatching(/at least 2.4 m is required/i)]),
     });
     expect(JSON.stringify(mapAssessmentOutcome(assessment))).not.toMatch(/do not excavate|do not proceed/i);

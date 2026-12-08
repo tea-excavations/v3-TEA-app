@@ -448,7 +448,7 @@ test("incomplete results explain the confirmed issue and actual lookup values", 
   await missingSoil.locator(":scope > summary").click();
   await expect(noMatch).toContainText("No PEC record matches this combination of values.");
   await expect(missingSoil).toContainText("The pole record has no soil code.");
-  await expect(noMatch).toContainText("Please consult Ausgrid");
+  await expect(noMatch).toContainText("Consult Ausgrid");
   await expect(noMatch).toContainText("Do not treat an incomplete assessment as a pass");
   const matchHelp = noMatch.getByRole("button", { name: "Help: why pole 000000 could not be assessed" });
   const soilHelp = missingSoil.getByRole("button", { name: "Help: why pole 000001 could not be assessed" });
@@ -566,6 +566,37 @@ test("help fits the viewport across breakpoints and essential guidance stays vis
   await expect(page.locator("#batch-criteria-help")).toBeVisible();
   await page.getByRole("button", { name: "Start over" }).click();
   await expect(page.locator("#batch-criteria-help")).toBeHidden();
+});
+
+test("the significant loads question has a help popover listing the load and clearance conditions", async ({ page }) => {
+  const group = question(page, "no-significant-loads");
+  const trigger = group.getByRole("button", { name: /^Help: question \d+ details$/ });
+  const panel = page.locator("#batch-question-help-no-significant-loads");
+  await expect(panel).toBeHidden();
+  await trigger.hover();
+  await expect(panel).toBeVisible();
+  await expect(panel.locator("li")).toHaveCount(3);
+  await expect(panel).toContainText("Sustained loads:");
+  await expect(panel).toContainText("Eccentric loads:");
+  await expect(panel).toContainText("water crossings, railways, RMS roads");
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(question(page, "acceptable-weather").locator("button.help-trigger")).toHaveCount(0);
+});
+
+test("the condemned pole question has a help popover with an example photo", async ({ page }) => {
+  const trigger = question(page, "pole-not-condemned").getByRole("button", { name: /^Help: question \d+ details$/ });
+  const panel = page.locator("#batch-question-help-pole-not-condemned");
+  await expect(panel).toBeHidden();
+  await trigger.hover();
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText("Condemned Pole Example");
+  await expect(panel).toContainText("Example of condemned pole, can also be orange tape with black crosses.");
+  const image = panel.getByRole("img");
+  await expect(image).toBeVisible();
+  await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  const box = await panel.boundingBox();
+  expect(box!.y + box!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
 });
 
 test("explanatory text remains available without native popover support", async ({ page }) => {
@@ -1097,7 +1128,7 @@ test("question text is vertically centered with controls", async ({ page }) => {
   for (const width of [1440, 768, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const positions = await page.locator("#batch-mode .question").evaluateAll((groups) => groups.map((group) => {
-      const text = group.querySelector("legend > span:last-child");
+      const text = group.querySelector("legend > span:nth-child(2)");
       const number = group.querySelector(".question-number");
       const controls = group.querySelector(".batch-question-controls, .question-options");
       if (!text || !number || !controls) throw new Error("Missing question layout elements.");
