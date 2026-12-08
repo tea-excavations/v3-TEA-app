@@ -45,6 +45,10 @@ async function enterAssessment(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Close", exact: true }).click();
   await page.getByLabel("I have read and accept the disclaimer.").check();
   await page.getByRole("button", { name: /^Start/ }).click();
+  await expect(page.locator("#safety-page")).toBeVisible();
+  const acknowledgements = page.locator("#safety-page").getByRole("checkbox");
+  for (let index = 0; index < 3; index += 1) await acknowledgements.nth(index).check();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#assessment-page")).toBeVisible();
 }
 async function add(page: Page, pole: string): Promise<void> {
@@ -125,6 +129,25 @@ test("title page requires opening the full disclaimer before Start and header re
   await checkbox.check();
   await expect(start).toBeEnabled();
   await start.click();
+  await expect(page.locator("#safety-page")).toBeVisible();
+  await expect(page.locator("#assessment-page")).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Safety check" })).toBeFocused();
+  const acknowledgements = page.locator("#safety-page").getByRole("checkbox");
+  const proceed = page.getByRole("button", { name: "Continue" });
+  await expect(acknowledgements).toHaveCount(3);
+  await expect(proceed).toBeDisabled();
+  await acknowledgements.nth(0).check();
+  await acknowledgements.nth(1).check();
+  await expect(proceed).toBeDisabled();
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.locator("#title-page")).toBeVisible();
+  await start.click();
+  await expect(page.locator("#safety-page")).toBeVisible();
+  for (let index = 0; index < 3; index += 1) await expect(acknowledgements.nth(index)).not.toBeChecked();
+  for (let index = 0; index < 3; index += 1) await acknowledgements.nth(index).check();
+  await expect(proceed).toBeEnabled();
+  await expect(page.locator("#safety-hint")).toBeVisible();
+  await proceed.click();
   await expect(page.locator("#assessment-page")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Temporary excavation assessment" })).toBeFocused();
 
@@ -1228,6 +1251,30 @@ test("TEA Process checkboxes can be toggled", async ({ page }) => {
   await boxes.nth(0).uncheck();
   await expect(boxes.nth(0)).not.toBeChecked();
   await expect(boxes.nth(1)).toBeChecked();
+});
+
+test("returning home from the assessment clears the safety acknowledgements, and keyboard toggles them", async ({ page }) => {
+  await page.getByRole("button", { name: "Excavation services home" }).click();
+  await expect(page.locator("#title-page")).toBeVisible();
+  await page.getByRole("button", { name: /^Start/ }).click();
+  const safety = page.locator("#safety-page");
+  await expect(safety).toBeVisible();
+  const boxes = safety.getByRole("checkbox");
+  await expect(safety.getByRole("checkbox", { name: "Voltage test before contact" })).not.toBeChecked();
+  const rects = await page.evaluate(() => {
+    const rect = (selector: string) => { const { y, height } = document.querySelector(selector)!.getBoundingClientRect(); return { y, height }; };
+    return { item: rect("#safety-page .safety-item"), box: rect("#safety-page .safety-item input") };
+  });
+  expect(Math.abs((rects.item.y + rects.item.height / 2) - (rects.box.y + rects.box.height / 2))).toBeLessThanOrEqual(1);
+  await boxes.nth(0).focus();
+  await page.keyboard.press("Space");
+  await expect(boxes.nth(0)).toBeChecked();
+  await expect(boxes.nth(1)).not.toBeChecked();
+  await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
+  await page.getByRole("button", { name: "Excavation services home" }).click();
+  await expect(page.locator("#title-page")).toBeVisible();
+  await page.getByRole("button", { name: /^Start/ }).click();
+  await expect(boxes.nth(0)).not.toBeChecked();
 });
 
 test("data failures disable the batch workflow and Retry restores it", async ({ page }) => {

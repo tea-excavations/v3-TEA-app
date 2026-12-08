@@ -80,6 +80,50 @@
         <span>Third-party excavation services</span>
       </footer>
     </main>
+    <main id="safety-page" class="title-page" aria-labelledby="safety-heading" hidden>
+      <section class="title-card safety-card">
+        <p class="title-eyebrow">Before you begin</p>
+        <h1 id="safety-heading" tabindex="-1">Safety check</h1>
+        <p class="title-description">Review and acknowledge these requirements before starting the assessment.</p>
+        <ul id="safety-list" class="safety-list">
+          <li>
+            <label class="safety-item">
+              <input type="checkbox" aria-labelledby="safety-voltage-title" aria-describedby="safety-voltage-text">
+              <span class="safety-text">
+                <strong id="safety-voltage-title">Voltage test before contact</strong>
+                <span id="safety-voltage-text">Use an Ausgrid-approved method to test that the pole is safe to touch before starting the assessment.</span>
+              </span>
+            </label>
+          </li>
+          <li>
+            <label class="safety-item">
+              <input type="checkbox" aria-labelledby="safety-movement-title" aria-describedby="safety-movement-text">
+              <span class="safety-text">
+                <strong id="safety-movement-title">Monitor for pole movement</strong>
+                <span id="safety-movement-text">The pole must be monitored for any sign of movement throughout the excavation.</span>
+              </span>
+            </label>
+          </li>
+          <li>
+            <label class="safety-item">
+              <input type="checkbox" aria-labelledby="safety-approval-title" aria-describedby="safety-approval-text">
+              <span class="safety-text">
+                <strong id="safety-approval-title">Get Ausgrid approval before excavation</strong>
+                <span id="safety-approval-text">Send the information report to Ausgrid for approval. Do not proceed with excavation until approval is received.</span>
+              </span>
+            </label>
+          </li>
+        </ul>
+        <p id="safety-hint" class="disclaimer-hint safety-hint">Acknowledge all three requirements to continue.</p>
+        <div class="safety-actions">
+          <button id="safety-back" class="secondary-button" type="button">Back</button>
+          <button id="safety-continue" class="start-button" type="button" disabled>
+            <span>Continue</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </section>
+    </main>
     <main id="assessment-page" hidden>
       <div class="page-heading">
         <p class="eyebrow">Temporary excavation / Pre-screening</p>
