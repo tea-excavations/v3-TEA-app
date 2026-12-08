@@ -60,7 +60,7 @@ describe("interactive calculator walkthrough", () => {
     await runCalculatorDemo(context, demo.io);
     expect(demo.messages).toContain("CALCULATOR FAIL");
     expect(demo.messages).toContain("Reason: no-pec-match");
-    expect(demo.messages).toContain("Unable to complete this assessment with the available information. Please consult Ausgrid or Mains Design.");
+    expect(demo.messages).toContain("Unable to complete this assessment with the available information. Consult Ausgrid or Mains Design.");
   });
   test("runs another assessment using the same prepared context", async () => {
     const demo = transcript([...yesAnswers(), "000123", "1", "1", "1", "3", "2.3", "y", ...yesAnswers(), "000123", "1", "3", "1", "3", "2.4", "n"]);
@@ -109,7 +109,7 @@ describe("interactive calculator walkthrough", () => {
     const demo = transcript([...replies, "n"]);
     await runCalculatorDemo(calculatorContext(), demo.io);
     expect(demo.messages).toContain("ASSESSMENT FAIL");
-    expect(demo.messages.join("\n")).toContain("The excavation must be open for less than 2 days.");
+    expect(demo.messages.join("\n")).toContain("The works, including the open excavation, must be completed and backfilled in accordance with 508726 Backfill Notes within 2 days.");
     expect(demo.messages.join("\n")).toContain("Condemned poles");
     expect(demo.messages).toContain("Calculator not run because the questionnaire did not pass.");
     expect(demo.prompts.some((prompt) => prompt.startsWith("Pole number"))).toBe(false);

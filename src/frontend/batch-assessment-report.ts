@@ -1,7 +1,7 @@
 import { assessmentQuestions, calculatorPolicy, type BatchAssessmentResult, type BatchAssessmentSummary, type PoleAssessmentOutcome } from "../index.js";
 import { assessmentInputDetails, calculatedSections, reportDisclaimers, type AssessmentReportSection, type ReportContact } from "./assessment-report.js";
 import { mapAssessmentOutcome, mapCalculatorResult, type OutcomeDetail } from "./assessment-outcome.js";
-import type { PoleSnapshot } from "./batch-form.js";
+import { batchQuestionText, type PoleSnapshot } from "./batch-form.js";
 
 export type CompletedBatch = Extract<BatchAssessmentResult, { status: "completed" }>;
 
@@ -86,7 +86,7 @@ export function buildBatchAssessmentReport(input: {
     screeningAnswers: assessmentQuestions.map((question, index) => {
       const yes = snapshots.filter((snapshot) => snapshot.answers[question.id] === true).length;
       const no = snapshots.filter((snapshot) => snapshot.answers[question.id] === false).length;
-      return { reference: `Q${index + 1}`, question: question.text, yes, no };
+      return { reference: `Q${index + 1}`, question: batchQuestionText[question.id], yes, no };
     }),
     poles,
     disclaimers: [...reportDisclaimers,

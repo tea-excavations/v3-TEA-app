@@ -22,16 +22,43 @@ export interface BatchDraft {
 }
 
 export const batchQuestionText: Readonly<Record<AssessmentQuestionId, string>> = {
-  "excavation-under-two-days": "For every pole in this report, will the excavation be open for less than 2 days?",
-  "excavation-depth-at-most-600mm": "At every pole in this report, is the excavation depth 600 mm or less?",
-  "not-dedicated-steel-streetlight": "Can you confirm that none of the poles in this report are dedicated steel streetlight poles?",
-  "no-significant-loads": "Are all poles in this report free from significant sustained loads, including unstayed terminations, unbalanced deviation angles greater than 10 degrees, or unstayed tee-off poles?",
-  "ground-slope-at-most-five-degrees": "At every pole in this report, is the ground slope 5 degrees or less?",
-  "no-unusual-pole-lean": "Are all poles in this report free from unusual lean greater than 2 degrees?",
-  "stay-wire-clearance-at-least-two-metres": "At every pole in this report, is the excavation at least 2 m away from any stay wire?",
-  "no-high-water-table-compromise": "At every pole in this report, is the foundation unlikely to be compromised by a high water table within the pole embedment depth?",
-  "acceptable-weather": "At every pole in this report, are weather conditions acceptable during the works (no forecast storms, rainfall not exceeding 2 mm, and winds not exceeding 50 km/h)?",
-  "pole-not-condemned": "Are all poles in this report free from orange tape with black crosses indicating a condemned pole?",
+  "excavation-under-two-days": "Confirm the works including the open excavation will be completed and backfilled in accordance with 508726 Backfill Notes within 2 days.",
+  "acceptable-weather": "Are the weather conditions acceptable (i.e. none of the following: forecast of storms, more than 2mm of rain or winds greater than 50 km/h during the works)?",
+  "excavation-depth-at-most-600mm": "Confirm excavation depth is <=600mm.",
+  "not-dedicated-steel-streetlight": "Confirm the pole is not a dedicated steel streetlight pole.",
+  "no-significant-loads": "Confirm the pole does not have significant sustained loads, including unstayed terminations, unbalanced deviation angles greater than 10 degrees, or unstayed tee-off poles.",
+  "ground-slope-at-most-five-degrees": "Is the ground slope <= 5 degrees?",
+  "no-unusual-pole-lean": "Confirm the pole is not leaning unusually (greater than 2 degrees).",
+  "stay-wire-clearance-at-least-two-metres": "Is the excavation at least 2m away from any stay wire?",
+  "no-high-water-table-compromise": "Confirm the foundation is not likely to be compromised by weak or unstable ground including presence of a high water table within the pole footing depth.",
+  "pole-not-condemned": "Confirm the pole does not have orange tape with black crosses around it, i.e. the pole is not condemned.",
+};
+
+export interface QuestionHelpItem {
+  readonly term?: string;
+  readonly text: string;
+}
+
+export interface QuestionHelp {
+  readonly heading?: string;
+  readonly list?: readonly QuestionHelpItem[];
+  readonly text?: string;
+  readonly image?: { readonly src: string; readonly alt: string };
+}
+
+export const batchQuestionHelp: Partial<Readonly<Record<AssessmentQuestionId, QuestionHelp>>> = {
+  "no-significant-loads": {
+    list: [
+      { term: "Sustained loads:", text: "such as large deviation angles, terminations, tee-offs, stay poles or where construction loads should be considered for strategic stringing locations;" },
+      { term: "Eccentric loads:", text: "where load acting on the pole is offset from the centroid of the pole, e.g. transformers, regulators and reclosers;" },
+      { term: "Possible Clearance Compromise:", text: "where any pole movement could compromise the clearances of the following: water crossings, railways, RMS roads, easements/encroachments/buildings and unattached crossings or highly populated/frequented areas, or where aesthetic / visually sensitive considerations are required." },
+    ],
+  },
+  "pole-not-condemned": {
+    heading: "Condemned Pole Example",
+    text: "Example of condemned pole, can also be orange tape with black crosses.",
+    image: { src: "./images/condemned-pole.jpg", alt: "Pole with an orange tape band marked with black crosses, indicating a condemned pole" },
+  },
 };
 
 export function createBatchDraft(): BatchDraft {
@@ -39,6 +66,7 @@ export function createBatchDraft(): BatchDraft {
     rows: [], confirmed: false, nextRowId: 1,
     questions: {
       "excavation-under-two-days": { kind: "all-meet" },
+      "acceptable-weather": { kind: "all-meet" },
       "excavation-depth-at-most-600mm": { kind: "all-meet" },
       "not-dedicated-steel-streetlight": { kind: "all-meet" },
       "no-significant-loads": { kind: "all-meet" },
@@ -46,7 +74,6 @@ export function createBatchDraft(): BatchDraft {
       "no-unusual-pole-lean": { kind: "all-meet" },
       "stay-wire-clearance-at-least-two-metres": { kind: "all-meet" },
       "no-high-water-table-compromise": { kind: "all-meet" },
-      "acceptable-weather": { kind: "all-meet" },
       "pole-not-condemned": { kind: "all-meet" },
     },
   };

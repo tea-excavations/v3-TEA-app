@@ -114,6 +114,6 @@ describe("partial excavation calculator", () => {
 		const context = calculatorContext();
 		const brokenContext = { ...context, poles: { get: () => { throw new Error("private source record"); } } } as unknown as typeof context;
 		const result = assessPartialExcavation(calculatorInput, brokenContext);
-		expect(result).toEqual({ status: "failed", calculatorEligible: false, failure: { code: "unexpected-error", message: "Unable to complete this assessment with the available information. Please consult Ausgrid or Mains Design." } });
+		expect(result).toEqual({ status: "failed", calculatorEligible: false, failure: { code: "unexpected-error", message: "Unable to complete this assessment with the available information. Consult Ausgrid or Mains Design." } });
 	});
 });
