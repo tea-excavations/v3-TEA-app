@@ -216,8 +216,12 @@ test("measurement guides are visible and the pole register fits without horizont
     await expect(guides).toContainText("Help before you enter");
     const discGuide = guides.locator(".measurement-guide").filter({ hasText: "How to read a pole disc" });
     await expect(discGuide).toContainText("Strength, length and species");
-    await expect(discGuide).toContainText("Coming soon");
-    await expect(discGuide.getByRole("link")).toHaveCount(0);
+    await expect(discGuide).not.toContainText("Coming soon");
+    const discLink = discGuide.getByRole("link", { name: "How to read a pole disc" });
+    await expect(discLink).toHaveAttribute("href", "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/66f06ffabe0e479ebbec8273dd51d36e#page=35");
+    await expect(discLink).toHaveAttribute("target", "_blank");
+    await expect(discLink).toHaveAttribute("rel", "noopener noreferrer");
+    await expect(discGuide.getByRole("link", { name: "NS145 library page" })).toHaveAttribute("href", "https://www.ausgrid.com.au/asp-and-contractors/technical-document-library/ns145");
     await expect(guides).toContainText("Every pole · metres to 2 decimal places");
     for (const [name, href] of expectedGuides) {
       const link = guides.getByRole("link", { name });
