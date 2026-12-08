@@ -1,4 +1,3 @@
-import "./styles.css";
 import { loadCalculatorContext, type LoadedCalculatorContext } from "./data-loader.js";
 import { buildBatchAssessmentReport, type CompletedBatch } from "./batch-assessment-report.js";
 import { createBatchController } from "./batch-controller.js";
