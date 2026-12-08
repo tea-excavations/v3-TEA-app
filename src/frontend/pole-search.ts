@@ -1,14 +1,15 @@
-import { searchPoleNumbers, type CalculatorContext, type Outcome, type PoleSearchPage } from "../index.js";
+import { findPole, poleKey, searchPoleNumbers, type CalculatorContext, type Outcome, type PoleSearchPage } from "../index.js";
 
 export function searchAvailablePoleNumbers(
   context: CalculatorContext, value: string, excluded: ReadonlySet<string>, offset: number,
 ): Outcome<PoleSearchPage> {
   const first = searchPoleNumbers(context, value, { offset, limit: 20 });
   if (first.status === "failed" || !excluded.size) return first;
-  const prefix = value.trim();
-  const exact = context.poles.has(prefix);
+  const prefix = poleKey(value);
+  const exact = findPole(context.poles, value)?.["pole-number"];
   const excludedMatches = [...excluded].filter((number) =>
-    context.poles.has(number) && (exact ? number === prefix : prefix.length >= 3 && number.startsWith(prefix)));
+    findPole(context.poles, number) !== undefined
+    && (exact !== undefined ? number === exact : prefix.length >= 3 && poleKey(number).startsWith(prefix)));
   const totalMatches = first.value.totalMatches - excludedMatches.length;
   const poleNumbers: string[] = [];
   let page = first.value;

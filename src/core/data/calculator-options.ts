@@ -2,6 +2,7 @@ import { criticalityOptions, type Criticality, type Outcome } from "../models/ca
 import type { CalculatorContext } from "./calculator-context.js";
 import { calculationFailure } from "../failures.js";
 import { normalizeMaterial } from "./materials.js";
+import { findPole, poleKey } from "./pole-lookup.js";
 
 export interface CalculatorOptions {
   readonly lengthsM: readonly number[];
@@ -65,11 +66,12 @@ export function searchPoleNumbers(context: CalculatorContext, value: unknown, op
     || !Number.isSafeInteger(limit) || limit < 1 || limit > 200
     || !Number.isSafeInteger(minimumPrefixLength) || minimumPrefixLength < 1) return calculationFailure("invalid-input");
   const prefix = value.trim();
-  if (context.poles.has(prefix)) {
-    return { status: "ok", value: { poleNumbers: offset === 0 ? [prefix] : [], totalMatches: 1, nextOffset: null } };
+  const exact = findPole(context.poles, prefix);
+  if (exact) {
+    return { status: "ok", value: { poleNumbers: offset === 0 ? [exact["pole-number"]] : [], totalMatches: 1, nextOffset: null } };
   }
   if (prefix.length < minimumPrefixLength) return { status: "ok", value: { poleNumbers: [], totalMatches: 0, nextOffset: null } };
-  const [start, end] = prefixBounds(context.poleNumbers, prefix);
+  const [start, end] = prefixBounds(context.poleKeys, poleKey(prefix));
   const totalMatches = end - start;
   const poleNumbers = context.poleNumbers.slice(Math.min(start + offset, end), Math.min(start + offset + limit, end));
   const nextOffset = offset + poleNumbers.length < totalMatches ? offset + poleNumbers.length : null;

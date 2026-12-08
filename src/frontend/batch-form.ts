@@ -1,6 +1,6 @@
 import {
   assessmentQuestions, assessExcavationBatch, batchAssessmentPolicy, createDefaultAssessmentAnswers,
-  derivePoleMeasurements, validateCalculatorInput,
+  derivePoleMeasurements, findPole, validateCalculatorInput,
   type AssessmentAnswers, type AssessmentQuestionId, type BatchAssessmentResult, type CalculatorContext,
   type PoleMeasurementResult, type PoleSpeciesLookup,
 } from "../index.js";
@@ -163,7 +163,7 @@ export function assessBatchForm(draft: BatchDraft, context: CalculatorContext, s
   }));
   const measurementsByRow = new Map<string, PoleMeasurementResult>();
   const requests = rowsWithAnswers.map((row) => {
-    const record = context.poles.get(row.poleNumber);
+    const record = findPole(context.poles, row.poleNumber);
     if (!record) throw new Error(`Registered pole ${row.poleNumber} is missing from the loaded data.`);
     const material = record["type-material"] ?? "";
     const measurements = derivePoleMeasurements(poleMeasurementInputCandidate(row.values, material), context, speciesLookup);

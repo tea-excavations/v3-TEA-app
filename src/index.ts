@@ -7,7 +7,7 @@ export { derivePoleMeasurements } from "./core/calculators/pole-measurements.js"
 export type {
   PoleDiscMeasurement, PoleMeasurementInput, PoleMeasurementResult, PoleMeasurementStrengthBasis,
 } from "./core/models/pole-measurements.js";
-export { createPoleLookup, findPole } from "./core/data/pole-lookup.js";
+export { createPoleLookup, findPole, poleKey } from "./core/data/pole-lookup.js";
 export { validateAssessmentInput } from "./core/validation.js";
 export { assessRisk } from "./core/calculators/risk-assessment.js";
 export { assessPartialExcavation } from "./core/calculators/partial-excavation-calculator.js";

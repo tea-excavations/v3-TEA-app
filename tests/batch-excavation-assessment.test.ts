@@ -153,8 +153,8 @@ describe("batch excavation assessment", () => {
     expect(assessed(result.entries[2]).excavationEligible).toBe(true);
   });
 
-  test("preserves leading zeros, case and hyphens as distinct identifiers", () => {
-    const numbers = ["001", "1", "ABC", "abc", "A-BC"];
+  test("preserves leading zeros and hyphens as distinct identifiers", () => {
+    const numbers = ["001", "1", "ABC", "ABD", "A-BC"];
     const context = calculatorContext(numbers.map((number) => poleRecord({ "pole-number": number })));
     const result = completed(assessExcavationBatch(numbers.map(request), context));
     expect(result.entries.map((entry) => entry.poleNumber)).toEqual(numbers);
