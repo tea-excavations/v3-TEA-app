@@ -18,6 +18,37 @@ export function detailSection(title: string, details: readonly OutcomeDetail[], 
   return section;
 }
 
+const noticeHeadings: readonly [RegExp, string][] = [
+  [/^Pole out of scope\.\s+/, "Pole out of scope"],
+  [/^Pole length .+ not available in PEC data\.?$/, "Pole size not available in PEC data"],
+];
+
+/** Splits a calculator reason into a short headline and detail when it is one of the known scope/data notices. */
+export function noticeParts(reason: string): { readonly title: string; readonly detail: string } | null {
+  for (const [pattern, title] of noticeHeadings) {
+    if (pattern.test(reason)) return { title, detail: reason.replace(/^Pole out of scope\.\s+/, "") };
+  }
+  return null;
+}
+
+export function reasonNotice(title: string, detail: string): HTMLElement {
+  const section = document.createElement("div");
+  section.className = "reason-notice";
+  section.setAttribute("role", "note");
+  const icon = document.createElement("span");
+  icon.className = "reason-notice-icon";
+  icon.textContent = "!";
+  icon.setAttribute("aria-hidden", "true");
+  const copy = document.createElement("div");
+  const heading = document.createElement("strong");
+  heading.textContent = title;
+  const paragraph = document.createElement("p");
+  paragraph.textContent = detail;
+  copy.append(heading, paragraph);
+  section.append(icon, copy);
+  return section;
+}
+
 export function safetyGuidance(message: string): HTMLElement {
   const section = document.createElement("aside");
   section.className = "outcome-guidance";

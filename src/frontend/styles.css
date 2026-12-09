@@ -222,6 +222,10 @@ input:disabled, select:disabled { background: #f5f7f9; color: var(--muted); curs
 .outcome-guidance { margin-top: 16px; padding: 14px; border: 1px solid #f2c46d; border-radius: 8px; background: #fff8e8; color: #7a5a00; }
 .outcome-guidance p { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 0.8rem; }
 .warning-icon { flex: 0 0 auto; font-size: 1rem; line-height: 1.2; }
+.reason-notice { display: flex; align-items: flex-start; gap: 12px; margin: 12px 0; padding: 14px 16px; border: 1px solid #f2c46d; border-left: 5px solid #d98a00; border-radius: 8px; background: #fff8e8; color: #5c4300; }
+.reason-notice-icon { flex: 0 0 auto; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #d98a00; color: white; font-weight: 700; font-size: 0.9rem; }
+.reason-notice strong { display: block; margin-bottom: 2px; font-size: 1rem; color: #3f2e00; }
+.reason-notice p { margin: 0; font-size: 0.88rem; line-height: 1.45; }
 .result-disclaimer { color: var(--muted); font-size: 0.78rem; margin: 0; }
 /* PDF contact controls and feedback */
 .report-contact { padding-top: 18px; border-top: 1px solid var(--border); }

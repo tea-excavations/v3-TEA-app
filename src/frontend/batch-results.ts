@@ -1,7 +1,7 @@
 import { assessmentQuestions, type BatchAssessmentResult } from "../index.js";
 import { outcomeLabels, outcomeOrder } from "./batch-assessment-report.js";
 import { mapAssessmentOutcome } from "./assessment-outcome.js";
-import { detailSection, diagnosticSection, safetyGuidance } from "./outcome-details.js";
+import { detailSection, diagnosticSection, noticeParts, reasonNotice, safetyGuidance } from "./outcome-details.js";
 import { incompleteAssessmentDiagnostic } from "./assessment-diagnostics.js";
 import type { PoleSnapshot } from "./batch-form.js";
 import { poleDetailsWithMeasurements, siteMeasurementDetails } from "./assessment-form.js";
@@ -48,14 +48,20 @@ export function renderBatchResults(container: HTMLElement, result: Extract<Batch
       for (const issue of entry.issues) body.append(text("p", issue.message));
     } else {
       const view = mapAssessmentOutcome(entry.assessment);
-      body.append(text("h3", view.copy.title), text("p", view.copy.description));
+      const notices: HTMLElement[] = [];
+      const plainReasons = document.createElement("ul");
+      for (const reason of view.reasons) {
+        const notice = noticeParts(reason);
+        if (notice) notices.push(reasonNotice(notice.title, notice.detail));
+        else plainReasons.append(text("li", reason));
+      }
+      // A notice already explains the outcome, so the generic description is only needed when other reasons are listed.
+      body.append(text("h3", view.copy.title));
+      if (!notices.length || plainReasons.childElementCount) body.append(text("p", view.copy.description));
+      body.append(...notices);
       const diagnostic = incompleteAssessmentDiagnostic(entry.assessment);
       if (diagnostic) body.append(diagnosticSection(diagnostic, `batch-diagnostic-help-${entry.inputIndex}`, `Help: why pole ${snapshot.poleNumber} could not be assessed`));
-      if (view.reasons.length) {
-        const reasons = document.createElement("ul");
-        for (const reason of view.reasons) reasons.append(text("li", reason));
-        body.append(reasons);
-      }
+      if (plainReasons.childElementCount) body.append(plainReasons);
       if (view.copy.guidance) body.append(safetyGuidance(view.copy.guidance));
       const measurements = siteMeasurementDetails(snapshot.values);
       if (measurements.length) body.append(detailSection("Site Measurements", measurements));

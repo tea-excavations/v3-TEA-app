@@ -2,7 +2,7 @@ import type { CalculatorContext } from "../data/calculator-context.js";
 import type { PoleSpeciesLookup } from "../data/species-map.js";
 import { normalizeMaterial } from "../data/materials.js";
 import type { PoleStressGrade } from "../data/records.js";
-import { calculationFailure } from "../failures.js";
+import { calculationFailure, pecCombinationUnavailableMessage } from "../failures.js";
 import { calculatorPolicy, type Outcome, type PoleMaterial } from "../models/calculator.js";
 import type { PoleMeasurementResult } from "../models/pole-measurements.js";
 
@@ -202,7 +202,9 @@ export function derivePoleMeasurements(
     const roundedStrength = roundStrengthToPecOption(dataset.pecStrengthsKn, calculatedUltimateStrengthKn);
     if (roundedStrength === undefined) return calculationFailure("no-usable-pole-strength");
     const lengthStrength = strengthForLength(dataset.strengthsByLengthKn.get(poleLengthM), roundedStrength);
-    if (lengthStrength === undefined) return calculationFailure("pole-out-of-scope");
+    if (lengthStrength === undefined) {
+      return calculationFailure("no-pec-match", undefined, pecCombinationUnavailableMessage(poleLengthM, roundedStrength));
+    }
     ultimateStrengthKn = lengthStrength;
     strengthMethod = "ns220-formula";
   }

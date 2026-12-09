@@ -405,7 +405,7 @@ describe("batch excavation assessment", () => {
     }));
     const result = completed(assessExcavationBatch(items, context));
     expect(result.entries.map((entry) => entry.outcome)).toEqual([
-      weather ? "criteria-met" : "weather-restricted", "criteria-not-met", "unable-to-assess", "unable-to-assess", "invalid-input",
+      weather ? "criteria-met" : "weather-restricted", "unable-to-assess", "unable-to-assess", "unable-to-assess", "invalid-input",
     ]);
     expect(assessed(result.entries[1])).toMatchObject({ calculator: { failure: { code: "pole-length-exceeds-limit" } } });
     expect(assessed(result.entries[2])).toMatchObject({ calculator: { failure: { code: "no-pec-match" } } });

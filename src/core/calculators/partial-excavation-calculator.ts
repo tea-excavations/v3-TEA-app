@@ -4,7 +4,9 @@ import type { CalculatorContext } from "../data/calculator-context.js";
 import { findPole } from "../data/pole-lookup.js";
 import { resolvePoleInfo } from "../data/pole-resolution.js";
 import { findPecMatch } from "../data/pec-lookup.js";
-import { calculationCriteriaConsultationMessage, calculationFailure } from "../failures.js";
+import {
+  calculationCriteriaConsultationMessage, calculationFailure, pecCombinationUnavailableMessage, poleStrengthOutOfScopeMessage,
+} from "../failures.js";
 import { validateCalculatorInput } from "../validation.js";
 
 const CalculationDecimal = Decimal.clone({ precision: 40 });
@@ -20,14 +22,7 @@ export function assessPartialExcavation(value: unknown, context: CalculatorConte
     if (resolved.status === "failed") return resolved;
     const pole = resolved.value;
     if (pole.resolvedPoleLengthM > calculatorPolicy.maximumPoleLengthM) {
-      return {
-        status: "failed",
-        calculatorEligible: false,
-        failure: {
-          code: "pole-length-exceeds-limit",
-          message: `Pole length exceeds ${calculatorPolicy.maximumPoleLengthM} m. An Ausgrid assessment is required.`,
-        },
-      };
+      return calculationFailure("pole-length-exceeds-limit");
     }
     const dataset = context.pec.get(pole.material);
     if (!dataset) return calculationFailure("missing-pec-dataset");
@@ -51,7 +46,14 @@ export function assessPartialExcavation(value: unknown, context: CalculatorConte
       ...failure, failure: { ...failure.failure, lookupDiagnostics },
     });
     const matched = findPecMatch(dataset, lookupKey);
-    if (matched.status === "failed") return withLookup(matched);
+    if (matched.status === "failed") {
+      if (matched.failure.code !== "no-pec-match") return withLookup(matched);
+      const maximumStrengthKn = dataset.strengthsByLengthKn.get(lookupKey.lengthM)?.at(-1) ?? dataset.pecStrengthsKn.at(-1);
+      if (maximumStrengthKn !== undefined && lookupKey.ultimateTipLoadKn > maximumStrengthKn) {
+        return withLookup(calculationFailure("pole-out-of-scope", undefined, poleStrengthOutOfScopeMessage(maximumStrengthKn)));
+      }
+      return withLookup(calculationFailure("no-pec-match", undefined, pecCombinationUnavailableMessage(lookupKey.lengthM, lookupKey.ultimateTipLoadKn)));
+    }
     if (matched.value.validCalc !== true) return withLookup(calculationFailure("invalid-pec-calculation"));
     const requiredDepth = matched.value.requiredDepthM;
     if (requiredDepth === null || !Number.isFinite(requiredDepth) || requiredDepth < 0) return withLookup(calculationFailure("invalid-required-depth"));

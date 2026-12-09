@@ -87,7 +87,7 @@ describe("gated excavation assessment", () => {
     const result = assessExcavation(createDefaultAssessmentAnswers(), input, context);
     expect(result).toMatchObject({
       status: "assessed", excavationEligible: false, message: assessmentUnavailableMessage,
-      calculator: { status: "failed", failure: { code, message: assessmentUnavailableMessage } },
+      calculator: { status: "failed", failure: { code, message: code === "no-pec-match" ? "Pole length 13 (m) and strength 48 (kN) not available in PEC data." : assessmentUnavailableMessage } },
     });
   });
 
