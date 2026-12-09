@@ -5,18 +5,28 @@ export const screeningConsultationMessage = "One or more screening criteria are 
 export const calculationCriteriaConsultationMessage = "The embedment criteria are not met. Consult Ausgrid to determine whether support structures are needed before excavation.";
 export const poleFormulaNotSupportedMessage = "Automatic pole-strength calculation for non-timber poles without a usable pole-disc strength is not yet implemented. This can be added in a future feature; consult Ausgrid for an engineering assessment.";
 
-export const poleOutOfScopeMessage = `Pole length is out of scope for this calculator (above ${calculatorPolicy.maximumPoleLengthM} m). An Ausgrid assessment is required.`;
+const unsupportedExcavationAdvice = "can not be assessed with the TEA tool. Please download and send to Ausgrid for assistance on unsupported excavation.";
+
+export const poleOutOfScopeMessage = `Pole out of scope. Poles >${calculatorPolicy.maximumPoleLengthM}m ${unsupportedExcavationAdvice}`;
+
+export function poleStrengthOutOfScopeMessage(maximumStrengthKn: number): string {
+  return `Pole out of scope. Poles >${maximumStrengthKn}kN ${unsupportedExcavationAdvice}`;
+}
+
+export function pecCombinationUnavailableMessage(lengthM: number, strengthKn: number): string {
+  return `Pole length ${lengthM} (m) and strength ${strengthKn} (kN) not available in PEC data.`;
+}
 
 export const cannotExcavateMessage = assessmentUnavailableMessage;
 
-export function calculationFailure(code: CalculatorFailureCode, field?: string): FailedCalculation {
+export function calculationFailure(code: CalculatorFailureCode, field?: string, message?: string): FailedCalculation {
   return {
     status: "failed",
     calculatorEligible: false,
     failure: {
       code,
-      message: code === "pole-formula-not-supported" ? poleFormulaNotSupportedMessage
-        : code === "pole-out-of-scope" ? poleOutOfScopeMessage : assessmentUnavailableMessage,
+      message: message ?? (code === "pole-formula-not-supported" ? poleFormulaNotSupportedMessage
+        : code === "pole-out-of-scope" || code === "pole-length-exceeds-limit" ? poleOutOfScopeMessage : assessmentUnavailableMessage),
       ...(field ? { field } : {}),
     },
   };

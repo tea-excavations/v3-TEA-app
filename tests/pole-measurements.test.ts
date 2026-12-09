@@ -125,7 +125,7 @@ describe("flowchart pole measurements", () => {
     expect(derive(450)).toMatchObject({ status: "ok", value: { poleLengthM: 10, ultimateStrengthKn: 100 } });
   });
 
-  test("is out of scope when no higher kN exists for the length or the estimated length exceeds the maximum", () => {
+  test("is unavailable when no higher kN exists for the length, and out of scope when the estimated length exceeds the maximum", () => {
     const context = contextFor("wood", [12, 17], [16, 24]);
     expect(derivePoleMeasurements({
       material: "timber", poleDisc: null, lengthAboveGroundM: 10, circumferenceMm: 1500,
@@ -133,7 +133,7 @@ describe("flowchart pole measurements", () => {
       pecRecord({ length: 12, "ultimate-tip-load": 16 }), pecRecord({ length: 11, "ultimate-tip-load": 24 }),
     ] }), speciesLookup())).toMatchObject({
       status: "failed",
-      failure: { code: "pole-out-of-scope", message: expect.stringMatching(/out of scope/i) },
+      failure: { code: "no-pec-match", message: "Pole length 12 (m) and strength 24 (kN) not available in PEC data." },
     });
     expect(derivePoleMeasurements({
       material: "timber", poleDisc: null, lengthAboveGroundM: 16, circumferenceMm: 900,

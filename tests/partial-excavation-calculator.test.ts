@@ -31,7 +31,19 @@ describe("partial excavation calculator", () => {
 		const context = calculatorContext([poleRecord({ "sap-pole-length": 18 })], {});
 		expect(assessPartialExcavation({ ...calculatorInput, onSitePoleLengthM: 18 }, context)).toEqual({
 			status: "failed", calculatorEligible: false,
-			failure: { code: "pole-length-exceeds-limit", message: "Pole length exceeds 17 m. An Ausgrid assessment is required." },
+			failure: { code: "pole-length-exceeds-limit", message: "Pole out of scope. Poles >17m can not be assessed with the TEA tool. Please download and send to Ausgrid for assistance on unsupported excavation." },
+		});
+	});
+	test("reports the PEC strength ceiling when the pole strength is above every PEC value", () => {
+		expect(assessPartialExcavation({ ...calculatorInput, onSitePoleStrengthKn: 64 }, calculatorContext())).toMatchObject({
+			status: "failed",
+			failure: { code: "pole-out-of-scope", message: "Pole out of scope. Poles >48kN can not be assessed with the TEA tool. Please download and send to Ausgrid for assistance on unsupported excavation." },
+		});
+	});
+	test("reports the unavailable length and strength combination when the strength is within the PEC range", () => {
+		expect(assessPartialExcavation({ ...calculatorInput, onSitePoleStrengthKn: 24 }, calculatorContext())).toMatchObject({
+			status: "failed",
+			failure: { code: "no-pec-match", message: "Pole length 12 (m) and strength 24 (kN) not available in PEC data." },
 		});
 	});
 	test("allows an explicitly supplied pole length of exactly 17 m to continue through the PEC assessment", () => {
@@ -90,7 +102,7 @@ describe("partial excavation calculator", () => {
 		expect(assessPartialExcavation({ ...calculatorInput, onSitePoleLengthM: 15, onSitePoleStrengthKn: 16 }, context))
 			.toMatchObject({ status: "calculated", calculatorEligible: false, pole: { lengthSource: "on-site", strengthSource: "on-site" }, lookupKey: { lengthM: 15, ultimateTipLoadKn: 16 } });
 		expect(assessPartialExcavation({ ...calculatorInput, onSitePoleLengthM: 15, onSitePoleStrengthKn: 48 }, context))
-			.toMatchObject({ status: "failed", failure: { code: "no-pec-match" } });
+			.toMatchObject({ status: "failed", failure: { code: "pole-out-of-scope", message: expect.stringContaining("Poles >16kN") } });
 	});
 	test("collapses identical matches but never selects a favorable conflicting row", () => {
 		const identical = calculatorContext([poleRecord()], { timber: [pecRecord(), pecRecord()] });
