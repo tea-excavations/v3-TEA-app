@@ -60,7 +60,7 @@ describe("interactive calculator walkthrough", () => {
     await runCalculatorDemo(context, demo.io);
     expect(demo.messages).toContain("CALCULATOR FAIL");
     expect(demo.messages).toContain("Reason: no-pec-match");
-    expect(demo.messages).toContain("Unable to complete this assessment with the available information. Consult Ausgrid or Mains Design.");
+    expect(demo.messages.some((message) => message.startsWith("The pole must be supported with "))).toBe(true);
   });
   test("runs another assessment using the same prepared context", async () => {
     const demo = transcript([...yesAnswers(), "000123", "1", "1", "1", "3", "2.3", "y", ...yesAnswers(), "000123", "1", "3", "1", "3", "2.4", "n"]);

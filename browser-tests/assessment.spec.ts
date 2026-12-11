@@ -475,8 +475,9 @@ test("incomplete results explain the confirmed issue and actual lookup values", 
   await missingSoil.locator(":scope > summary").click();
   await expect(noMatch).toContainText("No PEC record matches this combination of values.");
   await expect(missingSoil).toContainText("The pole record has no soil code.");
-  await expect(noMatch).toContainText("Consult Ausgrid");
-  await expect(noMatch).toContainText("Do not treat an incomplete assessment as a pass");
+  await expect(noMatch).toContainText("The pole must be supported with the following number of blocks before excavation. The blocks must be > 2 tonnes.");
+  await expect(noMatch).toContainText("Pole support required");
+  await expect(noMatch).not.toContainText("Do not treat an incomplete assessment as a pass");
   const matchHelp = noMatch.getByRole("button", { name: "Help: why pole 000000 could not be assessed" });
   const soilHelp = missingSoil.getByRole("button", { name: "Help: why pole 000001 could not be assessed" });
   await matchHelp.click();
@@ -497,6 +498,55 @@ test("incomplete results explain the confirmed issue and actual lookup values", 
   expect(box.y + box.height).toBeLessThanOrEqual(900);
   await page.getByRole("button", { name: "Start over" }).click();
   await expect(page.locator("#batch-diagnostic-help-0")).toHaveCount(0);
+});
+
+test("support-required poles state the block count and show the block diagram from an image button", async ({ page }, testInfo) => {
+  await loadDiagnosticPoles(page);
+  await add(page, "000000");
+  await measurements(page, "000000", "2.4", "12", "32");
+  await add(page, "000002");
+  await measurements(page, "000002", "2.3", "12", "16");
+  await calculateBatch(page);
+  const result = page.locator('.batch-result[data-pole-number="000000"]');
+  await expect(result).toHaveAttribute("data-outcome", "support-required");
+  await expect(result.locator(":scope > summary")).toContainText("Support required");
+  await expect(page.locator("#batch-results .summary-tile").filter({ has: page.getByText("Support required", { exact: true }) }).locator("dd")).toHaveText("2");
+  const shortEmbedment = page.locator('.batch-result[data-pole-number="000002"]');
+  await expect(shortEmbedment).toHaveAttribute("data-outcome", "support-required");
+  await shortEmbedment.locator(":scope > summary").click();
+  await expect(shortEmbedment).toContainText("Measured embedment is 2.3 m");
+  await expect(shortEmbedment).not.toContainText("The number of blocks required is shown below");
+  await result.locator(":scope > summary").click();
+  await expect(result).toContainText("The pole must be supported with the following number of blocks before excavation. The blocks must be > 2 tonnes.");
+  await expect(result).not.toContainText("The number of blocks required is shown below");
+  await expect(result).not.toContainText("Engineering approval remains required");
+  await expect(result.locator(".reason-notice strong").first()).toHaveText("Support blocks required");
+  const blocks = result.getByRole("table");
+  await expect(blocks.getByRole("columnheader")).toHaveText("Number of blocks required");
+  await expect(blocks.getByRole("cell")).toHaveText("2");
+  await result.screenshot({ path: testInfo.outputPath("support-result.png") });
+  const title = result.locator(".help-heading", { has: page.getByRole("heading", { name: "Pole support required" }) });
+  const trigger = title.getByRole("button", { name: "Show block support diagram" });
+  const panel = page.locator("#support-diagram-help-0");
+  await expect(trigger.locator("svg")).toBeVisible();
+  await expect(panel).toBeHidden();
+  await trigger.hover();
+  await expect(panel).toBeVisible();
+  const image = panel.getByRole("img", { name: /concrete block/i });
+  await expect(image).toBeVisible();
+  expect(await image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
+  const box = await image.boundingBox();
+  if (!box) throw new Error("Missing diagram.");
+  expect(box.height / box.width).toBeCloseTo(415 / 679, 1);
+  await page.screenshot({ path: testInfo.outputPath("support-diagram-hover.png") });
+  await page.mouse.move(0, 0);
+  await expect(panel).toBeHidden();
+  await trigger.focus();
+  await page.keyboard.press("Tab");
+  await trigger.press("Enter");
+  await expect(panel).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
 });
 
 test("incomplete details remain available without native popovers", async ({ page }) => {
@@ -981,7 +1031,7 @@ test("mixed outcomes use all poles in the summary, retain individual answers and
   const results = page.locator("#batch-results");
   await expect(results.locator(".batch-percentage strong")).toHaveText("20% of poles passed the checks (1 of 5).");
   await expect(results.locator(".batch-percentage .field-help")).toHaveText("Ausgrid approval is still required before excavation.");
-  for (const [label, expected] of [["Total poles", "5"], ["Criteria met", "1"], ["Weather restricted", "1"], ["Criteria not met", "2"], ["Invalid input", "1"], ["Unable to assess", "0"]]) {
+  for (const [label, expected] of [["Total poles", "5"], ["Criteria met", "1"], ["Weather restricted", "1"], ["Criteria not met", "1"], ["Support required", "1"], ["Invalid input", "1"], ["Unable to assess", "0"]]) {
     await expect(results.locator(".summary-tile").filter({ has: page.getByText(label!, { exact: true }) }).locator("dd")).toHaveText(expected!);
   }
   const weatherResult = results.locator('[data-pole-number="000001"]');

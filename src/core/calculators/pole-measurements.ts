@@ -203,7 +203,17 @@ export function derivePoleMeasurements(
     if (roundedStrength === undefined) return calculationFailure("no-usable-pole-strength");
     const lengthStrength = strengthForLength(dataset.strengthsByLengthKn.get(poleLengthM), roundedStrength);
     if (lengthStrength === undefined) {
-      return calculationFailure("no-pec-match", undefined, pecCombinationUnavailableMessage(poleLengthM, roundedStrength));
+      const failure = calculationFailure("no-pec-match", undefined, pecCombinationUnavailableMessage(poleLengthM, roundedStrength));
+      return {
+        ...failure,
+        failure: {
+          ...failure.failure,
+          poleStrengthDiagnostics: {
+            calculatedUltimateStrengthKn, roundedUltimateStrengthKn: roundedStrength,
+            minimumAvailableStrengthKn: dataset.pecStrengthsKn[0] ?? null,
+          },
+        },
+      };
     }
     ultimateStrengthKn = lengthStrength;
     strengthMethod = "ns220-formula";

@@ -24,6 +24,7 @@ export type PoleAssessmentOutcome =
   | "criteria-met"
   | "weather-restricted"
   | "criteria-not-met"
+  | "support-required"
   | "unable-to-assess"
   | "invalid-input";
 

@@ -3,6 +3,7 @@ import {
   type CalculatorResult,
   type ExcavationAssessmentResult,
   type QuestionIssue,
+  type SupportRequirement,
 } from "../index.js";
 
 export type AssessmentOutcomeKind =
@@ -10,6 +11,7 @@ export type AssessmentOutcomeKind =
   | "weather-restricted"
   | "cannot-proceed"
   | "consult-ausgrid"
+  | "support-required"
   | "input-error";
 
 export type AssessmentOutcomeTone = "success" | "warning" | "danger" | "neutral";
@@ -46,6 +48,12 @@ export const outcomeCopy: Record<AssessmentOutcomeKind, OutcomeCopy> = {
     description: "The available information or assessment criteria require Ausgrid consultation to determine whether support structures are needed.",
     guidance: "If a screening condition can be corrected, update it and reassess. Do not treat an incomplete assessment as a pass or permission to excavate.",
   },
+  "support-required": {
+    category: "SUPPORT REQUIRED",
+    title: "Pole support required",
+    description: "The pole must be supported before excavation. The number of blocks required is shown below. Ausgrid review and approval are still required before any work begins.",
+    guidance: "Note: This screening result is not final approval or permission to excavate. Submit the report to Ausgrid for review and due diligence. Follow all site safety requirements.",
+  },
   "input-error": {
     category: "CHECK YOUR INFORMATION",
     title: "Review the information",
@@ -58,6 +66,7 @@ const outcomeTones = {
   "weather-restricted": "warning",
   "cannot-proceed": "danger",
   "consult-ausgrid": "warning",
+  "support-required": "warning",
   "input-error": "neutral",
 } as const satisfies Record<AssessmentOutcomeKind, AssessmentOutcomeTone>;
 
@@ -79,6 +88,7 @@ interface OutcomeVariant<Kind extends AssessmentOutcomeKind> {
   readonly copy: (typeof outcomeCopy)[Kind];
   readonly reasons: readonly string[];
   readonly assessment: CalculatedOutcomeDetails | null;
+  readonly supportRequirement?: SupportRequirement;
 }
 
 export type AssessmentOutcomeView = {
@@ -184,6 +194,20 @@ export function mapAssessmentOutcome(assessment: ExcavationAssessmentResult): As
       case "weather-restricted":
         return calculatorOutcome;
     }
+  }
+
+  if (assessment.status === "assessed" && assessment.supportRequirement) {
+    const { calculator, supportRequirement } = assessment;
+    const cause = calculator.status === "calculated"
+      ? mapCalculatorResult(calculator).reasons.slice(0, 1)
+      : [calculator.failure.message];
+    return {
+      ...createOutcome(
+        "support-required", [assessment.message, ...cause],
+        calculator.status === "calculated" ? formatCalculatedDetails(calculator) : null,
+      ),
+      supportRequirement,
+    };
   }
 
   return mapCalculatorResult(assessment.calculator);

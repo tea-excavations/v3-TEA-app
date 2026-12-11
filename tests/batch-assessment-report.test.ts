@@ -58,7 +58,7 @@ describe("batch report snapshots", () => {
     const data = buildBatchAssessmentReport({ result, snapshots: rows, contact });
     expect(data.summary).toEqual(result.summary);
     expect(data.poles.map((pole) => pole.outcome)).toEqual([
-      "criteria-met", "weather-restricted", "criteria-not-met", "criteria-not-met", "invalid-input", "unable-to-assess",
+      "criteria-met", "weather-restricted", "criteria-not-met", "support-required", "invalid-input", "unable-to-assess",
     ]);
     expect(data.screeningAnswers).toHaveLength(10);
     expect(data.screeningAnswers[1]).toMatchObject({ reference: "Q2", yes: 5, no: 1 });
@@ -75,6 +75,11 @@ describe("batch report snapshots", () => {
       ]),
     }));
     expect(data.poles[3]?.reasons.join(" ")).toContain("at least 2.4 m");
+    expect(data.poles[3]?.reasons.slice(0, 2)).toEqual([
+      "The pole must be supported with the following number of blocks before excavation. The blocks must be > 2 tonnes.",
+      "Number of blocks required: 2",
+    ]);
+    expect(data.disclaimers.join(" ")).toContain("Support required: the pole must be supported");
     expect(data.poles[4]?.reasons).toEqual([
       "Unable to complete this assessment with the available information. Consult Ausgrid or Mains Design.",
     ]);

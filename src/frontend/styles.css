@@ -105,6 +105,16 @@ button.help-trigger:hover, button.help-trigger[aria-expanded="true"] { color: va
 .question-help .question-help-heading { margin-bottom: 4px; }
 .question-help img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; }
 .question legend button.help-trigger { margin: 0; }
+.help-popover.support-diagram-help { width: min(560px, calc(100vw - 24px)); }
+.support-diagram-help img { display: block; width: 100%; height: auto; border-radius: 6px; background: white; }
+.support-diagram-help p { margin: 8px 0 0; color: #182b3d; }
+.batch-result-body > .help-heading { margin: 1em 0; }
+.batch-result-body > .help-heading h3 { margin: 0; }
+.support-blocks-table { margin-top: 10px; border-collapse: collapse; background: white; }
+.support-blocks-table th, .support-blocks-table td { padding: 8px 14px; border: 1px solid #cdd7e1; text-align: left; font-size: 0.85rem; }
+.support-blocks-table th { background: #e8eef5; color: #182b3d; font-weight: 600; }
+.support-blocks-table td { color: #182b3d; font-size: 1.1rem; font-weight: 700; }
+.reason-notice-copy { min-width: 0; }
 .help-popover { position: fixed; inset: auto; margin: 0; width: min(320px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 14px 16px; border: 1px solid #cdd7e1; border-radius: 8px; background: white; color: #182b3d; box-shadow: 0 6px 24px #122d4726; font-size: 0.82rem; font-weight: 400; line-height: 1.55; text-align: left; letter-spacing: normal; }
 .result-diagnostic { margin: 10px 0; }
 .result-diagnostic .help-heading { align-items: flex-start; }
@@ -375,7 +385,7 @@ input:disabled, select:disabled { background: #f5f7f9; color: var(--muted); curs
 .batch-result > summary { cursor: pointer; padding: 16px; font-weight: 600; overflow-wrap: anywhere; }
 .batch-result[data-outcome="criteria-met"] > summary { background: #eff8f2; color: #217346; }
 .batch-result[data-outcome="criteria-not-met"] > summary { background: #fff2f2; color: #9a1616; }
-.batch-result[data-outcome="weather-restricted"] > summary, .batch-result[data-outcome="unable-to-assess"] > summary { background: #fff8e8; color: #7a5a00; }
+.batch-result[data-outcome="weather-restricted"] > summary, .batch-result[data-outcome="support-required"] > summary, .batch-result[data-outcome="unable-to-assess"] > summary { background: #fff8e8; color: #7a5a00; }
 .batch-result-body { padding: 16px; }
 .batch-result-body > p, .batch-result-body li { font-size: 0.85rem; overflow-wrap: anywhere; }
 .batch-result-body .outcome-facts { margin-top: 12px; }

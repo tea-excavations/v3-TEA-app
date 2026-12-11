@@ -39,7 +39,7 @@ function assessed(entry: PoleAssessmentEntry | undefined) {
 function summary(total: number, counts: Partial<Record<PoleAssessmentOutcome, number>>, percentage: number): BatchAssessmentSummary {
   return {
     total,
-    counts: { "criteria-met": 0, "weather-restricted": 0, "criteria-not-met": 0, "unable-to-assess": 0, "invalid-input": 0, ...counts },
+    counts: { "criteria-met": 0, "weather-restricted": 0, "criteria-not-met": 0, "support-required": 0, "unable-to-assess": 0, "invalid-input": 0, ...counts },
     criteriaMetPercentage: percentage,
   };
 }
@@ -245,15 +245,43 @@ describe("batch excavation assessment", () => {
     expect(calculate).not.toHaveBeenCalled();
   });
 
-  test("summarizes an all-embedment-fail batch", () => {
+  test("summarizes an all-embedment-fail batch as support required", () => {
     const { requests, context } = fixture(3);
     const result = completed(assessExcavationBatch(requests.map((item) => ({
       ...item, calculatorInput: { ...item.calculatorInput, onSiteEmbedmentDepthM: 2.39 },
     })), context));
-    expect(result.summary).toEqual(summary(3, { "criteria-not-met": 3 }, 0));
+    expect(result.summary).toEqual(summary(3, { "support-required": 3 }, 0));
     result.entries.forEach((entry) => expect(assessed(entry)).toMatchObject({
       status: "assessed", calculator: { status: "calculated", calculatorEligible: false, embedmentMarginExactM: "-0.01" },
+      supportRequirement: { blocksRequired: 2, reason: "insufficient-embedment" },
     }));
+  });
+
+  test("reports no-pec-match poles as support required with their own block count", () => {
+    const context = calculatorContext([poleRecord({ "pole-number": "000001" }), poleRecord({ "pole-number": "000002" })], {
+      timber: [pecRecord({ length: 12, "ultimate-tip-load": 24, criticality: 2 }), pecRecord({ length: 12, "ultimate-tip-load": 64, criticality: 2 })],
+    });
+    const withStrength = (poleNumber: string, strengthKn: number) => ({
+      ...request(poleNumber), calculatorInput: { ...calculatorInput, poleNumber, onSitePoleStrengthKn: strengthKn },
+    });
+    const result = completed(assessExcavationBatch([withStrength("000001", 24), withStrength("000002", 64)], context));
+    expect(result.entries.map((entry) => entry.outcome)).toEqual(["support-required", "support-required"]);
+    expect(result.summary).toEqual(summary(2, { "support-required": 2 }, 0));
+    expect(assessed(result.entries[0])).toMatchObject({ supportRequirement: { blocksRequired: 1 } });
+    expect(assessed(result.entries[1])).toMatchObject({ supportRequirement: { blocksRequired: 3 } });
+  });
+
+  test("uses the strength carried by a typed no-pec-match measurement failure", () => {
+    const failure = calculationFailure("no-pec-match", undefined, "Pole length 12 (m) and strength 32 (kN) not available in PEC data.");
+    const result = completed(assessExcavationBatch([{
+      answers: createDefaultAssessmentAnswers(), poleNumber: "000001",
+      measurementFailure: {
+        ...failure,
+        failure: { ...failure.failure, poleStrengthDiagnostics: { calculatedUltimateStrengthKn: 30, roundedUltimateStrengthKn: 32, minimumAvailableStrengthKn: 16 } },
+      },
+    }], fixture().context));
+    expect(result.entries[0]?.outcome).toBe("support-required");
+    expect(assessed(result.entries[0])).toMatchObject({ supportRequirement: { poleStrengthKn: 32, blocksRequired: 2 } });
   });
 
   test.each(assessmentQuestions)("isolates a No for $id from a neighbouring pass", (question) => {
@@ -313,10 +341,10 @@ describe("batch excavation assessment", () => {
     ];
     const result = completed(assessExcavationBatch(items, context));
     expect(result.entries.map((entry) => entry.outcome)).toEqual([
-      "criteria-met", "criteria-met", "weather-restricted", "criteria-not-met", "unable-to-assess", "invalid-input",
+      "criteria-met", "criteria-met", "weather-restricted", "support-required", "unable-to-assess", "invalid-input",
     ]);
     expect(result.summary).toEqual(summary(6, {
-      "criteria-met": 2, "weather-restricted": 1, "criteria-not-met": 1, "unable-to-assess": 1, "invalid-input": 1,
+      "criteria-met": 2, "weather-restricted": 1, "support-required": 1, "unable-to-assess": 1, "invalid-input": 1,
     }, 33.33));
     expect(Object.values(result.summary.counts).reduce((sum, count) => sum + count, 0)).toBe(result.summary.total);
     result.entries.forEach((entry, index) => {
@@ -338,9 +366,9 @@ describe("batch excavation assessment", () => {
       { ...request("000004"), answers: { ...createDefaultAssessmentAnswers(), "acceptable-weather": false } },
     ], context));
     expect(result.entries.map((entry) => entry.outcome)).toEqual([
-      "criteria-met", "criteria-not-met", "criteria-not-met", "weather-restricted",
+      "criteria-met", "criteria-not-met", "support-required", "weather-restricted",
     ]);
-    expect(result.summary).toEqual(summary(4, { "criteria-met": 1, "criteria-not-met": 2, "weather-restricted": 1 }, 25));
+    expect(result.summary).toEqual(summary(4, { "criteria-met": 1, "criteria-not-met": 1, "support-required": 1, "weather-restricted": 1 }, 25));
     expect(assessed(result.entries[1])).toMatchObject({ status: "questionnaire-blocked" });
     expect(assessed(result.entries[2])).toMatchObject({ calculator: { calculatorEligible: false } });
   });
@@ -372,7 +400,7 @@ describe("batch excavation assessment", () => {
     [false, 2.39, "criteria-not-met"],
     [false, 2.4, "weather-restricted"],
     [false, 2.41, "weather-restricted"],
-    [true, 2.39, "criteria-not-met"],
+    [true, 2.39, "support-required"],
     [true, 2.4, "criteria-met"],
     [true, 2.41, "criteria-met"],
   ] as const)("preserves exact threshold with weather=%s and depth=%s", (weather, depth, outcome) => {
@@ -405,7 +433,7 @@ describe("batch excavation assessment", () => {
     }));
     const result = completed(assessExcavationBatch(items, context));
     expect(result.entries.map((entry) => entry.outcome)).toEqual([
-      weather ? "criteria-met" : "weather-restricted", "unable-to-assess", "unable-to-assess", "unable-to-assess", "invalid-input",
+      weather ? "criteria-met" : "weather-restricted", "unable-to-assess", weather ? "support-required" : "unable-to-assess", "unable-to-assess", "invalid-input",
     ]);
     expect(assessed(result.entries[1])).toMatchObject({ calculator: { failure: { code: "pole-length-exceeds-limit" } } });
     expect(assessed(result.entries[2])).toMatchObject({ calculator: { failure: { code: "no-pec-match" } } });
@@ -432,7 +460,7 @@ describe("batch excavation assessment", () => {
       { ...request("MODEL"), calculatorInput: { ...calculatorInput, poleNumber: "MODEL", onSitePoleLengthM: null, onSitePoleStrengthKn: null, criticality: 2, onSiteEmbedmentDepthM: 2.1 } },
     ];
     const result = completed(assessExcavationBatch(items, context));
-    expect(result.entries.map((entry) => entry.outcome)).toEqual(["criteria-met", "criteria-not-met", "unable-to-assess"]);
+    expect(result.entries.map((entry) => entry.outcome)).toEqual(["criteria-met", "support-required", "unable-to-assess"]);
     expect(assessed(result.entries[0])).toMatchObject({ calculator: { pole: { lengthSource: "on-site", strengthSource: "on-site", resolvedPoleLengthM: 15, resolvedPoleStrengthKn: 16 } } });
     expect(assessed(result.entries[1])).toMatchObject({
       calculator: { pole: { lengthSource: "on-site", strengthSource: "on-site" }, lookupKey: { criticality: 1, occurrence: "River Flats" }, embedmentMarginExactM: "-0.1" },

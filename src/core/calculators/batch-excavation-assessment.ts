@@ -96,6 +96,7 @@ function classifyAssessment(assessment: ExcavationAssessmentResult): PoleAssessm
       : "invalid-input";
   }
   const { calculator } = assessment;
+  if (assessment.status === "assessed" && assessment.supportRequirement) return "support-required";
   if (calculator.status === "failed") {
     switch (calculator.failure.code) {
       case "invalid-input": return "invalid-input";
@@ -111,6 +112,7 @@ function summarize(entries: readonly PoleAssessmentEntry[]): BatchAssessmentSumm
     "criteria-met": 0,
     "weather-restricted": 0,
     "criteria-not-met": 0,
+    "support-required": 0,
     "unable-to-assess": 0,
     "invalid-input": 0,
   };
