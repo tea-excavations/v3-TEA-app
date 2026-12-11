@@ -32,7 +32,7 @@ export function noticeParts(reason: string): { readonly title: string; readonly 
   return null;
 }
 
-export function reasonNotice(title: string, detail: string, help?: { readonly button: HTMLElement; readonly panel: HTMLElement }): HTMLElement {
+export function reasonNotice(title: string, detail: string, extra?: HTMLElement): HTMLElement {
   const section = document.createElement("div");
   section.className = "reason-notice";
   section.setAttribute("role", "note");
@@ -47,10 +47,21 @@ export function reasonNotice(title: string, detail: string, help?: { readonly bu
   const paragraph = document.createElement("p");
   paragraph.textContent = detail;
   copy.append(heading, paragraph);
-  if (help) copy.append(help.panel);
+  if (extra) copy.append(extra);
   section.append(icon, copy);
-  if (help) section.append(help.button);
   return section;
+}
+
+export function supportBlocksTable(requirement: { readonly blocksRequired: number }): HTMLTableElement {
+  const table = document.createElement("table");
+  table.className = "support-blocks-table";
+  const head = table.createTHead().insertRow();
+  const column = document.createElement("th");
+  column.scope = "col";
+  column.textContent = "Number of blocks required";
+  head.append(column);
+  table.createTBody().insertRow().insertCell().textContent = String(requirement.blocksRequired);
+  return table;
 }
 
 export const blockSupportDiagram = Object.freeze({

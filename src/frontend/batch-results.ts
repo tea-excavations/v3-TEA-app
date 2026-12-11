@@ -1,7 +1,7 @@
 import { assessmentQuestions, type BatchAssessmentResult } from "../index.js";
 import { outcomeLabels, outcomeOrder } from "./batch-assessment-report.js";
 import { mapAssessmentOutcome } from "./assessment-outcome.js";
-import { blockSupportDiagramHelp, detailSection, diagnosticSection, noticeParts, reasonNotice, safetyGuidance } from "./outcome-details.js";
+import { blockSupportDiagramHelp, detailSection, diagnosticSection, noticeParts, reasonNotice, safetyGuidance, supportBlocksTable } from "./outcome-details.js";
 import { incompleteAssessmentDiagnostic } from "./assessment-diagnostics.js";
 import type { PoleSnapshot } from "./batch-form.js";
 import { poleDetailsWithMeasurements, siteMeasurementDetails } from "./assessment-form.js";
@@ -53,14 +53,20 @@ export function renderBatchResults(container: HTMLElement, result: Extract<Batch
       for (const reason of view.reasons) {
         const notice = noticeParts(reason);
         if (notice) {
-          const help = view.supportRequirement && notice.title === "Support blocks required"
-            ? blockSupportDiagramHelp(`support-diagram-help-${entry.inputIndex}`) : undefined;
-          notices.push(reasonNotice(notice.title, notice.detail, help));
+          const supported = view.supportRequirement && notice.title === "Support blocks required";
+          notices.push(reasonNotice(notice.title, notice.detail, supported ? supportBlocksTable(view.supportRequirement) : undefined));
         } else plainReasons.append(text("li", reason));
       }
       // A notice already explains the outcome, so the generic description is only needed when other reasons are listed.
-      body.append(text("h3", view.copy.title));
-      if (!notices.length || plainReasons.childElementCount) body.append(text("p", view.copy.description));
+      if (view.supportRequirement) {
+        const help = blockSupportDiagramHelp(`support-diagram-help-${entry.inputIndex}`);
+        const heading = document.createElement("div");
+        heading.className = "help-heading";
+        heading.append(text("h3", view.copy.title), help.button);
+        body.append(heading, help.panel);
+      } else body.append(text("h3", view.copy.title));
+      // The support notice already states what is required, so the generic description is skipped for it too.
+      if (!view.supportRequirement && (!notices.length || plainReasons.childElementCount)) body.append(text("p", view.copy.description));
       body.append(...notices);
       const diagnostic = incompleteAssessmentDiagnostic(entry.assessment);
       if (diagnostic) body.append(diagnosticSection(diagnostic, `batch-diagnostic-help-${entry.inputIndex}`, `Help: why pole ${snapshot.poleNumber} could not be assessed`));

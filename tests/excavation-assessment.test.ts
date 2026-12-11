@@ -87,7 +87,7 @@ describe("gated excavation assessment", () => {
     const result = assessExcavation(createDefaultAssessmentAnswers(), input, context);
     expect(result).toMatchObject({
       status: "assessed", excavationEligible: false,
-      message: code === "no-pec-match" ? supportBlocksMessage(2) : assessmentUnavailableMessage,
+      message: code === "no-pec-match" ? supportBlocksMessage : assessmentUnavailableMessage,
       calculator: { status: "failed", failure: { code, message: code === "no-pec-match" ? "Pole length 13 (m) and strength 48 (kN) not available in PEC data." : assessmentUnavailableMessage } },
     });
   });
@@ -99,7 +99,7 @@ describe("gated excavation assessment", () => {
       calculatorContext(),
     );
     expect(result).toMatchObject({
-      status: "assessed", excavationEligible: false, message: supportBlocksMessage(2),
+      status: "assessed", excavationEligible: false, message: supportBlocksMessage,
       calculator: { status: "calculated", calculatorEligible: false },
       supportRequirement: { reason: "insufficient-embedment" },
     });
@@ -127,21 +127,20 @@ describe("support blocks", () => {
   test.each([[24, 1], [32, 2], [48, 2], [64, 3], [80, 4], [100, 5]])("a %s kN pole with no PEC match needs %s block(s)", (strengthKn, blocks) => {
     const result = assessExcavation(answers, { ...calculatorInput, onSitePoleStrengthKn: strengthKn }, noMatchContext(strengthKn));
     expect(result).toMatchObject({
-      status: "assessed", excavationEligible: false, message: supportBlocksMessage(blocks),
+      status: "assessed", excavationEligible: false, message: supportBlocksMessage,
       calculator: { status: "failed", failure: { code: "no-pec-match" } },
       supportRequirement: { poleStrengthKn: strengthKn, blocksRequired: blocks, minimumBlockMassTonnes: 2, reason: "no-pec-match" },
     });
   });
 
-  test("words the message for one block and for several", () => {
-    expect(supportBlocksMessage(1)).toBe("The pole must be supported with 1 block greater than 2 tonnes before excavation. Engineering approval remains required.");
-    expect(supportBlocksMessage(2)).toBe("The pole must be supported with 2 blocks greater than 2 tonnes before excavation. Engineering approval remains required.");
+  test("tells the user the pole must be supported with the number of blocks shown", () => {
+    expect(supportBlocksMessage).toBe("The pole must be supported with the following number of blocks before excavation. The blocks must be > 2 tonnes.");
   });
 
   test("a pole with too little embedment needs blocks for its own strength", () => {
     const result = assessExcavation(answers, { ...calculatorInput, onSiteEmbedmentDepthM: 2.35 }, calculatorContext());
     expect(result).toMatchObject({
-      excavationEligible: false, message: supportBlocksMessage(2),
+      excavationEligible: false, message: supportBlocksMessage,
       supportRequirement: { poleStrengthKn: 48, blocksRequired: 2, reason: "insufficient-embedment" },
     });
   });
@@ -151,7 +150,7 @@ describe("support blocks", () => {
     expect(result).toMatchObject({
       calculator: { status: "calculated", calculatorEligible: false, lookupKey: { ultimateTipLoadKn: 48 }, requestedLookup: { ultimateTipLoadKn: 24 } },
       supportRequirement: { poleStrengthKn: 24, blocksRequired: 1, reason: "insufficient-embedment" },
-      message: supportBlocksMessage(1),
+      message: supportBlocksMessage,
     });
   });
 
@@ -190,7 +189,7 @@ describe("support blocks", () => {
       failure: { ...failure.failure, poleStrengthDiagnostics: { calculatedUltimateStrengthKn: 30, roundedUltimateStrengthKn: 32, minimumAvailableStrengthKn: 16 } },
     };
     expect(assessExcavation(answers, undefined, calculatorContext(), undefined, measurementFailure)).toMatchObject({
-      excavationEligible: false, message: supportBlocksMessage(2),
+      excavationEligible: false, message: supportBlocksMessage,
       supportRequirement: { poleStrengthKn: 32, blocksRequired: 2, reason: "no-pec-match" },
     });
     expect(assessExcavation(answers, undefined, calculatorContext(), undefined, failure)).not.toHaveProperty("supportRequirement");

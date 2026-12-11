@@ -177,7 +177,7 @@ describe("typed assessment outcomes", () => {
       copy: { title: "Pole support required" },
       supportRequirement: { blocksRequired: 2, poleStrengthKn: 48, reason: "insufficient-embedment" },
       reasons: [
-        expect.stringMatching(/^The pole must be supported with 2 blocks greater than 2 tonnes/),
+        expect.stringMatching(/^The pole must be supported with the following number of blocks before excavation\. The blocks must be > 2 tonnes\.$/),
         expect.stringMatching(/at least 2.4 m is required/i),
       ],
       assessment: { comparison: expect.arrayContaining([{ label: "Embedment margin", value: "-0.05 m" }]) },
@@ -192,7 +192,7 @@ describe("typed assessment outcomes", () => {
       kind: "support-required",
       supportRequirement: { blocksRequired: 1, poleStrengthKn: 24, reason: "no-pec-match" },
       reasons: [
-        "The pole must be supported with 1 block greater than 2 tonnes before excavation. Engineering approval remains required.",
+        "The pole must be supported with the following number of blocks before excavation. The blocks must be > 2 tonnes.",
         "Pole length 12 (m) and strength 24 (kN) not available in PEC data.",
       ],
       assessment: null,

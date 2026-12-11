@@ -108,8 +108,12 @@ button.help-trigger:hover, button.help-trigger[aria-expanded="true"] { color: va
 .help-popover.support-diagram-help { width: min(560px, calc(100vw - 24px)); }
 .support-diagram-help img { display: block; width: 100%; height: auto; border-radius: 6px; background: white; }
 .support-diagram-help p { margin: 8px 0 0; color: #182b3d; }
-.reason-notice > button.diagram-trigger { margin-left: auto; color: #7a5a00; }
-.reason-notice > button.diagram-trigger:hover, .reason-notice > button.diagram-trigger[aria-expanded="true"] { color: var(--blue); background: #fff; }
+.batch-result-body > .help-heading { margin: 1em 0; }
+.batch-result-body > .help-heading h3 { margin: 0; }
+.support-blocks-table { margin-top: 10px; border-collapse: collapse; background: white; }
+.support-blocks-table th, .support-blocks-table td { padding: 8px 14px; border: 1px solid #cdd7e1; text-align: left; font-size: 0.85rem; }
+.support-blocks-table th { background: #e8eef5; color: #182b3d; font-weight: 600; }
+.support-blocks-table td { color: #182b3d; font-size: 1.1rem; font-weight: 700; }
 .reason-notice-copy { min-width: 0; }
 .help-popover { position: fixed; inset: auto; margin: 0; width: min(320px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 14px 16px; border: 1px solid #cdd7e1; border-radius: 8px; background: white; color: #182b3d; box-shadow: 0 6px 24px #122d4726; font-size: 0.82rem; font-weight: 400; line-height: 1.55; text-align: left; letter-spacing: normal; }
 .result-diagnostic { margin: 10px 0; }

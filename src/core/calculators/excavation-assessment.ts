@@ -33,7 +33,7 @@ export function assessExcavation(
   const calculator = calculatorOverride ?? assessPartialExcavation(calculatorInput, context);
   const excavationEligible = calculator.status === "calculated" && calculator.calculatorEligible;
   const supportRequirement = excavationEligible ? undefined : deriveSupportRequirement(calculator);
-  const message = supportRequirement ? supportBlocksMessage(supportRequirement.blocksRequired)
+  const message = supportRequirement ? supportBlocksMessage
     : excavationEligible ? "Questionnaire and calculator criteria met. Engineering approval remains required."
     : calculator.status === "calculated" ? calculationCriteriaConsultationMessage : assessmentUnavailableMessage;
   return {

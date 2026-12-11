@@ -20,9 +20,7 @@ export function pecCombinationUnavailableMessage(lengthM: number, strengthKn: nu
 
 export const cannotExcavateMessage = assessmentUnavailableMessage;
 
-export function supportBlocksMessage(blocks: number): string {
-  return `The pole must be supported with ${blocks} ${blocks === 1 ? "block" : "blocks"} greater than ${minimumSupportBlockMassTonnes} tonnes before excavation. Engineering approval remains required.`;
-}
+export const supportBlocksMessage = `The pole must be supported with the following number of blocks before excavation. The blocks must be > ${minimumSupportBlockMassTonnes} tonnes.`;
 
 export function calculationFailure(code: CalculatorFailureCode, field?: string, message?: string): FailedCalculation {
   return {
