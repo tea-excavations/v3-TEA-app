@@ -1,7 +1,7 @@
 import { assessmentQuestions, type BatchAssessmentResult } from "../index.js";
 import { outcomeLabels, outcomeOrder } from "./batch-assessment-report.js";
 import { mapAssessmentOutcome } from "./assessment-outcome.js";
-import { detailSection, diagnosticSection, noticeParts, reasonNotice, safetyGuidance } from "./outcome-details.js";
+import { blockSupportDiagramHelp, detailSection, diagnosticSection, noticeParts, reasonNotice, safetyGuidance } from "./outcome-details.js";
 import { incompleteAssessmentDiagnostic } from "./assessment-diagnostics.js";
 import type { PoleSnapshot } from "./batch-form.js";
 import { poleDetailsWithMeasurements, siteMeasurementDetails } from "./assessment-form.js";
@@ -52,8 +52,11 @@ export function renderBatchResults(container: HTMLElement, result: Extract<Batch
       const plainReasons = document.createElement("ul");
       for (const reason of view.reasons) {
         const notice = noticeParts(reason);
-        if (notice) notices.push(reasonNotice(notice.title, notice.detail));
-        else plainReasons.append(text("li", reason));
+        if (notice) {
+          const help = view.supportRequirement && notice.title === "Support blocks required"
+            ? blockSupportDiagramHelp(`support-diagram-help-${entry.inputIndex}`) : undefined;
+          notices.push(reasonNotice(notice.title, notice.detail, help));
+        } else plainReasons.append(text("li", reason));
       }
       // A notice already explains the outcome, so the generic description is only needed when other reasons are listed.
       body.append(text("h3", view.copy.title));

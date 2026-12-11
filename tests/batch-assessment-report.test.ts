@@ -75,6 +75,10 @@ describe("batch report snapshots", () => {
       ]),
     }));
     expect(data.poles[3]?.reasons.join(" ")).toContain("at least 2.4 m");
+    expect(data.poles[3]?.reasons[0]).toBe(
+      "The pole must be supported with 2 blocks greater than 2 tonnes before excavation. Engineering approval remains required.",
+    );
+    expect(data.disclaimers.join(" ")).toContain("Support required: the pole must be supported");
     expect(data.poles[4]?.reasons).toEqual([
       "Unable to complete this assessment with the available information. Consult Ausgrid or Mains Design.",
     ]);

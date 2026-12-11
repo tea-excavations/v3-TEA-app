@@ -8,7 +8,7 @@ import { calculatorContext, calculatorInput, pecRecord, poleRecord } from "./fix
 describe("typed assessment outcomes", () => {
   it("defines user-facing copy for every outcome kind", () => {
     const kinds: readonly AssessmentOutcomeKind[] = [
-      "proceed", "weather-restricted", "cannot-proceed", "consult-ausgrid", "input-error",
+      "proceed", "weather-restricted", "cannot-proceed", "consult-ausgrid", "support-required", "input-error",
     ];
     expect(Object.keys(outcomeCopy).sort()).toEqual([...kinds].sort());
     expect(outcomeCopy.proceed.description).toContain("Ausgrid review and approval");
@@ -164,17 +164,48 @@ describe("typed assessment outcomes", () => {
     expect(mapAssessmentOutcome(assessExcavation(answers, { ...calculatorInput, onSitePoleLengthM: null }, noMatch)).kind).toBe("consult-ausgrid");
   });
 
-  it("does not describe insufficient embedment as a prohibition on excavation", () => {
+  it("maps an unmet embedment result to a support requirement without prohibiting excavation", () => {
     const assessment = assessExcavation(
       createDefaultAssessmentAnswers(),
       { ...calculatorInput, onSiteEmbedmentDepthM: 2.35 },
       calculatorContext(),
     );
-    expect(mapAssessmentOutcome(assessment)).toMatchObject({
-      kind: "consult-ausgrid",
-      copy: { title: "Consult Ausgrid", description: expect.stringMatching(/support structures/i) },
-      reasons: expect.arrayContaining([expect.stringMatching(/at least 2.4 m is required/i)]),
+    const outcome = mapAssessmentOutcome(assessment);
+    expect(outcome).toMatchObject({
+      kind: "support-required",
+      tone: "warning",
+      copy: { title: "Pole support required" },
+      supportRequirement: { blocksRequired: 2, poleStrengthKn: 48, reason: "insufficient-embedment" },
+      reasons: [
+        expect.stringMatching(/^The pole must be supported with 2 blocks greater than 2 tonnes/),
+        expect.stringMatching(/at least 2.4 m is required/i),
+      ],
+      assessment: { comparison: expect.arrayContaining([{ label: "Embedment margin", value: "-0.05 m" }]) },
     });
-    expect(JSON.stringify(mapAssessmentOutcome(assessment))).not.toMatch(/do not excavate|do not proceed/i);
+    expect(JSON.stringify(outcome)).not.toMatch(/do not excavate|do not proceed|consult ausgrid to determine whether support/i);
+  });
+
+  it("maps a missing PEC combination to a support requirement and keeps the reason it was not found", () => {
+    const context = calculatorContext([poleRecord()], { timber: [pecRecord({ criticality: 2 })] });
+    const assessment = assessExcavation(createDefaultAssessmentAnswers(), { ...calculatorInput, onSitePoleStrengthKn: 24 }, context);
+    expect(mapAssessmentOutcome(assessment)).toMatchObject({
+      kind: "support-required",
+      supportRequirement: { blocksRequired: 1, poleStrengthKn: 24, reason: "no-pec-match" },
+      reasons: [
+        "The pole must be supported with 1 block greater than 2 tonnes before excavation. Engineering approval remains required.",
+        "Pole length 12 (m) and strength 24 (kN) not available in PEC data.",
+      ],
+      assessment: null,
+    });
+  });
+
+  it("keeps consultation for failures that have no block count", () => {
+    const outOfTable = assessExcavation(
+      createDefaultAssessmentAnswers(), { ...calculatorInput, onSitePoleStrengthKn: 140 },
+      calculatorContext([poleRecord()], { timber: [pecRecord({ "ultimate-tip-load": 140, criticality: 2 })] }),
+    );
+    const outcome = mapAssessmentOutcome(outOfTable);
+    expect(outcome.kind).toBe("consult-ausgrid");
+    expect(outcome).not.toHaveProperty("supportRequirement");
   });
 });
