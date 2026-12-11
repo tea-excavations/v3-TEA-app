@@ -1,8 +1,8 @@
 import { assertPoleRecord, type PoleRecord } from "./records.js";
 
-// Pole numbers match case-insensitively, so the trimmed upper-case form is the lookup key.
+// Pole numbers match case-insensitively and ignore hyphens, so the trimmed upper-case form without hyphens is the lookup key.
 export function poleKey(poleNumber: string): string {
-  return poleNumber.trim().toUpperCase();
+  return poleNumber.trim().toUpperCase().replaceAll("-", "");
 }
 
 export function createPoleLookup(records: readonly unknown[]): ReadonlyMap<string, PoleRecord> {

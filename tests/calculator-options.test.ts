@@ -35,6 +35,12 @@ describe("future UI data helpers", () => {
     expect(searchPoleNumbers(mixed, "hv30515")).toMatchObject({ status: "ok", value: { poleNumbers: ["HV30515"], totalMatches: 1 } });
     expect(searchPoleNumbers(context, "abc123")).toMatchObject({ status: "ok", value: { poleNumbers: ["ABC123"], totalMatches: 1 } });
   });
+  test("ignores hyphens typed in a pole number", () => {
+    const contractor = calculatorContext(["SY10915", "SY10916", "SY20500"].map((key) => poleRecord({ "pole-number": key })));
+    expect(searchPoleNumbers(contractor, "sy-10915")).toMatchObject({ status: "ok", value: { poleNumbers: ["SY10915"], totalMatches: 1 } });
+    expect(searchPoleNumbers(contractor, "SY-109")).toMatchObject({ status: "ok", value: { poleNumbers: ["SY10915", "SY10916"], totalMatches: 2 } });
+    expect(searchPoleNumbers(contractor, "SY-")).toMatchObject({ status: "ok", value: { poleNumbers: [], totalMatches: 0 } });
+  });
   test("returns no suggestions for unknown or short prefixes", () => {
     expect(searchPoleNumbers(context, "ZZZ")).toMatchObject({ status: "ok", value: { poleNumbers: [], totalMatches: 0 } });
     expect(searchPoleNumbers(context, "00")).toMatchObject({ status: "ok", value: { poleNumbers: [], totalMatches: 0 } });

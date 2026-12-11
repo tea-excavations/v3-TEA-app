@@ -7,6 +7,7 @@ try {
   const summaries = await buildData({
     sourceDir: resolve(root, "data/excel-data"),
     outputDir: resolve(root, "public/data"),
+    contractorPolesPath: resolve(root, "data/contractor-poles.json"),
     ...(process.env.POLE_WORKSHEET ? { worksheetName: process.env.POLE_WORKSHEET } : {}),
   });
   for (const summary of summaries) console.log(`${summary.file}: ${summary.rows} rows, ${summary.bytes} bytes`);

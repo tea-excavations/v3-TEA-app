@@ -6,6 +6,8 @@ import { pipeline } from "node:stream/promises";
 import { parse } from "csv-parse";
 import ExcelJS from "exceljs";
 import type { PecRecord, PoleRecord, SpeciesMapRecord } from "../../src/core/data/records.js";
+import { poleKey } from "../../src/core/data/pole-lookup.js";
+import { loadContractorPoles } from "./contractor-poles.js";
 import { cleanPecRecord, cleanPoleRecord, cleanSpeciesMapRecord, selectColumns, type Column, type SourceValue } from "./clean-records.js";
 
 export const poleWorksheetName = "aug_gis~GIS - Poles (Project_dC";
@@ -23,6 +25,7 @@ export interface DataBuildOptions {
   sourceDir: string;
   outputDir: string;
   worksheetName?: string;
+  contractorPolesPath?: string;
 }
 export interface DatasetSummary { file: string; rows: number; bytes: number }
 
@@ -90,6 +93,21 @@ async function* readPoles(path: string, worksheetName: string): AsyncGenerator<P
     if (!columns) throw new Error("Pole worksheet is empty.");
   }
   if (!found) throw new Error("Configured pole worksheet was not found.");
+}
+
+// Contractor poles only fill gaps: any pole already in the spreadsheet wins.
+async function* withContractorPoles(spreadsheetPoles: AsyncIterable<PoleRecord>, contractorPoles: readonly PoleRecord[]): AsyncGenerator<PoleRecord> {
+  const keys = new Set<string>();
+  for await (const record of spreadsheetPoles) {
+    keys.add(poleKey(record["pole-number"]));
+    yield record;
+  }
+  for (const record of contractorPoles) {
+    const key = poleKey(record["pole-number"]);
+    if (keys.has(key)) continue;
+    keys.add(key);
+    yield record;
+  }
 }
 
 async function* readPec(path: string): AsyncGenerator<PecRecord> {
@@ -178,13 +196,14 @@ export async function buildData(options: DataBuildOptions): Promise<DatasetSumma
   for (const path of [workbook, speciesWorkbook, ...pecSources.map((entry) => join(sourceDir, "PEC", entry.source))]) {
     if (!(await stat(path)).isFile()) throw new Error(`Missing source file: ${basename(path)}`);
   }
+  const contractorPoles = options.contractorPolesPath ? await loadContractorPoles(resolve(options.contractorPolesPath)) : [];
   await mkdir(dirname(outputDir), { recursive: true });
   const stage = await mkdtemp(join(dirname(outputDir), ".data-build-"));
   const backup = `${stage}.previous`;
   let hasBackup = false;
   let published = false;
   try {
-    const summaries = [await writeDataset(join(stage, "poles.json"), readPoles(workbook, options.worksheetName ?? poleWorksheetName))];
+    const summaries = [await writeDataset(join(stage, "poles.json"), withContractorPoles(readPoles(workbook, options.worksheetName ?? poleWorksheetName), contractorPoles))];
     summaries.push(await writeDataset(join(stage, "species-map.json"), readSpeciesMap(speciesWorkbook)));
     for (const entry of pecSources) {
       summaries.push(await writeDataset(join(stage, entry.output), readPec(join(sourceDir, "PEC", entry.source))));
