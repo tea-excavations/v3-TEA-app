@@ -58,7 +58,7 @@ describe("batch report snapshots", () => {
     const data = buildBatchAssessmentReport({ result, snapshots: rows, contact });
     expect(data.summary).toEqual(result.summary);
     expect(data.poles.map((pole) => pole.outcome)).toEqual([
-      "criteria-met", "weather-restricted", "criteria-not-met", "criteria-not-met", "invalid-input", "unable-to-assess",
+      "criteria-met", "weather-restricted", "criteria-not-met", "support-required", "invalid-input", "unable-to-assess",
     ]);
     expect(data.screeningAnswers).toHaveLength(10);
     expect(data.screeningAnswers[1]).toMatchObject({ reference: "Q2", yes: 5, no: 1 });

@@ -204,7 +204,7 @@ describe("multiple-pole form adaptation", () => {
         status: "completed",
         summary: {
           total: 5, criteriaMetPercentage: 20,
-          counts: { "criteria-met": 1, "weather-restricted": 1, "criteria-not-met": 2, "invalid-input": 1, "unable-to-assess": 0 },
+          counts: { "criteria-met": 1, "weather-restricted": 1, "criteria-not-met": 1, "support-required": 1, "invalid-input": 1, "unable-to-assess": 0 },
         },
       },
     });

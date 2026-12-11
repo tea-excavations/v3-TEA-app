@@ -136,6 +136,13 @@ describe("flowchart pole measurements", () => {
       failure: { code: "no-pec-match", message: "Pole length 12 (m) and strength 24 (kN) not available in PEC data." },
     });
     expect(derivePoleMeasurements({
+      material: "timber", poleDisc: null, lengthAboveGroundM: 10, circumferenceMm: 1500,
+    }, calculatorContext([poleRecord()], { timber: [
+      pecRecord({ length: 12, "ultimate-tip-load": 16 }), pecRecord({ length: 11, "ultimate-tip-load": 24 }),
+    ] }), speciesLookup())).toMatchObject({
+      failure: { poleStrengthDiagnostics: { roundedUltimateStrengthKn: 24, minimumAvailableStrengthKn: 16 } },
+    });
+    expect(derivePoleMeasurements({
       material: "timber", poleDisc: null, lengthAboveGroundM: 16, circumferenceMm: 900,
     }, context, speciesLookup())).toMatchObject({ status: "failed", failure: { code: "pole-out-of-scope" } });
   });

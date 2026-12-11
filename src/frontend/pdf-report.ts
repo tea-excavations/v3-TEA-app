@@ -25,6 +25,7 @@ const batchTones: Record<BatchAssessmentReport["poles"][number]["outcome"], keyo
   "criteria-met": "success",
   "weather-restricted": "warning",
   "criteria-not-met": "danger",
+  "support-required": "warning",
   "unable-to-assess": "warning",
   "invalid-input": "neutral",
 };

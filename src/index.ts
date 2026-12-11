@@ -18,7 +18,7 @@ export type {
 export { calculatorPolicy, criticalityOptions } from "./core/models/calculator.js";
 export {
   assessmentUnavailableMessage, calculationCriteriaConsultationMessage, screeningConsultationMessage,
-  poleFormulaNotSupportedMessage, cannotExcavateMessage, calculationFailure,
+  poleFormulaNotSupportedMessage, cannotExcavateMessage, calculationFailure, supportBlocksMessage,
 } from "./core/failures.js";
 export { validateCalculatorInput } from "./core/validation.js";
 export { createCalculatorContext } from "./core/data/calculator-context.js";
@@ -26,6 +26,7 @@ export type { CalculatorContext } from "./core/data/calculator-context.js";
 export { normalizeMaterial, poleMaterials, pecDatasetFiles } from "./core/data/materials.js";
 export { parseSapStrength, resolvePoleInfo } from "./core/data/pole-resolution.js";
 export { preparePecDataset, findPecMatch } from "./core/data/pec-lookup.js";
+export { supportBlocksForStrength, minimumSupportBlockMassTonnes } from "./core/data/support-blocks.js";
 export { poleStrengthDisplayCapKn, poleStrengthCapRepresentativeKn } from "./core/data/real-life-pole-options.js";
 export type { PreparedPecDataset, PecMatch } from "./core/data/pec-lookup.js";
 export { getCalculatorOptions, searchPoleNumbers } from "./core/data/calculator-options.js";
@@ -40,7 +41,7 @@ export {
 } from "./core/questions/assessment-questions.js";
 export type { AssessmentQuestionId, AssessmentAnswers } from "./core/questions/assessment-questions.js";
 export { assessExcavation } from "./core/calculators/excavation-assessment.js";
-export type { ExcavationAssessmentResult } from "./core/models/excavation-assessment.js";
+export type { ExcavationAssessmentResult, SupportRequirement } from "./core/models/excavation-assessment.js";
 export { assessExcavationBatch } from "./core/calculators/batch-excavation-assessment.js";
 export { batchAssessmentPolicy } from "./core/models/batch-excavation-assessment.js";
 export type {

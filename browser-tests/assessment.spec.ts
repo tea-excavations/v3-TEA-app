@@ -981,7 +981,7 @@ test("mixed outcomes use all poles in the summary, retain individual answers and
   const results = page.locator("#batch-results");
   await expect(results.locator(".batch-percentage strong")).toHaveText("20% of poles passed the checks (1 of 5).");
   await expect(results.locator(".batch-percentage .field-help")).toHaveText("Ausgrid approval is still required before excavation.");
-  for (const [label, expected] of [["Total poles", "5"], ["Criteria met", "1"], ["Weather restricted", "1"], ["Criteria not met", "2"], ["Invalid input", "1"], ["Unable to assess", "0"]]) {
+  for (const [label, expected] of [["Total poles", "5"], ["Criteria met", "1"], ["Weather restricted", "1"], ["Criteria not met", "1"], ["Support required", "1"], ["Invalid input", "1"], ["Unable to assess", "0"]]) {
     await expect(results.locator(".summary-tile").filter({ has: page.getByText(label!, { exact: true }) }).locator("dd")).toHaveText(expected!);
   }
   const weatherResult = results.locator('[data-pole-number="000001"]');

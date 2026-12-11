@@ -9,10 +9,11 @@ export const outcomeLabels: Readonly<Record<PoleAssessmentOutcome, string>> = {
   "criteria-met": "Criteria met",
   "weather-restricted": "Weather restricted",
   "criteria-not-met": "Criteria not met",
+  "support-required": "Support required",
   "unable-to-assess": "Unable to assess",
   "invalid-input": "Invalid input",
 };
-export const outcomeOrder: readonly PoleAssessmentOutcome[] = ["criteria-met", "weather-restricted", "criteria-not-met", "unable-to-assess", "invalid-input"];
+export const outcomeOrder: readonly PoleAssessmentOutcome[] = ["criteria-met", "weather-restricted", "criteria-not-met", "support-required", "unable-to-assess", "invalid-input"];
 
 export interface BatchAssessmentReport {
   readonly generatedAt: string;

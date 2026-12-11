@@ -1,4 +1,5 @@
 import { calculatorPolicy, type CalculatorFailureCode, type FailedCalculation } from "./models/calculator.js";
+import { minimumSupportBlockMassTonnes } from "./data/support-blocks.js";
 
 export const assessmentUnavailableMessage = "Unable to complete this assessment with the available information. Consult Ausgrid or Mains Design.";
 export const screeningConsultationMessage = "One or more screening criteria are not met. Correct any changeable condition and reassess; otherwise consult Ausgrid about support required before excavation.";
@@ -18,6 +19,10 @@ export function pecCombinationUnavailableMessage(lengthM: number, strengthKn: nu
 }
 
 export const cannotExcavateMessage = assessmentUnavailableMessage;
+
+export function supportBlocksMessage(blocks: number): string {
+  return `The pole must be supported with ${blocks} ${blocks === 1 ? "block" : "blocks"} greater than ${minimumSupportBlockMassTonnes} tonnes before excavation. Engineering approval remains required.`;
+}
 
 export function calculationFailure(code: CalculatorFailureCode, field?: string, message?: string): FailedCalculation {
   return {
