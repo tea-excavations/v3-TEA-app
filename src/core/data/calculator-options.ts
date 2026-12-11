@@ -70,7 +70,7 @@ export function searchPoleNumbers(context: CalculatorContext, value: unknown, op
   if (exact) {
     return { status: "ok", value: { poleNumbers: offset === 0 ? [exact["pole-number"]] : [], totalMatches: 1, nextOffset: null } };
   }
-  if (prefix.length < minimumPrefixLength) return { status: "ok", value: { poleNumbers: [], totalMatches: 0, nextOffset: null } };
+  if (poleKey(prefix).length < minimumPrefixLength) return { status: "ok", value: { poleNumbers: [], totalMatches: 0, nextOffset: null } };
   const [start, end] = prefixBounds(context.poleKeys, poleKey(prefix));
   const totalMatches = end - start;
   const poleNumbers = context.poleNumbers.slice(Math.min(start + offset, end), Math.min(start + offset + limit, end));

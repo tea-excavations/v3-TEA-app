@@ -1,9 +1,11 @@
 import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import ExcelJS from "exceljs";
 import { afterEach, describe, expect, test } from "vitest";
 import { buildData, pecSources, poleWorksheetName } from "../scripts/data/build-data.js";
+import { loadContractorPoles } from "../scripts/data/contractor-poles.js";
 import { cleanPecRecord, cleanPoleRecord, cleanSpeciesMapRecord, kebabCase, selectColumns } from "../scripts/data/clean-records.js";
 import { assertPecRecord, assertPoleRecord, assertSpeciesMapRecord, assessRisk, createPoleLookup, findPole } from "../src/index.js";
 
@@ -198,6 +200,54 @@ describe("local data build", () => {
     const records = JSON.parse(await readFile(join(options.outputDir, "poles.json"), "utf8")) as Record<string, unknown>[];
     expect(records[0]?.["pole-number"]).toBe("000123");
     expect(records[0]?.["model-pole-length"]).toBe(12);
+  });
+  test("adds contractor poles that are missing from the spreadsheet, and the spreadsheet wins on duplicates", async () => {
+    const options = await fixtures();
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet(poleWorksheetName);
+    sheet.addRow(poleHeaders);
+    sheet.addRow(poleValues);
+    sheet.addRow(["sy-10915", "Steel", "15", "15", "10", "10", "ad"]);
+    await workbook.xlsx.writeFile(join(options.sourceDir, "Poles", "1-poles-data.xlsx"));
+    const contractorPolesPath = join(options.root, "contractor-poles.json");
+    await writeFile(contractorPolesPath, JSON.stringify({ "type-material": "wood", "soil-type": "gy", "pole-numbers": ["000123", "SY10915", "SY10917"] }));
+    const summaries = await buildData({ ...options, contractorPolesPath });
+    expect(summaries.find((summary) => summary.file === "poles.json")?.rows).toBe(3);
+    const records = JSON.parse(await readFile(join(options.outputDir, "poles.json"), "utf8")) as Record<string, unknown>[];
+    expect(records.map((record) => record["pole-number"])).toEqual(["000123", "sy-10915", "SY10917"]);
+    expect(records[1]).toMatchObject({ "type-material": "Steel", "soil-type": "ad" });
+    expect(records[2]).toEqual({
+      "pole-number": "SY10917", "type-material": "wood", "soil-type": "gy", "model-pole-length": null, "sap-pole-length": null,
+      "neara-ultimate-strength": null, "sap-pole-asset-details-sap-ultimate-strength": null,
+    });
+    const lookup = createPoleLookup(records);
+    expect(findPole(lookup, "SY-10917")?.["soil-type"]).toBe("gy");
+  });
+  test("builds without contractor poles when no file is given", async () => {
+    const options = await fixtures();
+    const summaries = await buildData(options);
+    expect(summaries.find((summary) => summary.file === "poles.json")?.rows).toBe(1);
+  });
+  test.each([
+    [{ "type-material": "wood", "pole-numbers": ["SY10917"] }, /soil-type/],
+    [{ "type-material": "plastic", "soil-type": "gy", "pole-numbers": ["SY10917"] }, /material/],
+    [{ "type-material": "wood", "soil-type": "gy", "pole-numbers": ["SY10917", " "] }, /pole number/],
+    [{ "type-material": "wood", "soil-type": "gy", "pole-numbers": [] }, /pole number/],
+  ])("rejects an invalid contractor poles file and keeps the previous data", async (contents, message) => {
+    const options = await fixtures();
+    await buildData(options);
+    const previous = await readFile(join(options.outputDir, "poles.json"), "utf8");
+    const contractorPolesPath = join(options.root, "contractor-poles.json");
+    await writeFile(contractorPolesPath, JSON.stringify(contents));
+    await expect(buildData({ ...options, contractorPolesPath })).rejects.toThrow(message);
+    expect(await readFile(join(options.outputDir, "poles.json"), "utf8")).toBe(previous);
+  });
+  test("the committed contractor poles file is valid, hyphen-free and unique", async () => {
+    const poles = await loadContractorPoles(fileURLToPath(new URL("../data/contractor-poles.json", import.meta.url)));
+    expect(poles).toHaveLength(45);
+    expect(poles.every((pole) => /^SY\d{5}$/.test(pole["pole-number"]) && pole["soil-type"] === "gy" && pole["type-material"] === "wood")).toBe(true);
+    expect(new Set(poles.map((pole) => pole["pole-number"])).size).toBe(45);
+    expect(() => createPoleLookup(poles)).not.toThrow();
   });
   test("rejects overlapping source and output directories", async () => {
     const options = await fixtures();
