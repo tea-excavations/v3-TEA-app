@@ -118,6 +118,10 @@ function formatCalculatedDetails(calculator: Extract<CalculatorResult, { status:
         label: "Resolved pole strength",
         value: `${calculator.pole.resolvedPoleStrengthKn} kN (${calculator.pole.resolvedPoleStrengthKn / 4} kN working) (${calculator.pole.strengthSource})`,
       },
+      ...(calculator.requestedLookup ? [{
+        label: "PEC pole used",
+        value: `${calculator.lookupKey.lengthM} m, ${calculator.lookupKey.ultimateTipLoadKn} kN (next available pole; ${calculator.requestedLookup.lengthM} m, ${calculator.requestedLookup.ultimateTipLoadKn} kN not in PEC data)`,
+      }] : []),
     ],
     siteDetails: [
       { label: "Occurrence", value: calculator.lookupKey.occurrence },

@@ -81,8 +81,8 @@ async function loadDiagnosticPoles(page: Page): Promise<void> {
   });
   await page.route("**/data/pec-timber.json", async (route) => {
     await route.fulfill({ json: [
-      pecRecord({ length: 12, "ultimate-tip-load": 48 }),
-      pecRecord({ length: 13, "ultimate-tip-load": 32 }),
+      pecRecord({ length: 12, "ultimate-tip-load": 16 }),
+      pecRecord({ length: 13, "ultimate-tip-load": 48, criticality: 1 }),
     ] });
   });
   await page.reload();

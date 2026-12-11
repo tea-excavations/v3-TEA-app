@@ -99,6 +99,8 @@ export interface CalculatedAssessment {
   message: string;
   pole: PoleInfo;
   lookupKey: PecLookupKey;
+  /** Set when the on-site length/strength pair was missing from PEC and the next available pole was used. */
+  requestedLookup?: { readonly lengthM: number; readonly ultimateTipLoadKn: number };
   matchedRowCount: number;
   requiredEmbedmentDepthSustainedPeM: number;
   requiredDepthBeforeExcavatingM: number;
