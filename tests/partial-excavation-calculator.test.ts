@@ -40,11 +40,65 @@ describe("partial excavation calculator", () => {
 			failure: { code: "pole-out-of-scope", message: "Pole out of scope. Poles >48kN can not be assessed with the TEA tool. Please download and send to Ausgrid for assistance on unsupported excavation." },
 		});
 	});
-	test("reports the unavailable length and strength combination when the strength is within the PEC range", () => {
+	test("steps up to the next kN available for the same length when the entered pair is missing", () => {
 		expect(assessPartialExcavation({ ...calculatorInput, onSitePoleStrengthKn: 24 }, calculatorContext())).toMatchObject({
-			status: "failed",
-			failure: { code: "no-pec-match", message: "Pole length 12 (m) and strength 24 (kN) not available in PEC data." },
+			status: "calculated",
+			lookupKey: { lengthM: 12, ultimateTipLoadKn: 48 },
+			requestedLookup: { lengthM: 12, ultimateTipLoadKn: 24 },
 		});
+	});
+	test("climbs to a longer pole without going below the entered kN", () => {
+		const context = calculatorContext([poleRecord()], { timber: [
+			pecRecord({ length: 12, "ultimate-tip-load": 16 }),
+			pecRecord({ length: 13, "ultimate-tip-load": 24 }),
+			pecRecord({ length: 14, "ultimate-tip-load": 32, "required-embedment-depth-sustained-pe": 2.2 }),
+		] });
+		expect(assessPartialExcavation({ ...calculatorInput, onSitePoleStrengthKn: 32 }, context)).toMatchObject({
+			status: "calculated",
+			lookupKey: { lengthM: 14, ultimateTipLoadKn: 32 },
+			requestedLookup: { lengthM: 12, ultimateTipLoadKn: 32 },
+			requiredEmbedmentDepthSustainedPeM: 2.2,
+		});
+		expect(assessPartialExcavation({ ...calculatorInput, onSitePoleStrengthKn: 24 }, context)).toMatchObject({
+			lookupKey: { lengthM: 13, ultimateTipLoadKn: 24 },
+		});
+	});
+	test("picks the lowest kN at the first longer length that has one, skipping gaps and other criticalities", () => {
+		const context = calculatorContext([poleRecord()], { timber: [
+			pecRecord({ length: 12, "ultimate-tip-load": 16 }),
+			pecRecord({ length: 13, "ultimate-tip-load": 48, criticality: 1 }),
+			pecRecord({ length: 14, "ultimate-tip-load": 24 }),
+			pecRecord({ length: 15, "ultimate-tip-load": 48, "required-embedment-depth-sustained-pe": 2.5 }),
+			pecRecord({ length: 15, "ultimate-tip-load": 32, "required-embedment-depth-sustained-pe": 2.3 }),
+		] });
+		expect(assessPartialExcavation({ ...calculatorInput, onSitePoleStrengthKn: 32 }, context)).toMatchObject({
+			status: "calculated",
+			lookupKey: { lengthM: 15, ultimateTipLoadKn: 32 },
+			requestedLookup: { lengthM: 12, ultimateTipLoadKn: 32 },
+			requiredEmbedmentDepthSustainedPeM: 2.3,
+		});
+	});
+	test("prefers a higher kN at the same length over a longer pole", () => {
+		const context = calculatorContext([poleRecord()], { timber: [
+			pecRecord({ length: 12, "ultimate-tip-load": 48 }),
+			pecRecord({ length: 13, "ultimate-tip-load": 32 }),
+		] });
+		expect(assessPartialExcavation({ ...calculatorInput, onSitePoleStrengthKn: 32 }, context)).toMatchObject({
+			lookupKey: { lengthM: 12, ultimateTipLoadKn: 48 },
+		});
+	});
+	test("does not climb past 17 m", () => {
+		const context = calculatorContext([poleRecord()], { timber: [
+			pecRecord({ length: 12, "ultimate-tip-load": 16 }),
+			pecRecord({ length: 18, "ultimate-tip-load": 32 }),
+		] });
+		expect(assessPartialExcavation({ ...calculatorInput, onSitePoleStrengthKn: 32 }, context)).toMatchObject({
+			status: "failed",
+			failure: { code: "no-pec-match" },
+		});
+	});
+	test("does not report a substitution when the entered pair matches exactly", () => {
+		expect(assessPartialExcavation(calculatorInput, calculatorContext())).not.toHaveProperty("requestedLookup");
 	});
 	test("allows an explicitly supplied pole length of exactly 17 m to continue through the PEC assessment", () => {
 		const context = calculatorContext([poleRecord({ "sap-pole-length": 17 })], {

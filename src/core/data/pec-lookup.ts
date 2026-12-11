@@ -105,3 +105,31 @@ export function findPecMatch(dataset: PreparedPecDataset, key: PecLookupKey): Ou
   if (match.conflicting) return calculationFailure("ambiguous-pec-match");
   return { status: "ok", value: match };
 }
+
+export interface ResolvedPecMatch {
+  readonly match: PecMatch;
+  readonly key: PecLookupKey;
+}
+
+/**
+ * Looks for the requested length and strength first, then climbs the pole ladder: each length from the
+ * requested one upwards, trying only strengths not below the requested strength (lowest first).
+ */
+export function findPecMatchOrNext(dataset: PreparedPecDataset, key: PecLookupKey): Outcome<ResolvedPecMatch> {
+  const exact = findPecMatch(dataset, key);
+  if (exact.status === "ok") return { status: "ok", value: { match: exact.value, key } };
+  if (exact.failure.code !== "no-pec-match") return exact;
+  const lengths = [...dataset.strengthsByLengthKn.keys()]
+    .filter((length) => length >= key.lengthM && length <= calculatorPolicy.maximumPoleLengthM)
+    .sort((first, second) => first - second);
+  for (const lengthM of lengths) {
+    for (const ultimateTipLoadKn of dataset.strengthsByLengthKn.get(lengthM) ?? []) {
+      if (ultimateTipLoadKn < key.ultimateTipLoadKn || (lengthM === key.lengthM && ultimateTipLoadKn === key.ultimateTipLoadKn)) continue;
+      const candidate = { ...key, lengthM, ultimateTipLoadKn };
+      const found = findPecMatch(dataset, candidate);
+      if (found.status === "ok") return { status: "ok", value: { match: found.value, key: candidate } };
+      if (found.failure.code !== "no-pec-match") return found;
+    }
+  }
+  return exact;
+}

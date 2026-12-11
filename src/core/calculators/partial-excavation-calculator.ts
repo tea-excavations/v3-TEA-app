@@ -3,7 +3,7 @@ import { calculatorPolicy, type CalculatorResult, type FailedCalculation, type P
 import type { CalculatorContext } from "../data/calculator-context.js";
 import { findPole } from "../data/pole-lookup.js";
 import { resolvePoleInfo } from "../data/pole-resolution.js";
-import { findPecMatch } from "../data/pec-lookup.js";
+import { findPecMatchOrNext } from "../data/pec-lookup.js";
 import {
   calculationCriteriaConsultationMessage, calculationFailure, pecCombinationUnavailableMessage, poleStrengthOutOfScopeMessage,
 } from "../failures.js";
@@ -45,15 +45,21 @@ export function assessPartialExcavation(value: unknown, context: CalculatorConte
     const withLookup = (failure: FailedCalculation): FailedCalculation => ({
       ...failure, failure: { ...failure.failure, lookupDiagnostics },
     });
-    const matched = findPecMatch(dataset, lookupKey);
-    if (matched.status === "failed") {
-      if (matched.failure.code !== "no-pec-match") return withLookup(matched);
-      const maximumStrengthKn = dataset.strengthsByLengthKn.get(lookupKey.lengthM)?.at(-1) ?? dataset.pecStrengthsKn.at(-1);
+    const resolvedMatch = findPecMatchOrNext(dataset, lookupKey);
+    if (resolvedMatch.status === "failed") {
+      if (resolvedMatch.failure.code !== "no-pec-match") return withLookup(resolvedMatch);
+      const candidateLengths = [...dataset.strengthsByLengthKn.keys()].filter((length) => length >= lookupKey.lengthM);
+      const maximumStrengthKn = candidateLengths.length
+        ? Math.max(...candidateLengths.map((length) => dataset.strengthsByLengthKn.get(length)?.at(-1) ?? 0))
+        : dataset.pecStrengthsKn.at(-1);
       if (maximumStrengthKn !== undefined && lookupKey.ultimateTipLoadKn > maximumStrengthKn) {
         return withLookup(calculationFailure("pole-out-of-scope", undefined, poleStrengthOutOfScopeMessage(maximumStrengthKn)));
       }
       return withLookup(calculationFailure("no-pec-match", undefined, pecCombinationUnavailableMessage(lookupKey.lengthM, lookupKey.ultimateTipLoadKn)));
     }
+    const matched = { value: resolvedMatch.value.match };
+    const matchedKey = resolvedMatch.value.key;
+    const substituted = matchedKey.lengthM !== lookupKey.lengthM || matchedKey.ultimateTipLoadKn !== lookupKey.ultimateTipLoadKn;
     if (matched.value.validCalc !== true) return withLookup(calculationFailure("invalid-pec-calculation"));
     const requiredDepth = matched.value.requiredDepthM;
     if (requiredDepth === null || !Number.isFinite(requiredDepth) || requiredDepth < 0) return withLookup(calculationFailure("invalid-required-depth"));
@@ -65,7 +71,8 @@ export function assessPartialExcavation(value: unknown, context: CalculatorConte
     return {
       status: "calculated", calculatorEligible,
       message: calculatorEligible ? "Calculator criteria met. Risk screening is still required." : calculationCriteriaConsultationMessage,
-      pole, lookupKey, matchedRowCount: matched.value.matchedRowCount,
+      pole, lookupKey: matchedKey, matchedRowCount: matched.value.matchedRowCount,
+      ...(substituted ? { requestedLookup: Object.freeze({ lengthM: lookupKey.lengthM, ultimateTipLoadKn: lookupKey.ultimateTipLoadKn }) } : {}),
       requiredEmbedmentDepthSustainedPeM: requiredDepth,
       requiredDepthBeforeExcavatingM: threshold.toNumber(), requiredDepthBeforeExcavatingExactM: threshold.toString(),
       onSiteEmbedmentDepthM: input.onSiteEmbedmentDepthM,
