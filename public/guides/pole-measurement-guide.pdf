@@ -1,0 +1,948 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<<
+/Producer (pypdf)
+>>
+endobj
+2 0 obj
+<<
+/Type /Pages
+/Count 3
+/Kids [ 4 0 R 10 0 R 15 0 R ]
+>>
+endobj
+3 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+4 0 obj
+<<
+/Contents 5 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font <<
+/F1 6 0 R
+/F1-0 7 0 R
+/F2 8 0 R
+/F2-0 9 0 R
+>>
+/ProcSet [ /ImageB /ImageC /ImageI /PDF /Text ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Annots [ ]
+/Parent 2 0 R
+>>
+endobj
+5 0 obj
+<<
+/Length 7385
+>>
+stream
+q
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+.062745 .164706 .262745 rg
+n 0 741.8898 595.2756 100 re f*
+1 1 1 rg
+BT /F2 19 Tf 22.8 TL ET
+BT 1 0 0 1 40 793.8898 Tm (MEASURING POWER POLE HEIGHT) Tj T* ET
+.862745 .92549 .937255 rg
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 40 768.8898 Tm (Generic laser rangefinder  |  Field quick reference) Tj T* ET
+.062745 .164706 .262745 rg
+BT /F2 11 Tf 13.2 TL ET
+BT 1 0 0 1 40 715.8898 Tm (Use a height / vertical-distance mode, not ordinary slope distance.) Tj T* ET
+.32549 .396078 .458824 rg
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 40 693.8898 Tm (Measure from ground level at the pole to its highest point.) Tj T* ET
+.941176 .968627 .976471 rg
+n
+50 350 m
+545 350 l
+550.528 350 555 354.472 555 360 c
+555 658 l
+555 663.528 550.528 668 545 668 c
+50 668 l
+44.472 668 40 663.528 40 658 c
+40 360 l
+40 354.472 44.472 350 50 350 c
+h
+f*
+0 .498039 .529412 rg
+BT /F2 11 Tf 13.2 TL ET
+BT 1 0 0 1 57 641 Tm (SIDE VIEW  -  THREE AIMING POINTS) Tj T* ET
+.32549 .396078 .458824 RG
+2 w
+[] 0 d
+n 60 402 m 530 402 l S
+[] 0 d
+.545098 .443137 .364706 rg
+n
+417 402 m
+429 402 l
+430.6584 402 432 403.3416 432 405 c
+432 605 l
+432 606.6584 430.6584 608 429 608 c
+417 608 l
+415.3416 608 414 606.6584 414 605 c
+414 405 l
+414 403.3416 415.3416 402 417 402 c
+h
+f*
+.062745 .164706 .262745 RG
+2 w
+n
+149 466 m
+149 470.9706 144.9706 475 140 475 c
+135.0294 475 131 470.9706 131 466 c
+131 461.0294 135.0294 457 140 457 c
+144.9706 457 149 461.0294 149 466 c
+S
+.062745 .164706 .262745 RG
+2 w
+[] 0 d
+n 140 457 m 140 429 l S
+[] 0 d
+.062745 .164706 .262745 RG
+2 w
+[] 0 d
+n 140 447 m 166 451 l S
+[] 0 d
+.062745 .164706 .262745 RG
+2 w
+[] 0 d
+n 140 429 m 128 402 l S
+[] 0 d
+.062745 .164706 .262745 RG
+2 w
+[] 0 d
+n 140 429 m 154 402 l S
+[] 0 d
+.062745 .164706 .262745 rg
+n
+165 448 m
+177 448 l
+178.1056 448 179 448.8944 179 450 c
+179 453 l
+179 454.1056 178.1056 455 177 455 c
+165 455 l
+163.8944 455 163 454.1056 163 453 c
+163 450 l
+163 448.8944 163.8944 448 165 448 c
+h
+f*
+0 .498039 .529412 RG
+1.7 w
+[] 0 d
+n 179 451 m 423 607 l S
+[] 0 d
+.823529 .54902 .196078 RG
+1.7 w
+[] 0 d
+n 179 451 m 423 402 l S
+[] 0 d
+.32549 .396078 .458824 RG
+1.3 w
+[5 4] 0 d
+n 179 451 m 423 451 l S
+[] 0 d
+0 .498039 .529412 rg
+n
+427 607 m
+427 609.2091 425.2091 611 423 611 c
+420.7909 611 419 609.2091 419 607 c
+419 604.7909 420.7909 603 423 603 c
+425.2091 603 427 604.7909 427 607 c
+f*
+.823529 .54902 .196078 rg
+n
+427 402 m
+427 404.2091 425.2091 406 423 406 c
+420.7909 406 419 404.2091 419 402 c
+419 399.7909 420.7909 398 423 398 c
+425.2091 398 427 399.7909 427 402 c
+f*
+0 .498039 .529412 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 444 599 Tm (TOP) Tj T* ET
+.32549 .396078 .458824 rg
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 444 586 Tm (highest point) Tj T* ET
+.643137 .419608 .105882 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 444 408 Tm (BASE) Tj T* ET
+.32549 .396078 .458824 rg
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 444 395 Tm (ground level) Tj T* ET
+.32549 .396078 .458824 rg
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 220 461 Tm (Horizontal reference) Tj T* ET
+.32549 .396078 .458824 rg
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 68 378 Tm (Stand back far enough to see the entire pole.) Tj T* ET
+0 .498039 .529412 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 40 322 Tm (PROCEDURE) Tj T* ET
+0 .498039 .529412 rg
+n
+60 300 m
+60 305.5228 55.52285 310 50 310 c
+44.47715 310 40 305.5228 40 300 c
+40 294.4772 44.47715 290 50 290 c
+55.52285 290 60 294.4772 60 300 c
+f*
+1 1 1 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 47 297 Tm (1) Tj T* ET
+.062745 .164706 .262745 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 69 297 Tm (Position safely) Tj T* ET
+.32549 .396078 .458824 rg
+BT /F1 9.5 Tf 11.4 TL ET
+BT 1 0 0 1 69 280 Tm (Stand on firm ground with a clear view of the pole top and base.) Tj T* ET
+0 .498039 .529412 rg
+n
+60 266 m
+60 271.5228 55.52285 276 50 276 c
+44.47715 276 40 271.5228 40 266 c
+40 260.4772 44.47715 256 50 256 c
+55.52285 256 60 260.4772 60 266 c
+f*
+1 1 1 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 47 263 Tm (2) Tj T* ET
+.062745 .164706 .262745 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 69 263 Tm (Select height mode) Tj T* ET
+.32549 .396078 .458824 rg
+BT /F1 9.5 Tf 11.4 TL ET
+BT 1 0 0 1 69 246 Tm (Choose vertical height / 2-point or 3-point height mode.) Tj T* ET
+0 .498039 .529412 rg
+n
+60 232 m
+60 237.5228 55.52285 242 50 242 c
+44.47715 242 40 237.5228 40 232 c
+40 226.4772 44.47715 222 50 222 c
+55.52285 222 60 226.4772 60 232 c
+f*
+1 1 1 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 47 229 Tm (3) Tj T* ET
+.062745 .164706 .262745 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 69 229 Tm (Take the required shots) Tj T* ET
+.32549 .396078 .458824 rg
+BT /F1 9.5 Tf 11.4 TL ET
+BT 1 0 0 1 69 212 Tm (Aim at the BASE and TOP; if prompted, also take a HORIZONTAL) Tj T* ET
+.32549 .396078 .458824 rg
+BT /F1 9.5 Tf 11.4 TL ET
+BT 1 0 0 1 69 195 Tm (reference shot. Follow the device screen for the correct shot order.) Tj T* ET
+0 .498039 .529412 rg
+n
+60 186 m
+60 191.5228 55.52285 196 50 196 c
+44.47715 196 40 191.5228 40 186 c
+40 180.4772 44.47715 176 50 176 c
+55.52285 176 60 180.4772 60 186 c
+f*
+1 1 1 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 47 183 Tm (4) Tj T* ET
+.062745 .164706 .262745 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 69 183 Tm (Read and record) Tj T* ET
+.32549 .396078 .458824 rg
+BT /F1 9.5 Tf 11.4 TL ET
+BT 1 0 0 1 69 166 Tm (Record the vertical height in metres, not the sloping distance.) Tj T* ET
+1 .960784 .905882 rg
+n
+48 65 m
+547 65 l
+551.4224 65 555 68.5776 555 73 c
+555 130 l
+555 134.4224 551.4224 138 547 138 c
+48 138 l
+43.5776 138 40 134.4224 40 130 c
+40 73 l
+40 68.5776 43.5776 65 48 65 c
+h
+f*
+.505882 .313725 .047059 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 54 118 Tm (CHECK BEFORE ACCEPTING THE RESULT) Tj T* ET
+.062745 .164706 .262745 rg
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 101 Tm (Repeat the measurement. Check that the base is at actual ground level and) Tj T* ET
+.062745 .164706 .262745 rg
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 87 Tm (that the top is visible. Sloping ground and obstructions can cause errors.) Tj T* ET
+.905882 .94902 .964706 rg
+n
+47 17 m
+548 17 l
+551.8696 17 555 20.1304 555 24 c
+555 54 l
+555 57.8696 551.8696 61 548 61 c
+47 61 l
+43.1304 61 40 57.8696 40 54 c
+40 24 l
+40 20.1304 43.1304 17 47 17 c
+h
+f*
+0 .498039 .529412 rg
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 53 46 Tm (SAFETY - BEFORE STARTING THE ASSESSMENT) Tj T* ET
+.062745 .164706 .262745 rg
+BT /F1 8.7 Tf 10.44 TL ET
+BT 1 0 0 1 53 33 Tm (Use Ausgrid approved method to test the pole is safe to make contact with) Tj T* ET
+.062745 .164706 .262745 rg
+BT /F1 8.7 Tf 10.44 TL ET
+BT 1 0 0 1 53 22 Tm (before starting assessment. Maintain applicable electrical approach distances.) Tj T* ET
+.32549 .396078 .458824 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 40 8 Tm (Illustration created with Microsoft Copilot.) Tj T* ET
+ 
+
+Q
+q
+0.0 0.0 595.2756 841.8898 re
+W
+n
+1 0 0 1 0 0 cm
+BT
+/F1-0 12 Tf
+14.4 TL
+ET
+1 1 1 rg
+n
+38 12 m
+558 12 l
+558 12 558 12 558 12 c
+558 64 l
+558 64 558 64 558 64 c
+38 64 l
+38 64 38 64 38 64 c
+38 12 l
+38 12 38 12 38 12 c
+h
+f*
+0.941176 0.968627 0.976471 rg
+n
+47 18 m
+548 18 l
+551.8696 18 555 21.1304 555 25 c
+555 53 l
+555 56.8696 551.8696 60 548 60 c
+47 60 l
+43.1304 60 40 56.8696 40 53 c
+40 25 l
+40 21.1304 43.1304 18 47 18 c
+h
+f*
+0 0.498039 0.529412 rg
+BT
+/F2-0 9 Tf
+10.8 TL
+ET
+BT
+1 0 0 1 53 43 Tm
+(HEIGHT MEASUREMENT \055 NO POLE CONTACT REQUIRED) Tj
+T*
+ET
+0.062745 0.164706 0.262745 rg
+BT
+/F1-0 9 Tf
+10.8 TL
+ET
+BT
+1 0 0 1 53 29 Tm
+(Keep clear of the pole and maintain applicable electrical approach distances\056) Tj
+T*
+ET
+Q
+
+endstream
+endobj
+6 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+7 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+8 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Name /F2
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+9 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Name /F2
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+10 0 obj
+<<
+/Contents 11 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font 12 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Parent 2 0 R
+>>
+endobj
+11 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ]
+/Length 2444
+>>
+stream
+Gb!#\9lo@9%DD(/i0In(_lu?s*cfW]nuSm(/4Z"M.RstCg"`8lKr!:fWr2VlN@%*JZ:EdHORe?eL:bhUhI?Y$!?qFJpH.+2r4Id!>mLuSef,/]d'3KPMtJV,Xc0W<5Zf%\(';V<k'g@U6AVuSi])d'4#;^"A7Y$m=!#b[U<*o2iZknkB.I?:AE`*qaCoNtbf2;9NX*VDD"]R;r%u=4i=?.3`DM4X.#q10Z&^-pKb(`6jb`!YlRi&1o4!/i]=PZO#hR6QM\Z6j["+4(X7\,qJb<rcrlO+1HQ3Z4FFk#<8RmJqEVIg'-]d_/j26<^AcD/XCRN'u:YU:r<;4b9],]`n!#J(1hSHu#7J71ZI$6L7Q/uL7?D^*ik/-qfJepN]k2=A%U?N`WmuS8Y[bpr;+DpClFU-_i%_K<rrsDc^6.*)Z=/=T`bF;o+OQ(M``.h+tJMqL!or2r9@iTAjg`&.83j`bs!V]71ZH+^d79MR!C,o79o>G:i:>AIK&.uo0Yll%1,7Kstcc1X2n3;@W(cdb@ga3GgN8;Pldc)Vk8X=3aT*.d;\.=-9X5*W%S[Bk]j.7-*5XIK[CkW)c[XJgFL?>0p`_.]S*W6W6#lEj8*b')P3)g`2,OtHfM4g=DX;3G*lfC#%HF`eP+(.7H?GMoXr;(_Z%eJ6Ap?LEFIiLh>8:dgg9ER]p4)>#$Pu.6'`LfF=H-5F49Yr$/=@ER=P$j5?U*qH@0pG;7J>PWPTmLB-.HA4DLt*]0%LZr8G-[O"FN!d*"WG,VZ9urS2OLD9F.lsfqif9RmLK]t'uS&:-A/W2m]?O0=bK%S((:h?SW02H#"c"-2\`MV/>,;t/4t_oRl;nF@Ha6kS[708%@mn*K&3,9G&mfZ;2kO)h&ajOEmoW#a\<e^KRAgm(P>teU&1H)i*'5I+B";3&BE3l_[8&aOHs)EbhOfrPpg?)775,0IOPdI;&gUPS#m0i%ngWWhX;7F59^[$BnV*&7IN4K:^K'e:N!Dnq8[f=^XF\LI,!tN616)XofDI4/.Hn[kf#qC#JHYkeY$"(IC1-gH8=@dH8Et'6#S.IB[B6_rU@OIoY.N"BJ+dmn9Fq%@kr-Rg+#ne+RPj$4`AJb2`eXD<<V#Y[)X^i&Nco3imU9a8,;Ne8*LkOg!;NeXmNjiTIi2QoAB-P;G=B5[D.Lh4tS8^;kJ%1X+F'79bQ0\VuP5?ELLF'Pl,-ojk8YkG.%+-fkQ758\1)h"VkeMS',sBM2,f4\D6./4I<7UWc1<gR]b=ubAn6e4O3NNNFkiX4h(aY<c=C\Fu8%K2NF&I0,GB9Y$s6,gM3W&:"j,3Gue"9U=hk6='_8'A^j&9DXo`+-;\S)JZ^!MbL;2<UA;O:D[L%NDV$#Un$$Wp*bqe&C?Y4CCV1naLMcnTSK5$6o)23G(0EPFbr9ctD!fZJUFJ0=gUqC4H.DkT\P+^k1W?.?N5cQq<)8590qt&r3bk%bf`kC!aJTa$CdZ5VMW)pBVVBtIRjj)7%u!Ec,K7=;S%Qs"aP7lu'MptKhA9'X`3hhB$_=$d>ks^TL#k8EfY>gbQ$u0Q_;bVug5]sO!70*YE0?cJ[d;CBcd5^OPa\>K(h#9g>P;aRB4q[]+f8o\7U(o"Q@B0Waj?u17,+4/d\OJuZL80@a:M_=QT8f_(rFP3/AFDfp("Wi^@?N1#L$]*G3rudMkgS<Hj4W4!/4@56O#G2J1M<DZ:LR=/7N7E*[?b\BLgNgDr[rBMhD\img!lOOp`"`C6N:QF8)gkMo`epLiPr36e?KUhIR4B3!\A(+Imk^"@WLK!h3uL-V]%>^=M<pU8RdDLp;d`psN!"VJEWVptBBU)Ra(Op_q0(NpsH+#[bb_R!6L#S,>-^MTtniKiKLl3kIN94Pq990%2#,Wk-)8]D<"+e)^9#12W\4n<YBm=%%M0F[]R>PF=I%\;(TXOSiNl.3iSO*C<g2mY1f_)i<G2aPD#-JVg>A6915.1.4\#01,kcj)4^t:+0pC.H$(F3@A2ZVq;K=#lf@EP;SOJP'eA"n(FnLeG@R2hiD2Q0;uPkPd.L4B,FL,EXHUe*>ElGEr#NW\Q[=_f'i_8*cUXpJYQ#aZhaH<H1_B9]\3_NQAL&:h*/rhQs!3Z\GrU6ESj=7Z/kVJPT=n4&rWF8THE(^au`/c7da'UhO%J4JpfL>fIphT;Bg-TMb.<R`>0t>&NP$V0G)l&YcL":FQ/.324L'tX>9R3W]]S2dC-;R1,`Qt=8`aGFl/-kAlufL^AqPIs%^(CMhB)@<?GqdMunLhFu-m8XT+.<EgOp]bH(=6C^l^iYZgtbp2[Q#LPt7$f"[ki7)([s)[Fs+U5j5!JW,!6ZJCdka4LjG"==!WI8s)16hd/+$=DRQ@WA\p=4@aNDHVI2`];A>Q`d'R>N\G$hk\n"iRufD>]mjF,&?JPhK3^;mu"EB1__Y@0@#!Q:]~>
+endstream
+endobj
+12 0 obj
+<<
+/F1 13 0 R
+/F2 14 0 R
+>>
+endobj
+13 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+14 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Name /F2
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+15 0 obj
+<<
+/Contents 16 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font 17 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Parent 2 0 R
+>>
+endobj
+16 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ]
+/Length 2500
+>>
+stream
+Gau0EhfIO1&q8G>Z&``L@L*SHalH$uAQNr]jcO4`44>"7Jh14V;?]Xi^:?K-Fob.-<'.O+F;'^$d,=<si7jl4i8[%6IckKs0.D:]@))h7Qb^,O+h`JI3q.M76sP8_,`d<Z?=;smEDYVl&SGDi-S^EFGX3T#0]*,;@/7tGV;XXDBOh@`@Zh`c:HI2(SiIW-74"WBQ*0)Dqrq*A\f='uSu;'hHnh1OiHBN)L9p,=3]]o`L@ei7raHGY%UftUT&:/LJIjoVLqu#s$=;:5j6p17fhr:6)Lo>G"g)NCJH#US'WPERT3[S/`N:_W<`Q;K#^l,d')Nh%(I>o8;fC./-kF!me2(u!?]T*M8*P-hqf]<tj3ddB2S$AObK2=6[D1VNDra&#Q:YaHNlhtmFf?9]GIYs(AbN/?YcK^`Z@?M5;0NJ6.f5Yt.X7u:QGs/`Ioh``<L`*Pf>eW[o+)N!7kl'ALuX$#)cgLQ@'nUO"bLK)BT)P9dN;<;H;cakMkhgD[!F:0VP1J!Xqe[pWWaMajgMK##qpp"GXRB6P2I29R2Jb#"2l[NYNpbtdQEcs+adN=!](Q^+sDB\%s[Ff!qH@T8`?/hoYe4G\5/qd\L<T[S<VAf3T/["U)@flqji$+Br,_^PkMqmh0qe;*8Z(I)PD*KOE7TH[,<&o@1W3PIQ<mf&'q.dGLtlEFF7tbD*3I@DklXQX76dd$i]QQ%[9#C?YZF;;CT+LLFe+ZHe@QYY@:eEcT?k5n5AkdejiS$nUpqY?3)/]Bm8AjO1HINe7d'O]hk>O77iF`0r>H4=k,*dfpu.^DEm!*!Zr9nT,(,e)_bXA/H>RKXr!)H'Q>C.jr\)4Z.%gLjBtNF[,uh$XjOS8$FV=D:4F;`F##j"VsqVe#(QR31RP3P"F_Knq"Z^..:"Ks+n%8a],%[]?I_tTHLH!(5@=Uk4:DY$MokbZ*6uT;PPJa8"%^5^q-+c;JOBNfK!n;_W'^[g)2T6Y:`5^ZDhabjO%0egDg?7][kb&Hq&ujI@(2RP7Ks<4o1h&8AT,-7b'5Aj^$b;4r6"Sm*G8reMNl4XjBRs`5OQ8Tc4pPdbo3eT(g84li$ds,E.=gG-d689CX</N<EDO(&pEsVfgDa[O4tK7]J5:%Ygi?7:A,_uB7R$([E;Zpo;>"nfs;e8cu_]lYa"gi@Bn[f7>C?epmX--diP$]'RGCTj^On>7_,[!DpmI'Oe_(tAAjBf+<ur#+]9T^A>C[C/a$/h+X7fF+W6!!+iGE>.K8t*bH6_5aiL<d`SbiKgkndjaY!?L_eCbBi>]O<=i,*!JSZg.dF0tTmW(p5^=E'1hC2`I@kO2?KIs.(HEJc@>"m5LR4JtLRA0B4U+VRV0,Wd\BMhija^k`1+>Hsjigo-<Qm5r\&'5VC6Q@*Bj9pqThC[nkL*[oTLZDrG#%N#@_l;uSQWk=tPE4D800CERSB1T@Muleg[Ocq=m9d>*;16<31VGs=mJAg"T%E0@>B$FWQ?D8Mg/b=7kRTb7Y;I/@Xc#:l%Ci-Y4=[C\'2TP#e+e^8i1=FBY78`7>!3JtC'*ALZCtosY7Q=H/&G'->PR[I@i.Y#O's"Jn1fkNoU2Dn8"0#*Ec,G*5)'Y2i+"1;$lSa685n2G0"3Trj^T.\<0a)9O'@`&[Ac#er#/KgkGBpq\qKFWGE,Zm:F"\&dkr(["[0`U3j4;?l3`GLqMF5Gdu`<O\4$X)/C\m-.-iu?n+XXnX,a2D6dbb(;4>.oMonJr..#Z3&hse8&]=C*LcdL>_P'anSFYNWDIloo#14S+""PT%pP=W(fip)<16*\jBWD8U66\IQc8TIfFR/s&>Rm1cCKdd?_28R@$hS`.IbUUP0lE7bghRg^57>@97nR=-Bd*:qo=3UfThRCt[b*j//PV[kXtNjk0BP%T*2#?QUJD5@SHBW1Y&cj(^!6XQWA21B\F)B_/7bo)^_5lm#D)=cF:J@ZR*G_lVK5!5h`D'"6QY[0_e5-Ea@Q_4k?t32q\A(0G[9LJP9C=/&<B`1(op$M7g?YfPuphffHrP@leCYT*SmN127]<SUD0c<,E$+#mL'Kk78;2kN7#i!77#T>\qHe0d#g24S\$5H5(e\sFhLk]ScT_;^3,$8C/")6VC@n6%b+jTRRhgK:H#WE#Uc@rP^s6CV=\9FlkA_"E'enFdgF"7ILc9gQ^%`?>o;o_`7J"cn=Wg)="_i&(R+rK<Nn<Jl*/q/)DEgT+obcUM>6:nDEbb'SW.(4CmlGg#!_HoTTWFDole@4iu9jtgLlmrV.r1[UKj7IP1U$2HT).@$tq7VNXmLQ_GHTNg<=e*1Yn=W!N>+C^`[?YKQEEJpR`Vd'r"KK@u-C22HZkb\XM2*:=TC<6B>VRCn5(q`NOAn/>_7f$"8MDGef'MB1Q%:Wlu&^Fqi2"hoDaP>0"5f#Hbe]mJW@;>M^a95[XLTK$`I]U%R/hr1d,-%+0g:9pt*$]>3J+n62N>5W/L3,LEO0>"][Vh_GQVr"hbM+6<~>
+endstream
+endobj
+17 0 obj
+<<
+/F1 18 0 R
+/F2 19 0 R
+>>
+endobj
+18 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+19 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Name /F2
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+x%PDF-1.4
+%”ÙÃ·
+1 0 obj
+<</Producer(PDFsharp 6.2.4 \(Original: pypdf\))/ModDate(D:20261213225750+00'00')/Author(Dominic Shields)/Creator(M365 Copilot)/CreationDate(D:20261213225750+00'00')>>
+endobj
+2 0 obj
+<</Type/Pages/Count 3/Kids[4 0 R 10 0 R 15 0 R]>>
+endobj
+3 0 obj
+<</Type/Catalog/Pages 2 0 R/Metadata 20 0 R>>
+endobj
+4 0 obj
+<</Contents 5 0 R/MediaBox[0 0 595.276 841.89]/Resources<</Font<</F1 6 0 R/F1-0 7 0 R/F2 8 0 R/F2-0 9 0 R>>/ProcSet[/ImageB/ImageC/ImageI/PDF/Text]>>/Rotate 0/Trans<<>>/Type/Page/Annots[]/Parent 2 0 R/Group<</CS/DeviceRGB/S/Transparency>>>>
+endobj
+5 0 obj
+<</Length 7385>>
+stream
+q
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+.062745 .164706 .262745 rg
+n 0 741.8898 595.2756 100 re f*
+1 1 1 rg
+BT /F2 19 Tf 22.8 TL ET
+BT 1 0 0 1 40 793.8898 Tm (MEASURING POWER POLE HEIGHT) Tj T* ET
+.862745 .92549 .937255 rg
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 40 768.8898 Tm (Generic laser rangefinder  |  Field quick reference) Tj T* ET
+.062745 .164706 .262745 rg
+BT /F2 11 Tf 13.2 TL ET
+BT 1 0 0 1 40 715.8898 Tm (Use a height / vertical-distance mode, not ordinary slope distance.) Tj T* ET
+.32549 .396078 .458824 rg
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 40 693.8898 Tm (Measure from ground level at the pole to its highest point.) Tj T* ET
+.941176 .968627 .976471 rg
+n
+50 350 m
+545 350 l
+550.528 350 555 354.472 555 360 c
+555 658 l
+555 663.528 550.528 668 545 668 c
+50 668 l
+44.472 668 40 663.528 40 658 c
+40 360 l
+40 354.472 44.472 350 50 350 c
+h
+f*
+0 .498039 .529412 rg
+BT /F2 11 Tf 13.2 TL ET
+BT 1 0 0 1 57 641 Tm (SIDE VIEW  -  THREE AIMING POINTS) Tj T* ET
+.32549 .396078 .458824 RG
+2 w
+[] 0 d
+n 60 402 m 530 402 l S
+[] 0 d
+.545098 .443137 .364706 rg
+n
+417 402 m
+429 402 l
+430.6584 402 432 403.3416 432 405 c
+432 605 l
+432 606.6584 430.6584 608 429 608 c
+417 608 l
+415.3416 608 414 606.6584 414 605 c
+414 405 l
+414 403.3416 415.3416 402 417 402 c
+h
+f*
+.062745 .164706 .262745 RG
+2 w
+n
+149 466 m
+149 470.9706 144.9706 475 140 475 c
+135.0294 475 131 470.9706 131 466 c
+131 461.0294 135.0294 457 140 457 c
+144.9706 457 149 461.0294 149 466 c
+S
+.062745 .164706 .262745 RG
+2 w
+[] 0 d
+n 140 457 m 140 429 l S
+[] 0 d
+.062745 .164706 .262745 RG
+2 w
+[] 0 d
+n 140 447 m 166 451 l S
+[] 0 d
+.062745 .164706 .262745 RG
+2 w
+[] 0 d
+n 140 429 m 128 402 l S
+[] 0 d
+.062745 .164706 .262745 RG
+2 w
+[] 0 d
+n 140 429 m 154 402 l S
+[] 0 d
+.062745 .164706 .262745 rg
+n
+165 448 m
+177 448 l
+178.1056 448 179 448.8944 179 450 c
+179 453 l
+179 454.1056 178.1056 455 177 455 c
+165 455 l
+163.8944 455 163 454.1056 163 453 c
+163 450 l
+163 448.8944 163.8944 448 165 448 c
+h
+f*
+0 .498039 .529412 RG
+1.7 w
+[] 0 d
+n 179 451 m 423 607 l S
+[] 0 d
+.823529 .54902 .196078 RG
+1.7 w
+[] 0 d
+n 179 451 m 423 402 l S
+[] 0 d
+.32549 .396078 .458824 RG
+1.3 w
+[5 4] 0 d
+n 179 451 m 423 451 l S
+[] 0 d
+0 .498039 .529412 rg
+n
+427 607 m
+427 609.2091 425.2091 611 423 611 c
+420.7909 611 419 609.2091 419 607 c
+419 604.7909 420.7909 603 423 603 c
+425.2091 603 427 604.7909 427 607 c
+f*
+.823529 .54902 .196078 rg
+n
+427 402 m
+427 404.2091 425.2091 406 423 406 c
+420.7909 406 419 404.2091 419 402 c
+419 399.7909 420.7909 398 423 398 c
+425.2091 398 427 399.7909 427 402 c
+f*
+0 .498039 .529412 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 444 599 Tm (TOP) Tj T* ET
+.32549 .396078 .458824 rg
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 444 586 Tm (highest point) Tj T* ET
+.643137 .419608 .105882 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 444 408 Tm (BASE) Tj T* ET
+.32549 .396078 .458824 rg
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 444 395 Tm (ground level) Tj T* ET
+.32549 .396078 .458824 rg
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 220 461 Tm (Horizontal reference) Tj T* ET
+.32549 .396078 .458824 rg
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 68 378 Tm (Stand back far enough to see the entire pole.) Tj T* ET
+0 .498039 .529412 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 40 322 Tm (PROCEDURE) Tj T* ET
+0 .498039 .529412 rg
+n
+60 300 m
+60 305.5228 55.52285 310 50 310 c
+44.47715 310 40 305.5228 40 300 c
+40 294.4772 44.47715 290 50 290 c
+55.52285 290 60 294.4772 60 300 c
+f*
+1 1 1 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 47 297 Tm (1) Tj T* ET
+.062745 .164706 .262745 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 69 297 Tm (Position safely) Tj T* ET
+.32549 .396078 .458824 rg
+BT /F1 9.5 Tf 11.4 TL ET
+BT 1 0 0 1 69 280 Tm (Stand on firm ground with a clear view of the pole top and base.) Tj T* ET
+0 .498039 .529412 rg
+n
+60 266 m
+60 271.5228 55.52285 276 50 276 c
+44.47715 276 40 271.5228 40 266 c
+40 260.4772 44.47715 256 50 256 c
+55.52285 256 60 260.4772 60 266 c
+f*
+1 1 1 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 47 263 Tm (2) Tj T* ET
+.062745 .164706 .262745 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 69 263 Tm (Select height mode) Tj T* ET
+.32549 .396078 .458824 rg
+BT /F1 9.5 Tf 11.4 TL ET
+BT 1 0 0 1 69 246 Tm (Choose vertical height / 2-point or 3-point height mode.) Tj T* ET
+0 .498039 .529412 rg
+n
+60 232 m
+60 237.5228 55.52285 242 50 242 c
+44.47715 242 40 237.5228 40 232 c
+40 226.4772 44.47715 222 50 222 c
+55.52285 222 60 226.4772 60 232 c
+f*
+1 1 1 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 47 229 Tm (3) Tj T* ET
+.062745 .164706 .262745 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 69 229 Tm (Take the required shots) Tj T* ET
+.32549 .396078 .458824 rg
+BT /F1 9.5 Tf 11.4 TL ET
+BT 1 0 0 1 69 212 Tm (Aim at the BASE and TOP; if prompted, also take a HORIZONTAL) Tj T* ET
+.32549 .396078 .458824 rg
+BT /F1 9.5 Tf 11.4 TL ET
+BT 1 0 0 1 69 195 Tm (reference shot. Follow the device screen for the correct shot order.) Tj T* ET
+0 .498039 .529412 rg
+n
+60 186 m
+60 191.5228 55.52285 196 50 196 c
+44.47715 196 40 191.5228 40 186 c
+40 180.4772 44.47715 176 50 176 c
+55.52285 176 60 180.4772 60 186 c
+f*
+1 1 1 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 47 183 Tm (4) Tj T* ET
+.062745 .164706 .262745 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 69 183 Tm (Read and record) Tj T* ET
+.32549 .396078 .458824 rg
+BT /F1 9.5 Tf 11.4 TL ET
+BT 1 0 0 1 69 166 Tm (Record the vertical height in metres, not the sloping distance.) Tj T* ET
+1 .960784 .905882 rg
+n
+48 65 m
+547 65 l
+551.4224 65 555 68.5776 555 73 c
+555 130 l
+555 134.4224 551.4224 138 547 138 c
+48 138 l
+43.5776 138 40 134.4224 40 130 c
+40 73 l
+40 68.5776 43.5776 65 48 65 c
+h
+f*
+.505882 .313725 .047059 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 54 118 Tm (CHECK BEFORE ACCEPTING THE RESULT) Tj T* ET
+.062745 .164706 .262745 rg
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 101 Tm (Repeat the measurement. Check that the base is at actual ground level and) Tj T* ET
+.062745 .164706 .262745 rg
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 87 Tm (that the top is visible. Sloping ground and obstructions can cause errors.) Tj T* ET
+.905882 .94902 .964706 rg
+n
+47 17 m
+548 17 l
+551.8696 17 555 20.1304 555 24 c
+555 54 l
+555 57.8696 551.8696 61 548 61 c
+47 61 l
+43.1304 61 40 57.8696 40 54 c
+40 24 l
+40 20.1304 43.1304 17 47 17 c
+h
+f*
+0 .498039 .529412 rg
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 53 46 Tm (SAFETY - BEFORE STARTING THE ASSESSMENT) Tj T* ET
+.062745 .164706 .262745 rg
+BT /F1 8.7 Tf 10.44 TL ET
+BT 1 0 0 1 53 33 Tm (Use Ausgrid approved method to test the pole is safe to make contact with) Tj T* ET
+.062745 .164706 .262745 rg
+BT /F1 8.7 Tf 10.44 TL ET
+BT 1 0 0 1 53 22 Tm (before starting assessment. Maintain applicable electrical approach distances.) Tj T* ET
+.32549 .396078 .458824 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 40 8 Tm (Illustration created with Microsoft Copilot.) Tj T* ET
+ 
+
+Q
+q
+0.0 0.0 595.2756 841.8898 re
+W
+n
+1 0 0 1 0 0 cm
+BT
+/F1-0 12 Tf
+14.4 TL
+ET
+1 1 1 rg
+n
+38 12 m
+558 12 l
+558 12 558 12 558 12 c
+558 64 l
+558 64 558 64 558 64 c
+38 64 l
+38 64 38 64 38 64 c
+38 12 l
+38 12 38 12 38 12 c
+h
+f*
+0.941176 0.968627 0.976471 rg
+n
+47 18 m
+548 18 l
+551.8696 18 555 21.1304 555 25 c
+555 53 l
+555 56.8696 551.8696 60 548 60 c
+47 60 l
+43.1304 60 40 56.8696 40 53 c
+40 25 l
+40 21.1304 43.1304 18 47 18 c
+h
+f*
+0 0.498039 0.529412 rg
+BT
+/F2-0 9 Tf
+10.8 TL
+ET
+BT
+1 0 0 1 53 43 Tm
+(HEIGHT MEASUREMENT \055 NO POLE CONTACT REQUIRED) Tj
+T*
+ET
+0.062745 0.164706 0.262745 rg
+BT
+/F1-0 9 Tf
+10.8 TL
+ET
+BT
+1 0 0 1 53 29 Tm
+(Keep clear of the pole and maintain applicable electrical approach distances\056) Tj
+T*
+ET
+Q
+
+endstream
+endobj
+6 0 obj
+<</BaseFont/Helvetica/Encoding/WinAnsiEncoding/Name/F1/Subtype/Type1/Type/Font>>
+endobj
+7 0 obj
+<</BaseFont/Helvetica/Encoding/WinAnsiEncoding/Name/F1/Subtype/Type1/Type/Font>>
+endobj
+8 0 obj
+<</BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding/Name/F2/Subtype/Type1/Type/Font>>
+endobj
+9 0 obj
+<</BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding/Name/F2/Subtype/Type1/Type/Font>>
+endobj
+10 0 obj
+<</Contents 11 0 R/MediaBox[0 0 595.276 841.89]/Resources<</Font 12 0 R/ProcSet[/PDF/Text/ImageB/ImageC/ImageI]>>/Rotate 0/Trans<<>>/Type/Page/Parent 2 0 R/Group<</CS/DeviceRGB/S/Transparency>>>>
+endobj
+11 0 obj
+<</Filter[/ASCII85Decode/FlateDecode]/Length 2444>>
+stream
+Gb!#\9lo@9%DD(/i0In(_lu?s*cfW]nuSm(/4Z"M.RstCg"`8lKr!:fWr2VlN@%*JZ:EdHORe?eL:bhUhI?Y$!?qFJpH.+2r4Id!>mLuSef,/]d'3KPMtJV,Xc0W<5Zf%\(';V<k'g@U6AVuSi])d'4#;^"A7Y$m=!#b[U<*o2iZknkB.I?:AE`*qaCoNtbf2;9NX*VDD"]R;r%u=4i=?.3`DM4X.#q10Z&^-pKb(`6jb`!YlRi&1o4!/i]=PZO#hR6QM\Z6j["+4(X7\,qJb<rcrlO+1HQ3Z4FFk#<8RmJqEVIg'-]d_/j26<^AcD/XCRN'u:YU:r<;4b9],]`n!#J(1hSHu#7J71ZI$6L7Q/uL7?D^*ik/-qfJepN]k2=A%U?N`WmuS8Y[bpr;+DpClFU-_i%_K<rrsDc^6.*)Z=/=T`bF;o+OQ(M``.h+tJMqL!or2r9@iTAjg`&.83j`bs!V]71ZH+^d79MR!C,o79o>G:i:>AIK&.uo0Yll%1,7Kstcc1X2n3;@W(cdb@ga3GgN8;Pldc)Vk8X=3aT*.d;\.=-9X5*W%S[Bk]j.7-*5XIK[CkW)c[XJgFL?>0p`_.]S*W6W6#lEj8*b')P3)g`2,OtHfM4g=DX;3G*lfC#%HF`eP+(.7H?GMoXr;(_Z%eJ6Ap?LEFIiLh>8:dgg9ER]p4)>#$Pu.6'`LfF=H-5F49Yr$/=@ER=P$j5?U*qH@0pG;7J>PWPTmLB-.HA4DLt*]0%LZr8G-[O"FN!d*"WG,VZ9urS2OLD9F.lsfqif9RmLK]t'uS&:-A/W2m]?O0=bK%S((:h?SW02H#"c"-2\`MV/>,;t/4t_oRl;nF@Ha6kS[708%@mn*K&3,9G&mfZ;2kO)h&ajOEmoW#a\<e^KRAgm(P>teU&1H)i*'5I+B";3&BE3l_[8&aOHs)EbhOfrPpg?)775,0IOPdI;&gUPS#m0i%ngWWhX;7F59^[$BnV*&7IN4K:^K'e:N!Dnq8[f=^XF\LI,!tN616)XofDI4/.Hn[kf#qC#JHYkeY$"(IC1-gH8=@dH8Et'6#S.IB[B6_rU@OIoY.N"BJ+dmn9Fq%@kr-Rg+#ne+RPj$4`AJb2`eXD<<V#Y[)X^i&Nco3imU9a8,;Ne8*LkOg!;NeXmNjiTIi2QoAB-P;G=B5[D.Lh4tS8^;kJ%1X+F'79bQ0\VuP5?ELLF'Pl,-ojk8YkG.%+-fkQ758\1)h"VkeMS',sBM2,f4\D6./4I<7UWc1<gR]b=ubAn6e4O3NNNFkiX4h(aY<c=C\Fu8%K2NF&I0,GB9Y$s6,gM3W&:"j,3Gue"9U=hk6='_8'A^j&9DXo`+-;\S)JZ^!MbL;2<UA;O:D[L%NDV$#Un$$Wp*bqe&C?Y4CCV1naLMcnTSK5$6o)23G(0EPFbr9ctD!fZJUFJ0=gUqC4H.DkT\P+^k1W?.?N5cQq<)8590qt&r3bk%bf`kC!aJTa$CdZ5VMW)pBVVBtIRjj)7%u!Ec,K7=;S%Qs"aP7lu'MptKhA9'X`3hhB$_=$d>ks^TL#k8EfY>gbQ$u0Q_;bVug5]sO!70*YE0?cJ[d;CBcd5^OPa\>K(h#9g>P;aRB4q[]+f8o\7U(o"Q@B0Waj?u17,+4/d\OJuZL80@a:M_=QT8f_(rFP3/AFDfp("Wi^@?N1#L$]*G3rudMkgS<Hj4W4!/4@56O#G2J1M<DZ:LR=/7N7E*[?b\BLgNgDr[rBMhD\img!lOOp`"`C6N:QF8)gkMo`epLiPr36e?KUhIR4B3!\A(+Imk^"@WLK!h3uL-V]%>^=M<pU8RdDLp;d`psN!"VJEWVptBBU)Ra(Op_q0(NpsH+#[bb_R!6L#S,>-^MTtniKiKLl3kIN94Pq990%2#,Wk-)8]D<"+e)^9#12W\4n<YBm=%%M0F[]R>PF=I%\;(TXOSiNl.3iSO*C<g2mY1f_)i<G2aPD#-JVg>A6915.1.4\#01,kcj)4^t:+0pC.H$(F3@A2ZVq;K=#lf@EP;SOJP'eA"n(FnLeG@R2hiD2Q0;uPkPd.L4B,FL,EXHUe*>ElGEr#NW\Q[=_f'i_8*cUXpJYQ#aZhaH<H1_B9]\3_NQAL&:h*/rhQs!3Z\GrU6ESj=7Z/kVJPT=n4&rWF8THE(^au`/c7da'UhO%J4JpfL>fIphT;Bg-TMb.<R`>0t>&NP$V0G)l&YcL":FQ/.324L'tX>9R3W]]S2dC-;R1,`Qt=8`aGFl/-kAlufL^AqPIs%^(CMhB)@<?GqdMunLhFu-m8XT+.<EgOp]bH(=6C^l^iYZgtbp2[Q#LPt7$f"[ki7)([s)[Fs+U5j5!JW,!6ZJCdka4LjG"==!WI8s)16hd/+$=DRQ@WA\p=4@aNDHVI2`];A>Q`d'R>N\G$hk\n"iRufD>]mjF,&?JPhK3^;mu"EB1__Y@0@#!Q:]~>
+endstream
+endobj
+12 0 obj
+<</F1 13 0 R/F2 14 0 R>>
+endobj
+13 0 obj
+<</BaseFont/Helvetica/Encoding/WinAnsiEncoding/Name/F1/Subtype/Type1/Type/Font>>
+endobj
+14 0 obj
+<</BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding/Name/F2/Subtype/Type1/Type/Font>>
+endobj
+15 0 obj
+<</Contents 16 0 R/MediaBox[0 0 595.276 841.89]/Resources<</Font 17 0 R/ProcSet[/PDF/Text/ImageB/ImageC/ImageI]>>/Rotate 0/Trans<<>>/Type/Page/Parent 2 0 R/Group<</CS/DeviceRGB/S/Transparency>>>>
+endobj
+16 0 obj
+<</Filter[/ASCII85Decode/FlateDecode]/Length 2500>>
+stream
+Gau0EhfIO1&q8G>Z&``L@L*SHalH$uAQNr]jcO4`44>"7Jh14V;?]Xi^:?K-Fob.-<'.O+F;'^$d,=<si7jl4i8[%6IckKs0.D:]@))h7Qb^,O+h`JI3q.M76sP8_,`d<Z?=;smEDYVl&SGDi-S^EFGX3T#0]*,;@/7tGV;XXDBOh@`@Zh`c:HI2(SiIW-74"WBQ*0)Dqrq*A\f='uSu;'hHnh1OiHBN)L9p,=3]]o`L@ei7raHGY%UftUT&:/LJIjoVLqu#s$=;:5j6p17fhr:6)Lo>G"g)NCJH#US'WPERT3[S/`N:_W<`Q;K#^l,d')Nh%(I>o8;fC./-kF!me2(u!?]T*M8*P-hqf]<tj3ddB2S$AObK2=6[D1VNDra&#Q:YaHNlhtmFf?9]GIYs(AbN/?YcK^`Z@?M5;0NJ6.f5Yt.X7u:QGs/`Ioh``<L`*Pf>eW[o+)N!7kl'ALuX$#)cgLQ@'nUO"bLK)BT)P9dN;<;H;cakMkhgD[!F:0VP1J!Xqe[pWWaMajgMK##qpp"GXRB6P2I29R2Jb#"2l[NYNpbtdQEcs+adN=!](Q^+sDB\%s[Ff!qH@T8`?/hoYe4G\5/qd\L<T[S<VAf3T/["U)@flqji$+Br,_^PkMqmh0qe;*8Z(I)PD*KOE7TH[,<&o@1W3PIQ<mf&'q.dGLtlEFF7tbD*3I@DklXQX76dd$i]QQ%[9#C?YZF;;CT+LLFe+ZHe@QYY@:eEcT?k5n5AkdejiS$nUpqY?3)/]Bm8AjO1HINe7d'O]hk>O77iF`0r>H4=k,*dfpu.^DEm!*!Zr9nT,(,e)_bXA/H>RKXr!)H'Q>C.jr\)4Z.%gLjBtNF[,uh$XjOS8$FV=D:4F;`F##j"VsqVe#(QR31RP3P"F_Knq"Z^..:"Ks+n%8a],%[]?I_tTHLH!(5@=Uk4:DY$MokbZ*6uT;PPJa8"%^5^q-+c;JOBNfK!n;_W'^[g)2T6Y:`5^ZDhabjO%0egDg?7][kb&Hq&ujI@(2RP7Ks<4o1h&8AT,-7b'5Aj^$b;4r6"Sm*G8reMNl4XjBRs`5OQ8Tc4pPdbo3eT(g84li$ds,E.=gG-d689CX</N<EDO(&pEsVfgDa[O4tK7]J5:%Ygi?7:A,_uB7R$([E;Zpo;>"nfs;e8cu_]lYa"gi@Bn[f7>C?epmX--diP$]'RGCTj^On>7_,[!DpmI'Oe_(tAAjBf+<ur#+]9T^A>C[C/a$/h+X7fF+W6!!+iGE>.K8t*bH6_5aiL<d`SbiKgkndjaY!?L_eCbBi>]O<=i,*!JSZg.dF0tTmW(p5^=E'1hC2`I@kO2?KIs.(HEJc@>"m5LR4JtLRA0B4U+VRV0,Wd\BMhija^k`1+>Hsjigo-<Qm5r\&'5VC6Q@*Bj9pqThC[nkL*[oTLZDrG#%N#@_l;uSQWk=tPE4D800CERSB1T@Muleg[Ocq=m9d>*;16<31VGs=mJAg"T%E0@>B$FWQ?D8Mg/b=7kRTb7Y;I/@Xc#:l%Ci-Y4=[C\'2TP#e+e^8i1=FBY78`7>!3JtC'*ALZCtosY7Q=H/&G'->PR[I@i.Y#O's"Jn1fkNoU2Dn8"0#*Ec,G*5)'Y2i+"1;$lSa685n2G0"3Trj^T.\<0a)9O'@`&[Ac#er#/KgkGBpq\qKFWGE,Zm:F"\&dkr(["[0`U3j4;?l3`GLqMF5Gdu`<O\4$X)/C\m-.-iu?n+XXnX,a2D6dbb(;4>.oMonJr..#Z3&hse8&]=C*LcdL>_P'anSFYNWDIloo#14S+""PT%pP=W(fip)<16*\jBWD8U66\IQc8TIfFR/s&>Rm1cCKdd?_28R@$hS`.IbUUP0lE7bghRg^57>@97nR=-Bd*:qo=3UfThRCt[b*j//PV[kXtNjk0BP%T*2#?QUJD5@SHBW1Y&cj(^!6XQWA21B\F)B_/7bo)^_5lm#D)=cF:J@ZR*G_lVK5!5h`D'"6QY[0_e5-Ea@Q_4k?t32q\A(0G[9LJP9C=/&<B`1(op$M7g?YfPuphffHrP@leCYT*SmN127]<SUD0c<,E$+#mL'Kk78;2kN7#i!77#T>\qHe0d#g24S\$5H5(e\sFhLk]ScT_;^3,$8C/")6VC@n6%b+jTRRhgK:H#WE#Uc@rP^s6CV=\9FlkA_"E'enFdgF"7ILc9gQ^%`?>o;o_`7J"cn=Wg)="_i&(R+rK<Nn<Jl*/q/)DEgT+obcUM>6:nDEbb'SW.(4CmlGg#!_HoTTWFDole@4iu9jtgLlmrV.r1[UKj7IP1U$2HT).@$tq7VNXmLQ_GHTNg<=e*1Yn=W!N>+C^`[?YKQEEJpR`Vd'r"KK@u-C22HZkb\XM2*:=TC<6B>VRCn5(q`NOAn/>_7f$"8MDGef'MB1Q%:Wlu&^Fqi2"hoDaP>0"5f#Hbe]mJW@;>M^a95[XLTK$`I]U%R/hr1d,-%+0g:9pt*$]>3J+n62N>5W/L3,LEO0>"][Vh_GQVr"hbM+6<~>
+endstream
+endobj
+17 0 obj
+<</F1 18 0 R/F2 19 0 R>>
+endobj
+18 0 obj
+<</BaseFont/Helvetica/Encoding/WinAnsiEncoding/Name/F1/Subtype/Type1/Type/Font>>
+endobj
+19 0 obj
+<</BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding/Name/F2/Subtype/Type1/Type/Font>>
+endobj
+20 0 obj
+<</Type/Metadata/Subtype/XML/Length 1398>>
+stream
+<?xpacket begin="Ôªø" id="W5M0MpCehiHzreSzNTczkc9d"?>
+  <x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="3.1-701">
+    <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+      <rdf:Description rdf:about="" xmlns:pdf="http://ns.adobe.com/pdf/1.3/">
+        <pdf:Producer>PDFsharp 6.2.4 (Original: pypdf)</pdf:Producer><pdf:Keywords></pdf:Keywords>
+      </rdf:Description>
+      <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/">
+        <dc:title><rdf:Alt><rdf:li xml:lang="x-default"></rdf:li></rdf:Alt></dc:title>
+        <dc:creator><rdf:Seq><rdf:li>Dominic Shields</rdf:li></rdf:Seq></dc:creator>
+        <dc:description><rdf:Alt><rdf:li xml:lang="x-default"></rdf:li></rdf:Alt></dc:description>
+      </rdf:Description>
+      <rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/">
+        <xmp:CreatorTool>M365 Copilot</xmp:CreatorTool>
+        <xmp:CreateDate>2026-12-13T22:57:50Z</xmp:CreateDate>
+        <xmp:ModifyDate>2026-12-13T22:57:50Z</xmp:ModifyDate>
+      </rdf:Description>
+      <rdf:Description rdf:about="" xmlns:xmpMM="http://ns.adobe.com/xap/1.0/mm/">
+        <xmpMM:DocumentID>uuid:0a273438-439c-4407-9e9b-7a42fea285af</xmpMM:DocumentID>
+        <xmpMM:InstanceID>uuid:c1965957-5000-4bba-8aae-528fcaa04d29</xmpMM:InstanceID>
+      </rdf:Description>
+
+    </rdf:RDF>
+  </x:xmpmeta>
+<?xpacket end="w"?>
+endstream
+endobj
+xref
+0 21
+0000000000 65535 f 
+0000014386 00000 n 
+0000014568 00000 n 
+0000014633 00000 n 
+0000014694 00000 n 
+0000014950 00000 n 
+0000022385 00000 n 
+0000022481 00000 n 
+0000022577 00000 n 
+0000022678 00000 n 
+0000022779 00000 n 
+0000022991 00000 n 
+0000025521 00000 n 
+0000025562 00000 n 
+0000025659 00000 n 
+0000025761 00000 n 
+0000025973 00000 n 
+0000028559 00000 n 
+0000028600 00000 n 
+0000028697 00000 n 
+0000028799 00000 n 
+trailer
+<</Size 21/Root 3 0 R/Info 1 0 R/ID[<C3E542F847CB3F4381B2DD6802DB26D9><C3E542F847CB3F4381B2DD6802DB26D9>]>>% Created with PDFsharp 6.2.4 (CORE) under .NET 10.0
+startxref
+30274
+%%EOF

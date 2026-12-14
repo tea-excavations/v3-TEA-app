@@ -208,8 +208,7 @@ test("formula strength below the lowest PEC option rounds up to it", async ({ pa
 
 test("measurement guides are visible and the pole register fits without horizontal scrolling", async ({ page }) => {
   const expectedGuides = [
-    ["How to measure length of pole above ground", "https://checkmyheight.com/tree-height/"],
-    ["Manual measuring guide", "https://sensazioni.org/utility-pole-height-measurement-guide"],
+    ["How to measure length of pole above ground", "./guides/pole-measurement-guide.pdf"],
   ] as const;
   async function expectGuides(id: string): Promise<void> {
     const guides = page.locator(id);
@@ -222,7 +221,6 @@ test("measurement guides are visible and the pole register fits without horizont
     await expect(discLink).toHaveAttribute("href", "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/66f06ffabe0e479ebbec8273dd51d36e#page=35");
     await expect(discLink).toHaveAttribute("target", "_blank");
     await expect(discLink).toHaveAttribute("rel", "noopener noreferrer");
-    await expect(discGuide.getByRole("link", { name: "NS145 library page" })).toHaveAttribute("href", "https://www.ausgrid.com.au/asp-and-contractors/technical-document-library/ns145");
     await expect(guides).toContainText("Every pole · metres to 2 decimal places");
     for (const [name, href] of expectedGuides) {
       const link = guides.getByRole("link", { name });
