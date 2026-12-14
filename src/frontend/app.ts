@@ -235,7 +235,12 @@ downloadReportButton.addEventListener("click", async () => {
     const pdf = await import("./pdf-report.js");
     if (requestVersion !== reportRequestVersion || completedAssessment !== assessmentSnapshot) return;
     pdf.downloadBatchAssessmentPdf(data);
-    reportStatus.textContent = "PDF download requested. This report has not been sent to Ausgrid.";
+    const emailAction = document.createElement("strong");
+    emailAction.textContent = "Email it to connections.technical.enquiries@Ausgrid.com.au.";
+    reportStatus.replaceChildren(
+      "PDF download requested. This report has not been sent to Ausgrid. ",
+      emailAction,
+    );
   } catch (error) {
     console.error("Assessment report generation failed:", error);
     if (requestVersion !== reportRequestVersion || completedAssessment !== assessmentSnapshot) return;
