@@ -89,7 +89,7 @@ export function assessmentInputDetails(values: FormValues): OutcomeDetail[] {
         : "Not provided",
     },
     { label: "Circumference entered", value: formulaRequired && trimmed(values.circumferenceMm) ? `${trimmed(values.circumferenceMm)} mm` : "Not provided" },
-    { label: "Species entered", value: formulaRequired ? trimmed(values.speciesKey) || "Not provided (S2 default)" : "Not used" },
+    { label: "Species entered", value: formulaRequired ? trimmed(values.speciesKey) || "Not provided (S1 default, 100MPa)" : "Not used" },
     { label: "Occurrence", value: trimmed(values.occurrence) || "Not provided" },
     { label: "Criticality", value: trimmed(values.criticality) || "Not provided" },
   ];

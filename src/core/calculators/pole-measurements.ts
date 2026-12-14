@@ -1,5 +1,5 @@
 import type { CalculatorContext } from "../data/calculator-context.js";
-import type { PoleSpeciesLookup } from "../data/species-map.js";
+import { defaultStressGrade, stressGradeStrengthMpa, type PoleSpeciesLookup } from "../data/species-map.js";
 import { normalizeMaterial } from "../data/materials.js";
 import type { PoleStressGrade } from "../data/records.js";
 import { calculationFailure, pecCombinationUnavailableMessage } from "../failures.js";
@@ -7,8 +7,6 @@ import { calculatorPolicy, type Outcome, type PoleMaterial } from "../models/cal
 import type { PoleMeasurementResult } from "../models/pole-measurements.js";
 
 const timberKFactor = 0.8;
-const defaultStressGrade: PoleStressGrade = "S2";
-const stressGradeStrengthMpa: Readonly<Record<PoleStressGrade, number>> = Object.freeze({ S1: 100, S2: 80 });
 
 interface ValidatedInput {
   material: PoleMaterial;

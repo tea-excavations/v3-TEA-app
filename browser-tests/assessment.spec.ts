@@ -164,7 +164,8 @@ test("measurement fields stay visible, disable when inactive, and show paired di
   const species = page.getByLabel("Pole 000000: Pole species (optional)", { exact: true });
   await expect(page.getByRole("group", { name: "Pole 000000: Pole disc?" }).getByLabel("No", { exact: true })).toBeChecked();
   await expect(discStrength.locator("option").first()).toHaveText("No pole strength on disc");
-  await expect(species.locator("option").first()).toHaveText("No species info");
+  await expect(species.locator("option").first()).toHaveText("No species (100MPa)");
+  await expect(species.locator("option")).toHaveText(["No species (100MPa)", "TEST - Test species", "S1 = 100MPa", "S2 = 80MPa"]);
   await expect(discLength).toBeVisible();
   await expect(discLength).toBeDisabled();
   await expect(discLength.locator("option")).toHaveText(["12", "14", "15.5", "17", "18.5", "20", "21.5", "23"]);
@@ -200,7 +201,7 @@ test("formula strength below the lowest PEC option rounds up to it", async ({ pa
   await expect(pole.getByRole("button", { name: "Help: why pole 000000 could not be assessed" })).toHaveCount(0);
   await expect(pole).toContainText("Excavation can proceed");
   await expect(pole).toContainText("Calculated strength before PEC rounding");
-  await expect(pole).toContainText("2.64 kN");
+  await expect(pole).toContainText("3.30 kN");
   await expect(pole).toContainText("Rounded PEC strength used");
   await expect(pole).toContainText("48 kN");
 });

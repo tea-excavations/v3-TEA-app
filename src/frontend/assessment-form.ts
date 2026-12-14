@@ -38,7 +38,7 @@ export function poleOccurrences(context: CalculatorContext, poleNumber: string):
 
 export function poleMeasurementDetails(measurements: PoleMeasurementResult): OutcomeDetail[] {
   const strengthSource = measurements.strengthMethod === "pole-disc"
-    ? "Pole disc" : `NS220 timber formula (f'b ${measurements.stressGrade ?? "S2"})`;
+    ? "Pole disc" : `NS220 timber formula (f'b ${measurements.stressGrade ?? "S1"})`;
   return [
     {
       label: "Pole length",
@@ -74,7 +74,7 @@ export function poleDetailsWithMeasurements(
     value: `${measurements.poleLengthM} m (${measurements.lengthMethod === "pole-disc" ? "pole disc" : "estimated from length of pole above ground"})`,
   };
   const strengthSource = measurements.strengthMethod === "pole-disc"
-    ? "Pole disc" : `NS220 timber formula (f'b ${measurements.stressGrade ?? "S2"})`;
+    ? "Pole disc" : `NS220 timber formula (f'b ${measurements.stressGrade ?? "S1"})`;
   return [
     ...details.map((detail) => detail.label === resolvedLength.label ? resolvedLength : detail),
     { label: "Inferred embedment depth", value: `${measurements.embedmentDepthM} m` },

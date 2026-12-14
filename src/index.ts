@@ -2,7 +2,7 @@ export type { AssessmentInput, AssessmentResult, ValidationIssue } from "./core/
 export type { PoleRecord, PecRecord, PoleStressGrade, SpeciesMapRecord } from "./core/data/records.js";
 export { assertPoleRecord, assertPecRecord, assertSpeciesMapRecord } from "./core/data/records.js";
 export { createPoleSpeciesLookup } from "./core/data/species-map.js";
-export type { PoleSpeciesLookup } from "./core/data/species-map.js";
+export type { PoleSpecies, PoleSpeciesLookup } from "./core/data/species-map.js";
 export { derivePoleMeasurements } from "./core/calculators/pole-measurements.js";
 export type {
   PoleDiscMeasurement, PoleMeasurementInput, PoleMeasurementResult, PoleMeasurementStrengthBasis,
