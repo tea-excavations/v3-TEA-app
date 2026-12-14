@@ -372,7 +372,7 @@ function createReportLayout() {
     cursorY += 2;
     document.setFont("helvetica", "bold");
     document.setTextColor(0, 102, 112);
-    addWrappedText("Email this report to Ausgrid and await acceptance response.");
+    addWrappedText("Email this report to connections.technical.enquiries@Ausgrid.com.au and await acceptance response.");
     cursorY += spacingAfterMm;
   }
 

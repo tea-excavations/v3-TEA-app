@@ -172,7 +172,7 @@ describe("batch PDF layout", () => {
     const contents = createBatchAssessmentPdf(data).output();
     expect(contents).toContain("%PDF-");
     expect(contents).toContain("TEA Assessment Outcome Report");
-    expect(contents).toContain("Email this report to Ausgrid and await acceptance response.");
+    expect(contents).toContain("Email this report to connections.technical.enquiries@Ausgrid.com.au and await acceptance response.");
     expect(contents).not.toContain("PRE-SCREENING ONLY - Ausgrid review and approval required before excavation.");
     expect(contents.indexOf("(Contractor contact)")).toBeLessThan(contents.indexOf("(Assessment summary)"));
     const summary = contents.slice(contents.indexOf("(Assessment summary)"), contents.indexOf("(Pole results)"));
@@ -206,7 +206,7 @@ describe("batch PDF layout", () => {
   it("keeps contractor contact close to the email instruction and uses the updated header colors", () => {
     const pdf = createBatchAssessmentPdf(report(snapshots(1)));
     const contents = pdf.output();
-    const email = contents.match(/0\. 0\.4 0\.439 rg\n[\d.]+ ([\d.]+) Td\n\(Email this report to Ausgrid and await acceptance response\.\) Tj/);
+    const email = contents.match(/0\. 0\.4 0\.439 rg\n[\d.]+ ([\d.]+) Td\n\(Email this report to connections\.technical\.enquiries@Ausgrid\.com\.au and await acceptance response\.\) Tj/);
     const contactHeading = contents.match(/[\d.]+ ([\d.]+) Td\n\(Contractor contact\) Tj/);
     expect(email).not.toBeNull();
     expect(contactHeading).not.toBeNull();

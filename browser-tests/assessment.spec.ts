@@ -560,7 +560,8 @@ test("incomplete details remain available without native popovers", async ({ pag
 });
 
 test("shared help supports hover, focus and dismissal without submitting the form", async ({ page }) => {
-  await expect(page.locator(".notice")).toHaveText("All requests require submission to Ausgrid and approval to authorise excavation.");
+  await expect(page.locator(".notice")).toHaveText("All requests require submission to Ausgrid and approval to authorise excavation. Email your PDF report to connections.technical.enquiries@Ausgrid.com.au.");
+  await expect(page.locator(".notice a.email-link")).toHaveAttribute("href", /^mailto:connections\.technical\.enquiries@Ausgrid\.com\.au/);
   const trigger = page.getByRole("button", { name: "Help: Find a pole to add", exact: true });
   const panel = page.locator("#batch-pole-help");
   await expect(panel).toBeHidden();

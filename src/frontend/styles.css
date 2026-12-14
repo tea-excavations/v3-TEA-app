@@ -69,6 +69,8 @@ button.dialog-close:hover { background: #ebeff3; }
 .start-button { display: inline-flex; min-width: 115px; align-items: center; justify-content: center; gap: 12px; }
 .start-button svg { width: 16px; height: 16px; }
 .title-footer { display: flex; gap: 10px; padding-top: 12px; color: var(--muted); font-size: 0.7rem; }
+.title-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.byda-logo { display: block; width: 120px; max-width: 40%; height: auto; }
 .screen-entering { opacity: 0; transform: translateY(10px); }
 .screen-transition { transition: opacity 340ms cubic-bezier(0.22, 0.61, 0.36, 1), transform 340ms cubic-bezier(0.22, 0.61, 0.36, 1); }
 .screen-leaving { opacity: 0; transform: translateY(-6px); transition: opacity 200ms ease-in, transform 200ms ease-in; }
@@ -80,6 +82,7 @@ button.dialog-close:hover { background: #ebeff3; }
 .page-description { color: var(--muted); margin-bottom: 20px; }
 .notice { display: flex; align-items: center; gap: 10px; background: #fff8ec; border: 1px solid #ebd9b6; border-radius: 8px; color: #6f501f; padding: 12px 16px; font-size: 0.84rem; margin-bottom: 22px; }
 .notice svg { width: 20px; height: 20px; flex-shrink: 0; }
+.email-link { font-weight: 700; color: inherit; text-decoration: underline; overflow-wrap: anywhere; }
 .page-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; align-items: start; }
 .assessment-column { min-width: 0; }
 .assessment-card, .result-card, .side-card { background: white; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 2px 4px #122d4703; }
@@ -248,9 +251,13 @@ input:disabled, select:disabled { background: #f5f7f9; color: var(--muted); curs
 .required-label { color: #8f2429; font-size: 0.72rem; font-weight: 500; }
 .optional-label { color: var(--muted); font-size: 0.72rem; font-weight: 400; }
 .report-privacy-note, .report-submit-note { margin: 10px 0 0; color: var(--muted); font-size: 0.74rem; }
+.report-submit-note { color: #1d3b5c; background: #eef5ff; border: 1px solid #cfe0f7; border-radius: 8px; padding: 10px 12px; font-size: 0.8rem; line-height: 1.5; }
+.report-submit-note .email-link { color: var(--blue); }
 .report-contact #download-report { width: 100%; margin-top: 14px; }
 .report-error { margin: 12px 0 0; padding: 10px 12px; border: 1px solid #edcaca; border-radius: 6px; background: #fff1f1; color: #8a3030; font-size: 0.82rem; white-space: pre-line; }
 .report-status { margin: 12px 0 0; color: #245b36; font-size: 0.8rem; }
+.report-status:not(:empty) { color: #1d3b5c; background: #eef5ff; border: 1px solid #cfe0f7; border-radius: 8px; padding: 10px 14px; font-size: 0.82rem; line-height: 1.5; }
+.report-status strong { display: block; margin-top: 2px; color: #0a3d7a; font-size: 0.85rem; font-weight: 600; }
 /* Footer, focus and visibility utilities */
 .page-footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 0.72rem; color: var(--muted); }
 :focus-visible { outline: 3px solid #a05a00; outline-offset: 3px; }
