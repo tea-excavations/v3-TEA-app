@@ -313,7 +313,6 @@ input:disabled, select:disabled { background: #f5f7f9; color: var(--muted); curs
 .measurement-guide-text > span { color: var(--muted); font-size: 0.78rem; }
 .guide-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .guide-link:focus-visible { outline: 3px solid #a05a00; outline-offset: 2px; border-radius: 2px; }
-.guide-secondary { position: relative; z-index: 1; color: var(--blue); }
 .guide-arrow { flex-shrink: 0; color: var(--blue); }
 .measurement-guide:hover { border-color: #8fbbea; box-shadow: 0 2px 6px rgb(0 102 217 / 10%); }
 .batch-paste { margin-top: 16px; padding: 14px; border: 1px solid var(--border); border-radius: 8px; background: #f8fafc; }
