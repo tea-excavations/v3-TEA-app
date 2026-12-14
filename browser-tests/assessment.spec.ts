@@ -501,7 +501,7 @@ test("incomplete results explain the confirmed issue and actual lookup values", 
   await expect(page.locator("#batch-diagnostic-help-0")).toHaveCount(0);
 });
 
-test("support-required poles state the block count and show the block diagram from an image button", async ({ page }, testInfo) => {
+test("support-required poles state the block count and show support information from an info button", async ({ page }, testInfo) => {
   await loadDiagnosticPoles(page);
   await add(page, "000000");
   await measurements(page, "000000", "2.4", "12", "32");
@@ -527,19 +527,16 @@ test("support-required poles state the block count and show the block diagram fr
   await expect(blocks.getByRole("cell")).toHaveText("2");
   await result.screenshot({ path: testInfo.outputPath("support-result.png") });
   const title = result.locator(".help-heading", { has: page.getByRole("heading", { name: "Pole support required" }) });
-  const trigger = title.getByRole("button", { name: "Show block support diagram" });
-  const panel = page.locator("#support-diagram-help-0");
-  await expect(trigger.locator("svg")).toBeVisible();
+  const trigger = title.getByRole("button", { name: "Show pole support information" });
+  const panel = page.locator("#support-information-help-0");
+  await expect(trigger).toHaveText("i");
   await expect(panel).toBeHidden();
   await trigger.hover();
   await expect(panel).toBeVisible();
-  const image = panel.getByRole("img", { name: /concrete block/i });
-  await expect(image).toBeVisible();
-  expect(await image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
-  const box = await image.boundingBox();
-  if (!box) throw new Error("Missing diagram.");
-  expect(box.height / box.width).toBeCloseTo(415 / 679, 1);
-  await page.screenshot({ path: testInfo.outputPath("support-diagram-hover.png") });
+  await expect(panel.locator("strong")).toHaveText("Mechanical support required");
+  await expect(panel).toContainText("The base of the pole is required to be mechanically supported to prevent movement. A concrete block support design is required to be completed and submitted as part of the Ausgrid approvals process.");
+  await expect(panel.locator("img")).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath("support-information-hover.png") });
   await page.mouse.move(0, 0);
   await expect(panel).toBeHidden();
   await trigger.focus();

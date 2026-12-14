@@ -105,9 +105,9 @@ button.help-trigger:hover, button.help-trigger[aria-expanded="true"] { color: va
 .question-help .question-help-heading { margin-bottom: 4px; }
 .question-help img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; }
 .question legend button.help-trigger { margin: 0; }
-.help-popover.support-diagram-help { width: min(560px, calc(100vw - 24px)); }
-.support-diagram-help img { display: block; width: 100%; height: auto; border-radius: 6px; background: white; }
-.support-diagram-help p { margin: 8px 0 0; color: #182b3d; }
+.help-popover.support-information-help { width: min(420px, calc(100vw - 24px)); }
+.support-information-help strong { display: block; color: #182b3d; }
+.support-information-help p { margin: 4px 0 0; color: #182b3d; }
 .batch-result-body > .help-heading { margin: 1em 0; }
 .batch-result-body > .help-heading h3 { margin: 0; }
 .support-blocks-table { margin-top: 10px; border-collapse: collapse; background: white; }
