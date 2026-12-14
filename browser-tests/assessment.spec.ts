@@ -501,7 +501,7 @@ test("incomplete results explain the confirmed issue and actual lookup values", 
   await expect(page.locator("#batch-diagnostic-help-0")).toHaveCount(0);
 });
 
-test("support-required poles state the block count and show the block diagram from an image button", async ({ page }, testInfo) => {
+test("support-required poles state the block count and show support information from an info button", async ({ page }, testInfo) => {
   await loadDiagnosticPoles(page);
   await add(page, "000000");
   await measurements(page, "000000", "2.4", "12", "32");
@@ -527,19 +527,16 @@ test("support-required poles state the block count and show the block diagram fr
   await expect(blocks.getByRole("cell")).toHaveText("2");
   await result.screenshot({ path: testInfo.outputPath("support-result.png") });
   const title = result.locator(".help-heading", { has: page.getByRole("heading", { name: "Pole support required" }) });
-  const trigger = title.getByRole("button", { name: "Show block support diagram" });
-  const panel = page.locator("#support-diagram-help-0");
-  await expect(trigger.locator("svg")).toBeVisible();
+  const trigger = title.getByRole("button", { name: "Show pole support information" });
+  const panel = page.locator("#support-information-help-0");
+  await expect(trigger).toHaveText("i");
   await expect(panel).toBeHidden();
   await trigger.hover();
   await expect(panel).toBeVisible();
-  const image = panel.getByRole("img", { name: /concrete block/i });
-  await expect(image).toBeVisible();
-  expect(await image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
-  const box = await image.boundingBox();
-  if (!box) throw new Error("Missing diagram.");
-  expect(box.height / box.width).toBeCloseTo(415 / 679, 1);
-  await page.screenshot({ path: testInfo.outputPath("support-diagram-hover.png") });
+  await expect(panel.locator("strong")).toHaveText("Mechanical support required");
+  await expect(panel).toContainText("The base of the pole is required to be mechanically supported to prevent movement. A concrete block support design is required to be completed and submitted as part of the Ausgrid approvals process.");
+  await expect(panel.locator("img")).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath("support-information-hover.png") });
   await page.mouse.move(0, 0);
   await expect(panel).toBeHidden();
   await trigger.focus();
@@ -566,8 +563,8 @@ test("incomplete details remain available without native popovers", async ({ pag
 
 test("shared help supports hover, focus and dismissal without submitting the form", async ({ page }) => {
   await expect(page.locator(".notice")).toHaveText("All requests require submission to Ausgrid and approval to authorise excavation.");
-  const trigger = page.getByRole("button", { name: "Help: Pole register", exact: true });
-  const panel = page.locator("#register-help");
+  const trigger = page.getByRole("button", { name: "Help: Find a pole to add", exact: true });
+  const panel = page.locator("#batch-pole-help");
   await expect(panel).toBeHidden();
   await trigger.hover();
   await expect(panel).toBeVisible();
@@ -609,10 +606,10 @@ test("shared help supports hover, focus and dismissal without submitting the for
 
 test("help fits the viewport across breakpoints and essential guidance stays visible", async ({ page }, testInfo) => {
   const dataHelp = page.getByRole("button", { name: "Help: Data status", exact: true });
-  const registerHelp = page.getByRole("button", { name: "Help: Pole register", exact: true });
+  const registerHelp = page.getByRole("button", { name: "Help: Find a pole to add", exact: true });
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const [trigger, id] of [[dataHelp, "data-help"], [registerHelp, "register-help"]] as const) {
+    for (const [trigger, id] of [[dataHelp, "data-help"], [registerHelp, "batch-pole-help"]] as const) {
       await trigger.click();
       const panel = page.locator(`#${id}`);
       await expect(panel).toBeVisible();
@@ -630,7 +627,7 @@ test("help fits the viewport across breakpoints and essential guidance stays vis
     expect(await dataHelp.evaluate((button) => getComputedStyle(button).fontSize))
       .toBe(await registerHelp.evaluate((button) => getComputedStyle(button).fontSize));
     expect(await page.locator("#data-help").evaluate((panel) => getComputedStyle(panel).fontSize))
-      .toBe(await page.locator("#register-help").evaluate((panel) => getComputedStyle(panel).fontSize));
+      .toBe(await page.locator("#batch-pole-help").evaluate((panel) => getComputedStyle(panel).fontSize));
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   }
   for (const id of ["batch-pole-help", "batch-measurement-help"]) {
@@ -689,17 +686,16 @@ test("explanatory text remains available without native popover support", async 
   });
   await page.reload();
   await expect(page.locator("#data-status")).toContainText("Ready:");
-  await expect(page.locator("#register-help")).toBeVisible();
-  await expect(page.locator("#register-help")).toContainText("Select a suggestion to add a pole immediately");
-  await expect(page.locator('[data-help="register-help"]')).toBeHidden();
+  await expect(page.locator("#data-help")).toBeVisible();
+  await expect(page.locator('[data-help="data-help"]')).toBeHidden();
   await expect(page.locator("#batch-criteria-help")).toBeVisible();
 });
 
 test.describe("touch help", () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 900 } });
   test("a first tap opens help, a second closes it, and outside taps dismiss it", async ({ page }) => {
-    const trigger = page.getByRole("button", { name: "Help: Pole register", exact: true });
-    const panel = page.locator("#register-help");
+    const trigger = page.getByRole("button", { name: "Help: Data status", exact: true });
+    const panel = page.locator("#data-help");
     await trigger.tap();
     await expect(panel).toBeVisible();
     await trigger.tap();

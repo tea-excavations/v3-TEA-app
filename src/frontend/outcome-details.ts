@@ -64,54 +64,31 @@ export function supportBlocksTable(requirement: { readonly blocksRequired: numbe
   return table;
 }
 
-export const blockSupportDiagram = Object.freeze({
-  src: "./images/block-support-diagram.png",
-  alt: "Side view of a concrete block restraining a pole through a tensioned base chain attached 750 mm above ground level, with 1200 mm minimum dimensions shown.",
-  width: 679,
-  height: 415,
+export const blockSupportInformation = Object.freeze({
+  title: "Mechanical support required",
+  text: "The base of the pole is required to be mechanically supported to prevent movement. A concrete block support design is required to be completed and submitted as part of the Ausgrid approvals process.",
 });
 
-// The trigger is an image symbol and stays hidden until help-popover.ts registers it, so without popover support the panel simply stays visible.
-export function blockSupportDiagramHelp(id: string): { readonly button: HTMLButtonElement; readonly panel: HTMLElement } {
-  const svgNamespace = "http://www.w3.org/2000/svg";
+// The trigger stays hidden until help-popover.ts registers it, so without popover support the panel simply stays visible.
+export function blockSupportHelp(id: string): { readonly button: HTMLButtonElement; readonly panel: HTMLElement } {
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "help-trigger diagram-trigger";
+  button.className = "help-trigger information-trigger";
   button.dataset.help = id;
-  button.setAttribute("aria-label", "Show block support diagram");
+  button.setAttribute("aria-label", "Show pole support information");
   button.hidden = true;
-  const icon = document.createElementNS(svgNamespace, "svg");
-  icon.setAttribute("viewBox", "0 0 24 24");
-  icon.setAttribute("width", "20");
-  icon.setAttribute("height", "20");
-  icon.setAttribute("fill", "none");
-  icon.setAttribute("stroke", "currentColor");
-  icon.setAttribute("stroke-width", "1.8");
-  icon.setAttribute("stroke-linecap", "round");
-  icon.setAttribute("stroke-linejoin", "round");
+  const icon = document.createElement("span");
   icon.setAttribute("aria-hidden", "true");
-  icon.setAttribute("focusable", "false");
-  for (const [tag, attributes] of [
-    ["rect", { x: "3", y: "4", width: "18", height: "16", rx: "2" }],
-    ["circle", { cx: "9", cy: "10", r: "1.6" }],
-    ["path", { d: "M21 16l-5-5-8 8" }],
-  ] as const) {
-    const part = document.createElementNS(svgNamespace, tag);
-    for (const [name, value] of Object.entries(attributes)) part.setAttribute(name, value);
-    icon.append(part);
-  }
+  icon.textContent = "i";
   button.append(icon);
   const panel = document.createElement("div");
   panel.id = id;
-  panel.className = "help-text support-diagram-help";
-  const image = document.createElement("img");
-  image.src = blockSupportDiagram.src;
-  image.alt = blockSupportDiagram.alt;
-  image.width = blockSupportDiagram.width;
-  image.height = blockSupportDiagram.height;
-  const caption = document.createElement("p");
-  caption.textContent = "Block support: a concrete block provides restraint through a tensioned base chain.";
-  panel.append(image, caption);
+  panel.className = "help-text support-information-help";
+  const heading = document.createElement("strong");
+  heading.textContent = blockSupportInformation.title;
+  const paragraph = document.createElement("p");
+  paragraph.textContent = blockSupportInformation.text;
+  panel.append(heading, paragraph);
   return { button, panel };
 }
 
