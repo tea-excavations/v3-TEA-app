@@ -29,6 +29,23 @@ describe("pole species lookup", () => {
     expect(createPoleSpeciesLookup([{ ...speciesRecords[0], "stress-grade": "S3" }]))
       .toMatchObject({ status: "failed", failure: { code: "invalid-dataset" } });
   });
+
+  test("adds concrete S1 (100MPa) and S2 (80MPa) grade options flagged as not species-mapped", () => {
+    const lookup = speciesLookup();
+    expect(lookup.get("S1")).toMatchObject({
+      key: "S1", description: "S1 = 100MPa", "stress-grade": "S1", "fb-mpa": 100, mapped: false,
+    });
+    expect(lookup.get("S2")).toMatchObject({
+      key: "S2", description: "S2 = 80MPa", "stress-grade": "S2", "fb-mpa": 80, mapped: false,
+    });
+    expect(lookup.get("GI")).toMatchObject({ mapped: true });
+    expect(lookup.get("SG")).toMatchObject({ mapped: true });
+  });
+
+  test("rejects dataset species keys that collide with a concrete grade option", () => {
+    expect(createPoleSpeciesLookup([{ ...speciesRecords[0], key: "s1" }]))
+      .toMatchObject({ status: "failed", failure: { code: "invalid-dataset" } });
+  });
 });
 
 describe("flowchart pole measurements", () => {
@@ -48,17 +65,28 @@ describe("flowchart pole measurements", () => {
     });
   });
 
-  test("uses S2 when timber species is absent and rounds an exact length tie down", () => {
+  test("uses S1 (100MPa) when timber species is absent and rounds an exact length tie down", () => {
     const result = derivePoleMeasurements({
       material: "timber", poleDisc: null, lengthAboveGroundM: 9.75, circumferenceMm: 900,
-    }, contextFor("wood", [11, 12], [14, 16]), speciesLookup());
+    }, contextFor("wood", [11, 12], [14, 16, 20]), speciesLookup());
 
     expect(result).toMatchObject({
       status: "ok",
       value: {
-        poleLengthM: 11, embedmentDepthM: 1.25, ultimateStrengthKn: 16,
-        stressGrade: "S2", speciesKey: null,
+        poleLengthM: 11, embedmentDepthM: 1.25, ultimateStrengthKn: 20,
+        stressGrade: "S1", speciesKey: null,
       },
+    });
+  });
+
+  test.each([["S1", 20, 100], ["S2", 16, 80]])("treats concrete grade option %s as %i kN / %i MPa", (key, strength) => {
+    const result = derivePoleMeasurements({
+      material: "timber", poleDisc: null, lengthAboveGroundM: 9.75, circumferenceMm: 900, speciesKey: key.toLowerCase(),
+    }, contextFor("wood", [11, 12], [14, 16, 20]), speciesLookup());
+
+    expect(result).toMatchObject({
+      status: "ok",
+      value: { ultimateStrengthKn: strength, stressGrade: key, speciesKey: key },
     });
   });
 
@@ -99,7 +127,7 @@ describe("flowchart pole measurements", () => {
 
     expect(result).toMatchObject({
       status: "ok",
-      value: { ultimateStrengthKn: 16, calculatedUltimateStrengthKn: expect.closeTo(2.53, 2) },
+      value: { ultimateStrengthKn: 16, calculatedUltimateStrengthKn: expect.closeTo(3.17, 2) },
     });
   });
 
@@ -108,8 +136,8 @@ describe("flowchart pole measurements", () => {
     const derive = (circumferenceMm: number) => derivePoleMeasurements({
       material: "timber", poleDisc: null, lengthAboveGroundM: 10, circumferenceMm,
     }, context, speciesLookup());
-    expect(derive(900)).toMatchObject({ status: "ok", value: { calculatedUltimateStrengthKn: expect.closeTo(14.76, 1), ultimateStrengthKn: 16 } });
-    expect(derive(850)).toMatchObject({ status: "ok", value: { calculatedUltimateStrengthKn: expect.closeTo(12.4, 1), ultimateStrengthKn: 10 } });
+    expect(derive(840)).toMatchObject({ status: "ok", value: { calculatedUltimateStrengthKn: expect.closeTo(15.0, 1), ultimateStrengthKn: 16 } });
+    expect(derive(780)).toMatchObject({ status: "ok", value: { calculatedUltimateStrengthKn: expect.closeTo(12.0, 1), ultimateStrengthKn: 10 } });
     expect(derive(1500)).toMatchObject({ status: "ok", value: { ultimateStrengthKn: 24 } });
   });
 

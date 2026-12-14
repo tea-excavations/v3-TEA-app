@@ -446,7 +446,7 @@ export function createBatchController(options: BatchControllerOptions) {
       }
       const needsFormula = !row.values.poleDiscPresent || !row.values.poleDiscStrengthKn.trim();
       const species = context ? [...context.speciesLookup.values()].map((item) => ({
-        value: item.key, label: `${item.key} - ${item.description}`,
+        value: item.key, label: item.mapped ? `${item.key} - ${item.description}` : item.description,
       })) : row.values.speciesKey ? [{ value: row.values.speciesKey, label: row.values.speciesKey }] : [];
       const lengths = available?.status === "ok" ? available.value.lengthsM
         : row.values.poleDiscLengthM ? [row.values.poleDiscLengthM] : [];
@@ -458,7 +458,7 @@ export function createBatchController(options: BatchControllerOptions) {
       field("poleDiscLengthM", "Pole length on disc (m)", lengths, null, !row.values.poleDiscPresent);
       field("poleDiscStrengthKn", "Pole disc strength (kN)", strengths, "No pole strength on disc", !row.values.poleDiscPresent);
       field("circumferenceMm", "Circumference at ground (mm)", undefined, "Choose", !needsFormula);
-      field("speciesKey", "Pole species (optional)", species, "No species info", !needsFormula);
+      field("speciesKey", "Pole species (optional)", species, "No species (100MPa)", !needsFormula);
       field("occurrence", "Occurrence (required)", availableOccurrenceOptions(occurrences), null);
       field("criticality", "Criticality (required)", criticalityOptions, null);
       const action = document.createElement("td");
