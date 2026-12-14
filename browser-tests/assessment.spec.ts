@@ -563,8 +563,8 @@ test("incomplete details remain available without native popovers", async ({ pag
 
 test("shared help supports hover, focus and dismissal without submitting the form", async ({ page }) => {
   await expect(page.locator(".notice")).toHaveText("All requests require submission to Ausgrid and approval to authorise excavation.");
-  const trigger = page.getByRole("button", { name: "Help: Pole register", exact: true });
-  const panel = page.locator("#register-help");
+  const trigger = page.getByRole("button", { name: "Help: Find a pole to add", exact: true });
+  const panel = page.locator("#batch-pole-help");
   await expect(panel).toBeHidden();
   await trigger.hover();
   await expect(panel).toBeVisible();
@@ -606,10 +606,10 @@ test("shared help supports hover, focus and dismissal without submitting the for
 
 test("help fits the viewport across breakpoints and essential guidance stays visible", async ({ page }, testInfo) => {
   const dataHelp = page.getByRole("button", { name: "Help: Data status", exact: true });
-  const registerHelp = page.getByRole("button", { name: "Help: Pole register", exact: true });
+  const registerHelp = page.getByRole("button", { name: "Help: Find a pole to add", exact: true });
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const [trigger, id] of [[dataHelp, "data-help"], [registerHelp, "register-help"]] as const) {
+    for (const [trigger, id] of [[dataHelp, "data-help"], [registerHelp, "batch-pole-help"]] as const) {
       await trigger.click();
       const panel = page.locator(`#${id}`);
       await expect(panel).toBeVisible();
@@ -627,7 +627,7 @@ test("help fits the viewport across breakpoints and essential guidance stays vis
     expect(await dataHelp.evaluate((button) => getComputedStyle(button).fontSize))
       .toBe(await registerHelp.evaluate((button) => getComputedStyle(button).fontSize));
     expect(await page.locator("#data-help").evaluate((panel) => getComputedStyle(panel).fontSize))
-      .toBe(await page.locator("#register-help").evaluate((panel) => getComputedStyle(panel).fontSize));
+      .toBe(await page.locator("#batch-pole-help").evaluate((panel) => getComputedStyle(panel).fontSize));
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   }
   for (const id of ["batch-pole-help", "batch-measurement-help"]) {
@@ -686,17 +686,16 @@ test("explanatory text remains available without native popover support", async 
   });
   await page.reload();
   await expect(page.locator("#data-status")).toContainText("Ready:");
-  await expect(page.locator("#register-help")).toBeVisible();
-  await expect(page.locator("#register-help")).toContainText("Select a suggestion to add a pole immediately");
-  await expect(page.locator('[data-help="register-help"]')).toBeHidden();
+  await expect(page.locator("#data-help")).toBeVisible();
+  await expect(page.locator('[data-help="data-help"]')).toBeHidden();
   await expect(page.locator("#batch-criteria-help")).toBeVisible();
 });
 
 test.describe("touch help", () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 900 } });
   test("a first tap opens help, a second closes it, and outside taps dismiss it", async ({ page }) => {
-    const trigger = page.getByRole("button", { name: "Help: Pole register", exact: true });
-    const panel = page.locator("#register-help");
+    const trigger = page.getByRole("button", { name: "Help: Data status", exact: true });
+    const panel = page.locator("#data-help");
     await trigger.tap();
     await expect(panel).toBeVisible();
     await trigger.tap();
