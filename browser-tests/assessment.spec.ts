@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
     if (filename === "poles.json") {
       const poles = Array.from({ length: batchAssessmentPolicy.maximumPoles + 1 }, (_, index) =>
         poleRecord({ "pole-number": String(index).padStart(6, "0") }));
-      poles.push(poleRecord({ "pole-number": "07" }), poleRecord({ "pole-number": "900001", "type-material": "concrete", "sap-pole-length": 14 }));
+      poles.push(poleRecord({ "pole-number": "07" }), poleRecord({ "pole-number": "900001", "type-material": "concrete", "pole-length": 14 }));
       await route.fulfill({ json: poles });
       return;
     }
@@ -74,7 +74,7 @@ async function calculateBatch(page: Page): Promise<void> {
 async function loadDiagnosticPoles(page: Page): Promise<void> {
   await page.route("**/data/poles.json", async (route) => {
     await route.fulfill({ json: [
-      poleRecord({ "pole-number": "000000", "sap-pole-length": 13 }),
+      poleRecord({ "pole-number": "000000", "pole-length": 13 }),
       poleRecord({ "pole-number": "000001", "soil-type": null }),
       poleRecord({ "pole-number": "000002" }),
     ] });
@@ -722,7 +722,7 @@ test.describe("touch help", () => {
 
 test("pole disc measurements are used and stored SAP values are never fallbacks", async ({ page }) => {
   await page.route("**/data/poles.json", async (route) => {
-    await route.fulfill({ json: [poleRecord({ "pole-number": "000000", "sap-pole-length": 13 })] });
+    await route.fulfill({ json: [poleRecord({ "pole-number": "000000", "pole-length": 13 })] });
   });
   await page.route("**/data/pec-timber.json", async (route) => {
     await route.fulfill({ json: [

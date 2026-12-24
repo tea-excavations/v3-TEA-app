@@ -1,16 +1,20 @@
 import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import ExcelJS from "exceljs";
 import { afterEach, describe, expect, test } from "vitest";
-import { buildData, pecSources, poleWorksheetName } from "../scripts/data/build-data.js";
-import { loadContractorPoles } from "../scripts/data/contractor-poles.js";
+import { buildData, pecSources, poleSource, poleWorksheetName } from "../scripts/data/build-data.js";
 import { cleanPecRecord, cleanPoleRecord, cleanSpeciesMapRecord, kebabCase, selectColumns } from "../scripts/data/clean-records.js";
 import { assertPecRecord, assertPoleRecord, assertSpeciesMapRecord, assessRisk, createPoleLookup, findPole } from "../src/index.js";
 
-const poleHeaders = ["Label", "Type Material", "Model Pole Length", "Sap Pole Length", "Neara Ultimate Strength", "Sap Pole Asset Details Sap Ultimate Strength", "Soil Type"];
-const poleValues = [" 000123 ", " Timber ", "12", "12", "10", " 48 KN ", " ad "];
+const poleHeaders = ["Assembly", "Material Type", "Pole Diameter", "Pole Length", "Timber Species Id", "Owner", "Soil Type"];
+const poleValues = [" 000123 ", " Timber ", "300", "12", " GI Ironbark, grey ", " AUSGRID ", " ad "];
+const privatePoleHeaders = [
+  "Design Strength", "Equipment Number", "Extract Date", "Gis Id", "Material Sub Type", "Pole Diameter Measuring Point",
+  "Pole Reinforced Strength", "Pole Reinstatement Date", "Pole Reinstatement Type", "Pole Residual Strength", "Private",
+  "Specification", "Standard Pole Size", "Startup Date", "Status", "Type", "Ultimate Strength", "Depot", "Global Id", "location",
+];
+const privatePoleValues = privatePoleHeaders.map(() => "PRIVATE");
 const pecHeaders = ["Pole Type", "Length", "UltimateTipLoad", "Backfill", "Soil Code", "Occurrence", "Criticality", "GroundSlope", "ValidCalc", "RequiredEmbedmentDepthSustained", "RequiredEmbedmentDepthServiceability", "RequiredEmbedmentDepthUltimate", "PartialExcavationDepth", "RequiredEmbedmentDepthSustained_PE"];
 const pecValues = ["Timber", "12", "10", "Concrete", "ad", "Crests, upper slopes", "0", "0", "TRUE", "2", "2", "2", "0.5", "2"];
 const speciesHeaders = ["Key", "Description", "Stress Grade", "Source"];
@@ -29,14 +33,14 @@ async function fixtures(): Promise<{ sourceDir: string; outputDir: string; root:
   temporaryDirectories.push(root);
   const sourceDir = join(root, "source");
   await mkdir(join(sourceDir, "PEC"), { recursive: true });
-  await mkdir(join(sourceDir, "Poles"));
+  await mkdir(join(sourceDir, "New-GIS-Poles"));
   await mkdir(join(sourceDir, "Species-Map"));
   const workbook = new ExcelJS.Workbook();
   workbook.addWorksheet("Summary").addRow(["Not the pole data"]);
   const sheet = workbook.addWorksheet(poleWorksheetName);
-  sheet.addRow([...poleHeaders, "Location", "Id"]);
-  sheet.addRow([...poleValues, "PRIVATE", "PRIVATE"]);
-  await workbook.xlsx.writeFile(join(sourceDir, "Poles", "1-poles-data.xlsx"));
+  sheet.addRow([...poleHeaders, ...privatePoleHeaders]);
+  sheet.addRow([...poleValues, ...privatePoleValues]);
+  await workbook.xlsx.writeFile(join(sourceDir, poleSource));
   await writeSpeciesWorkbook(join(sourceDir, "Species-Map", "Pole species strength map.xlsx"));
   const csv = `${pecHeaders.join(",")},SA_Viable\n${pecValues.map((value) => `"${value}"`).join(",")},PRIVATE\n`;
   for (const entry of pecSources) await writeFile(join(sourceDir, "PEC", entry.source), csv);
@@ -55,14 +59,18 @@ describe("data cleaning", () => {
   test.each([[" UltimateTipLoad ", "ultimate-tip-load"], ["Model SRID", "model-srid"], ["RequiredEmbedmentDepthSustained_PE", "required-embedment-depth-sustained-pe"]])("normalizes %s", (header, expected) => {
     expect(kebabCase(header)).toBe(expected);
   });
-  test("drops private pole columns case-insensitively and preserves IDs", () => {
-    const headers = [...poleHeaders, "Id", "Model Srid", "Depot", "Global Id", "Type", "Gis Specification", "BASE LOCATION X"];
-    const record = cleanPoleRecord(poleValues, selectColumns(headers, "poles"));
-    expect(record["pole-number"]).toBe("000123");
-    expect(record["type-material"]).toBe("Timber");
-    expect(record["model-pole-length"]).toBe(12);
-    expect(record["sap-pole-asset-details-sap-ultimate-strength"]).toBe("48 KN");
-    expect(Object.keys(record)).toHaveLength(7);
+  test("keeps only the used and preserved pole columns and drops every private column", () => {
+    const record = cleanPoleRecord([...poleValues, ...privatePoleValues], selectColumns([...poleHeaders, ...privatePoleHeaders], "poles"));
+    expect(record).toEqual({
+      "pole-number": "000123", "type-material": "Timber", "soil-type": "ad",
+      "pole-diameter": 300, "pole-length": 12, "timber-species-id": "GI Ironbark, grey", owner: "AUSGRID",
+    });
+  });
+  test("preserves numeric Assembly values and blank pole fields as null", () => {
+    const columns = selectColumns(poleHeaders, "poles");
+    expect(cleanPoleRecord([276728, "", "", 0, "", "", ""], columns)).toMatchObject({
+      "pole-number": "276728", "type-material": null, "soil-type": null, "pole-diameter": null, "pole-length": 0, "timber-species-id": null, owner: null,
+    });
   });
   test("drops SA columns, parses booleans, and preserves nulls and quoted text", () => {
     const values = [...pecValues];
@@ -114,7 +122,7 @@ describe("data cleaning", () => {
     const pec = cleanPecRecord(pecValues, selectColumns(pecHeaders, "pec"));
     expect(() => assertPoleRecord(pole)).not.toThrow();
     expect(() => assertPecRecord(pec)).not.toThrow();
-    expect(() => assertPoleRecord({ ...pole, "model-pole-length": NaN })).toThrow(/numeric/);
+    expect(() => assertPoleRecord({ ...pole, "pole-length": NaN })).toThrow(/numeric/);
     expect(() => assertPoleRecord({ ...pole, location: "private" })).toThrow(/Unexpected/);
     expect(() => assertPoleRecord({ "pole-number": "000123" })).toThrow();
     expect(() => assertPecRecord({ ...pec, "valid-calc": "FALSE" })).toThrow(/boolean/);
@@ -133,7 +141,7 @@ describe("local data build", () => {
     expect(json).not.toContain("PRIVATE");
     const lookup = createPoleLookup(JSON.parse(json) as unknown[]);
     const pole = findPole(lookup, " 000123 ");
-    expect(pole?.["model-pole-length"]).toBe(12);
+    expect(pole?.["pole-length"]).toBe(12);
     expect(findPole(lookup, "absent")).toBeUndefined();
     expect(assessRisk({ poleNumber: pole!["pole-number"], poleLengthM: 12, measuredEmbedmentDepthM: 2 }).status).toBe("not-assessed");
     const pec = JSON.parse(await readFile(join(options.outputDir, "pec-timber.json"), "utf8")) as Record<string, unknown>[];
@@ -170,84 +178,55 @@ describe("local data build", () => {
   test("fails for missing sources and missing worksheet", async () => {
     const options = await fixtures();
     await expect(buildData({ ...options, worksheetName: "Missing" })).rejects.toThrow(/worksheet/);
-    await rm(join(options.sourceDir, "Poles", "1-poles-data.xlsx"));
+    await rm(join(options.sourceDir, poleSource));
     await expect(buildData(options)).rejects.toThrow();
   });
-  test("keeps the first spreadsheet occurrence while browser lookup still rejects duplicate keys", async () => {
+  test("keeps the first spreadsheet occurrence, matching duplicates by lookup key, and reports what was skipped", async () => {
     const options = await fixtures();
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet(poleWorksheetName);
     sheet.addRow(poleHeaders);
     sheet.addRow(poleValues);
-    sheet.addRow(["000123", "Steel", "15", ...poleValues.slice(3)]);
-    sheet.addRow(poleValues);
-    await workbook.xlsx.writeFile(join(options.sourceDir, "Poles", "1-poles-data.xlsx"));
+    sheet.addRow(["000123", "Steel", "310", ...poleValues.slice(3)]);
+    sheet.addRow(["sy-1", "Wood", "", "", "", "", "ad"]);
+    sheet.addRow(["SY1", "Metal", "", "", "", "", "gy"]);
+    await workbook.xlsx.writeFile(join(options.sourceDir, poleSource));
     const summaries = await buildData(options);
     const record = cleanPoleRecord(poleValues, selectColumns(poleHeaders, "poles"));
-    expect(summaries.find((summary) => summary.file === "poles.json")?.rows).toBe(1);
-    expect(JSON.parse(await readFile(join(options.outputDir, "poles.json"), "utf8"))).toEqual([record]);
+    const poleSummary = summaries.find((summary) => summary.file === "poles.json");
+    expect(poleSummary?.rows).toBe(2);
+    expect(poleSummary?.skippedDuplicates).toEqual(["000123", "SY1"]);
+    const records = JSON.parse(await readFile(join(options.outputDir, "poles.json"), "utf8")) as unknown[];
+    expect(records[0]).toEqual(record);
+    expect(records[1]).toMatchObject({ "pole-number": "sy-1", "type-material": "Wood" });
+    expect(() => createPoleLookup(records)).not.toThrow();
     expect(() => createPoleLookup([record, record])).toThrow(/Duplicate/);
   });
-  test("preserves Excel zero-padded numeric identifiers and cached formula results", async () => {
+  test("preserves Excel zero-padded numeric identifiers, cached formula results and poles without a material", async () => {
     const options = await fixtures();
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet(poleWorksheetName);
     sheet.addRow(poleHeaders);
-    const row = sheet.addRow([123, "Timber", { formula: "6+6", result: 12 }, "12", "10", "10", "ad"]);
+    const row = sheet.addRow([123, "Timber", "300", { formula: "6+6", result: 12 }, "GI Ironbark, grey", "AUSGRID", "ad"]);
     row.getCell(1).numFmt = "000000";
-    await workbook.xlsx.writeFile(join(options.sourceDir, "Poles", "1-poles-data.xlsx"));
+    sheet.addRow(["PY1", null, null, 0, null, "PRIVATE", "lh"]);
+    await workbook.xlsx.writeFile(join(options.sourceDir, poleSource));
     await buildData(options);
     const records = JSON.parse(await readFile(join(options.outputDir, "poles.json"), "utf8")) as Record<string, unknown>[];
     expect(records[0]?.["pole-number"]).toBe("000123");
-    expect(records[0]?.["model-pole-length"]).toBe(12);
+    expect(records[0]?.["pole-length"]).toBe(12);
+    expect(records[1]).toEqual({
+      "pole-number": "PY1", "type-material": null, "soil-type": "lh", "pole-diameter": null, "pole-length": 0, "timber-species-id": null, owner: "PRIVATE",
+    });
   });
-  test("adds contractor poles that are missing from the spreadsheet, and the spreadsheet wins on duplicates", async () => {
+  test("rejects an unexpected pole column so new private data cannot leak by accident", async () => {
     const options = await fixtures();
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet(poleWorksheetName);
-    sheet.addRow(poleHeaders);
-    sheet.addRow(poleValues);
-    sheet.addRow(["sy-10915", "Steel", "15", "15", "10", "10", "ad"]);
-    await workbook.xlsx.writeFile(join(options.sourceDir, "Poles", "1-poles-data.xlsx"));
-    const contractorPolesPath = join(options.root, "contractor-poles.json");
-    await writeFile(contractorPolesPath, JSON.stringify({ "type-material": "wood", "soil-type": "gy", "pole-numbers": ["000123", "SY10915", "SY10917"] }));
-    const summaries = await buildData({ ...options, contractorPolesPath });
-    expect(summaries.find((summary) => summary.file === "poles.json")?.rows).toBe(3);
-    const records = JSON.parse(await readFile(join(options.outputDir, "poles.json"), "utf8")) as Record<string, unknown>[];
-    expect(records.map((record) => record["pole-number"])).toEqual(["000123", "sy-10915", "SY10917"]);
-    expect(records[1]).toMatchObject({ "type-material": "Steel", "soil-type": "ad" });
-    expect(records[2]).toEqual({
-      "pole-number": "SY10917", "type-material": "wood", "soil-type": "gy", "model-pole-length": null, "sap-pole-length": null,
-      "neara-ultimate-strength": null, "sap-pole-asset-details-sap-ultimate-strength": null,
-    });
-    const lookup = createPoleLookup(records);
-    expect(findPole(lookup, "SY-10917")?.["soil-type"]).toBe("gy");
-  });
-  test("builds without contractor poles when no file is given", async () => {
-    const options = await fixtures();
-    const summaries = await buildData(options);
-    expect(summaries.find((summary) => summary.file === "poles.json")?.rows).toBe(1);
-  });
-  test.each([
-    [{ "type-material": "wood", "pole-numbers": ["SY10917"] }, /soil-type/],
-    [{ "type-material": "plastic", "soil-type": "gy", "pole-numbers": ["SY10917"] }, /material/],
-    [{ "type-material": "wood", "soil-type": "gy", "pole-numbers": ["SY10917", " "] }, /pole number/],
-    [{ "type-material": "wood", "soil-type": "gy", "pole-numbers": [] }, /pole number/],
-  ])("rejects an invalid contractor poles file and keeps the previous data", async (contents, message) => {
-    const options = await fixtures();
-    await buildData(options);
-    const previous = await readFile(join(options.outputDir, "poles.json"), "utf8");
-    const contractorPolesPath = join(options.root, "contractor-poles.json");
-    await writeFile(contractorPolesPath, JSON.stringify(contents));
-    await expect(buildData({ ...options, contractorPolesPath })).rejects.toThrow(message);
-    expect(await readFile(join(options.outputDir, "poles.json"), "utf8")).toBe(previous);
-  });
-  test("the committed contractor poles file is valid, hyphen-free and unique", async () => {
-    const poles = await loadContractorPoles(fileURLToPath(new URL("../data/contractor-poles.json", import.meta.url)));
-    expect(poles).toHaveLength(45);
-    expect(poles.every((pole) => /^SY\d{5}$/.test(pole["pole-number"]) && pole["soil-type"] === "gy" && pole["type-material"] === "wood")).toBe(true);
-    expect(new Set(poles.map((pole) => pole["pole-number"])).size).toBe(45);
-    expect(() => createPoleLookup(poles)).not.toThrow();
+    sheet.addRow([...poleHeaders, "Secret"]);
+    sheet.addRow([...poleValues, "PRIVATE"]);
+    await workbook.xlsx.writeFile(join(options.sourceDir, poleSource));
+    await expect(buildData(options)).rejects.toThrow(/Unexpected poles column/);
   });
   test("rejects overlapping source and output directories", async () => {
     const options = await fixtures();

@@ -9,8 +9,7 @@ export const calculatorInput: CalculatorInput = {
 export function poleRecord(overrides: Partial<PoleRecord> = {}): PoleRecord {
   return {
     "pole-number": "000123", "type-material": "wood", "soil-type": "ad",
-    "sap-pole-length": 12, "model-pole-length": 11, "neara-ultimate-strength": 32,
-    "sap-pole-asset-details-sap-ultimate-strength": "48 KN", ...overrides,
+    "pole-diameter": 300, "pole-length": 12, "timber-species-id": "GI Ironbark, grey", owner: "AUSGRID", ...overrides,
   };
 }
 

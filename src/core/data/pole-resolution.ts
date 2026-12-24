@@ -53,9 +53,6 @@ export function resolvePoleInfo(pole: PoleRecord, input: CalculatorInput): Outco
     status: "ok",
     value: {
       poleNumber: pole["pole-number"], material, soilCode,
-      sapPoleLengthM: pole["sap-pole-length"], modelPoleLengthM: pole["model-pole-length"],
-      sapPoleStrengthText: pole["sap-pole-asset-details-sap-ultimate-strength"],
-      nearaPoleStrengthKn: pole["neara-ultimate-strength"],
       resolvedPoleLengthM: length.value.value, lengthSource: length.value.source,
       resolvedPoleStrengthKn: strength.value.value, strengthSource: strength.value.source,
     },

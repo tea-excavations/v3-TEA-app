@@ -7,10 +7,10 @@ import { parse } from "csv-parse";
 import ExcelJS from "exceljs";
 import type { PecRecord, PoleRecord, SpeciesMapRecord } from "../../src/core/data/records.js";
 import { poleKey } from "../../src/core/data/pole-lookup.js";
-import { loadContractorPoles } from "./contractor-poles.js";
 import { cleanPecRecord, cleanPoleRecord, cleanSpeciesMapRecord, selectColumns, type Column, type SourceValue } from "./clean-records.js";
 
-export const poleWorksheetName = "aug_gis~GIS - Poles (Project_dC";
+export const poleWorksheetName = "in";
+export const poleSource = join("New-GIS-Poles", "GIS-poles-2026.xlsx");
 export const speciesMapWorksheetName = "in";
 export const speciesMapSource = join("Species-Map", "Pole species strength map.xlsx");
 export const pecSources = [
@@ -25,9 +25,14 @@ export interface DataBuildOptions {
   sourceDir: string;
   outputDir: string;
   worksheetName?: string;
-  contractorPolesPath?: string;
 }
-export interface DatasetSummary { file: string; rows: number; bytes: number }
+export interface DatasetSummary {
+  file: string;
+  rows: number;
+  bytes: number;
+  // Pole numbers skipped because an earlier row already used the same lookup key.
+  skippedDuplicates?: string[];
+}
 
 function* storedRows(sheet: ExcelJS.Worksheet): Generator<ExcelJS.Row> {
   for (let rowNumber = 1; rowNumber <= sheet.rowCount; rowNumber++) yield sheet.getRow(rowNumber);
@@ -50,7 +55,7 @@ function cellValue(cell: ExcelJS.Cell, identifier = false): SourceValue {
   throw new Error("Unsupported Excel cell value; expected text, number, boolean or blank.");
 }
 
-async function* readPoles(path: string, worksheetName: string): AsyncGenerator<PoleRecord> {
+async function* readPoles(path: string, worksheetName: string, skippedDuplicates: string[]): AsyncGenerator<PoleRecord> {
   let sheets: Iterable<ExcelJS.Worksheet> | AsyncIterable<ExcelJS.stream.xlsx.WorksheetReader>;
   if ((await stat(path)).size <= 8 * 1024 * 1024) {
     const workbook = new ExcelJS.Workbook();
@@ -83,8 +88,12 @@ async function* readPoles(path: string, worksheetName: string): AsyncGenerator<P
         const values: SourceValue[] = [];
         for (const column of columns) values[column.index] = cellValue(row.getCell(column.index + 1), column.key === "pole-number");
         const record = cleanPoleRecord(values, columns);
-        if (identifiers.has(record["pole-number"])) continue;
-        identifiers.add(record["pole-number"]);
+        const key = poleKey(record["pole-number"]);
+        if (identifiers.has(key)) {
+          skippedDuplicates.push(record["pole-number"]);
+          continue;
+        }
+        identifiers.add(key);
         yield record;
       } catch (error) {
         throw new Error(`Poles row ${row.number}: ${(error as Error).message}`, { cause: error });
@@ -93,21 +102,6 @@ async function* readPoles(path: string, worksheetName: string): AsyncGenerator<P
     if (!columns) throw new Error("Pole worksheet is empty.");
   }
   if (!found) throw new Error("Configured pole worksheet was not found.");
-}
-
-// Contractor poles only fill gaps: any pole already in the spreadsheet wins.
-async function* withContractorPoles(spreadsheetPoles: AsyncIterable<PoleRecord>, contractorPoles: readonly PoleRecord[]): AsyncGenerator<PoleRecord> {
-  const keys = new Set<string>();
-  for await (const record of spreadsheetPoles) {
-    keys.add(poleKey(record["pole-number"]));
-    yield record;
-  }
-  for (const record of contractorPoles) {
-    const key = poleKey(record["pole-number"]);
-    if (keys.has(key)) continue;
-    keys.add(key);
-    yield record;
-  }
 }
 
 async function* readPec(path: string): AsyncGenerator<PecRecord> {
@@ -191,19 +185,20 @@ export async function buildData(options: DataBuildOptions): Promise<DatasetSumma
   const sourceDir = resolve(options.sourceDir);
   const outputDir = resolve(options.outputDir);
   if (contains(sourceDir, outputDir) || contains(outputDir, sourceDir)) throw new Error("Source and output directories must not overlap.");
-  const workbook = join(sourceDir, "Poles", "1-poles-data.xlsx");
+  const workbook = join(sourceDir, poleSource);
   const speciesWorkbook = join(sourceDir, speciesMapSource);
   for (const path of [workbook, speciesWorkbook, ...pecSources.map((entry) => join(sourceDir, "PEC", entry.source))]) {
     if (!(await stat(path)).isFile()) throw new Error(`Missing source file: ${basename(path)}`);
   }
-  const contractorPoles = options.contractorPolesPath ? await loadContractorPoles(resolve(options.contractorPolesPath)) : [];
   await mkdir(dirname(outputDir), { recursive: true });
   const stage = await mkdtemp(join(dirname(outputDir), ".data-build-"));
   const backup = `${stage}.previous`;
   let hasBackup = false;
   let published = false;
   try {
-    const summaries = [await writeDataset(join(stage, "poles.json"), withContractorPoles(readPoles(workbook, options.worksheetName ?? poleWorksheetName), contractorPoles))];
+    const skippedDuplicates: string[] = [];
+    const poleSummary = await writeDataset(join(stage, "poles.json"), readPoles(workbook, options.worksheetName ?? poleWorksheetName, skippedDuplicates));
+    const summaries: DatasetSummary[] = [{ ...poleSummary, skippedDuplicates }];
     summaries.push(await writeDataset(join(stage, "species-map.json"), readSpeciesMap(speciesWorkbook)));
     for (const entry of pecSources) {
       summaries.push(await writeDataset(join(stage, entry.output), readPec(join(sourceDir, "PEC", entry.source))));

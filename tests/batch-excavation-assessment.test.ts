@@ -414,9 +414,9 @@ describe("batch excavation assessment", () => {
 
   test.each([true, false])("preserves calculator failure precedence with weather=%s", (weather) => {
     const records = [
-      poleRecord({ "pole-number": "AT-LIMIT", "sap-pole-length": 17 }),
-      poleRecord({ "pole-number": "TOO-LONG", "sap-pole-length": 17.01 }),
-      poleRecord({ "pole-number": "NO-MATCH", "sap-pole-length": 13 }),
+      poleRecord({ "pole-number": "AT-LIMIT" }),
+      poleRecord({ "pole-number": "TOO-LONG" }),
+      poleRecord({ "pole-number": "NO-MATCH" }),
     ];
     const context = calculatorContext(records, { timber: [pecRecord({ length: 17 })] });
     const items = ["AT-LIMIT", "TOO-LONG", "NO-MATCH", "UNKNOWN", "BAD-INPUT"].map((number) => ({
@@ -441,14 +441,11 @@ describe("batch excavation assessment", () => {
     expect(assessed(result.entries[4])).toMatchObject({ calculator: { failure: { code: "invalid-input" } } });
   });
 
-  test("keeps each pole's material, criticality, occurrence and measured depth independent without stored-data fallbacks", () => {
+  test("keeps each pole's material, criticality, occurrence and measured depth independent", () => {
     const records = [
-      poleRecord({ "pole-number": "SAP", "model-pole-length": 15 }),
-      poleRecord({ "pole-number": "DISC", "sap-pole-length": null, "sap-pole-asset-details-sap-ultimate-strength": null }),
-      poleRecord({
-        "pole-number": "MODEL", "type-material": "steel", "sap-pole-length": null,
-        "sap-pole-asset-details-sap-ultimate-strength": null, "model-pole-length": 11, "neara-ultimate-strength": 32,
-      }),
+      poleRecord({ "pole-number": "SAP", "pole-length": 15 }),
+      poleRecord({ "pole-number": "DISC", "pole-length": null }),
+      poleRecord({ "pole-number": "MODEL", "type-material": "steel", "pole-length": 11 }),
     ];
     const context = calculatorContext(records, {
       timber: [pecRecord(), pecRecord({ length: 15, "ultimate-tip-load": 16 }), pecRecord({ length: 15, "ultimate-tip-load": 16, criticality: 1, occurrence: "River Flats", "required-embedment-depth-sustained-pe": 2 })],
