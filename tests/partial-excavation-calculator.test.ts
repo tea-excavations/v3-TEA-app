@@ -28,7 +28,7 @@ describe("partial excavation calculator", () => {
 		expect(assessPartialExcavation({ ...calculatorInput, onSiteEmbedmentDepthM: 2.35 }, context)).toMatchObject({ status: "calculated", calculatorEligible: true, requiredDepthBeforeExcavatingExactM: "2.35", embedmentMarginExactM: "0" });
 	});
 	test("rejects an explicitly supplied pole length above 17 m before PEC lookup", () => {
-		const context = calculatorContext([poleRecord({ "sap-pole-length": 18 })], {});
+		const context = calculatorContext([poleRecord({ "pole-length": 18 })], {});
 		expect(assessPartialExcavation({ ...calculatorInput, onSitePoleLengthM: 18 }, context)).toEqual({
 			status: "failed", calculatorEligible: false,
 			failure: { code: "pole-length-exceeds-limit", message: "Pole out of scope. Poles >17m can not be assessed with the TEA tool. Please download and send to Ausgrid for assistance on unsupported excavation." },
@@ -101,15 +101,15 @@ describe("partial excavation calculator", () => {
 		expect(assessPartialExcavation(calculatorInput, calculatorContext())).not.toHaveProperty("requestedLookup");
 	});
 	test("allows an explicitly supplied pole length of exactly 17 m to continue through the PEC assessment", () => {
-		const context = calculatorContext([poleRecord({ "sap-pole-length": 17 })], {
+		const context = calculatorContext([poleRecord({ "pole-length": 17 })], {
 			timber: [pecRecord({ length: 17 })],
 		});
 		expect(assessPartialExcavation({ ...calculatorInput, onSitePoleLengthM: 17 }, context)).toMatchObject({
 			status: "calculated", calculatorEligible: true, pole: { resolvedPoleLengthM: 17, lengthSource: "on-site" },
 		});
 	});
-	test("applies the length limit to the prioritised disc value rather than the stored SAP length", () => {
-		const context = calculatorContext([poleRecord({ "sap-pole-length": 18 })]);
+	test("applies the length limit to the on-site value rather than the stored pole length", () => {
+		const context = calculatorContext([poleRecord({ "pole-length": 18 })]);
 		expect(assessPartialExcavation(calculatorInput, context)).toMatchObject({
 			status: "calculated", pole: { resolvedPoleLengthM: 12, lengthSource: "on-site" },
 		});
@@ -142,8 +142,8 @@ describe("partial excavation calculator", () => {
 		expect(assessPartialExcavation({ ...calculatorInput, occurrence: "invented" }, calculatorContext())).toMatchObject({ status: "failed", failure: { code: "invalid-input", field: "occurrence" } });
 		expect(assessPartialExcavation({ ...calculatorInput, onSitePoleLengthM: 12.1 }, calculatorContext())).toMatchObject({ status: "failed", failure: { code: "invalid-input", field: "onSitePoleLengthM" } });
 	});
-	test("does not use stored SAP length to invent an exact-match candidate", () => {
-		const context = calculatorContext([poleRecord({ "sap-pole-length": 13 })], {
+	test("does not use the stored pole length to invent an exact-match candidate", () => {
+		const context = calculatorContext([poleRecord({ "pole-length": 13 })], {
 			timber: [pecRecord({ length: 13, criticality: 2 })],
 		});
 		expect(assessPartialExcavation({ ...calculatorInput, onSitePoleLengthM: null }, context)).toMatchObject({ status: "failed", calculatorEligible: false, failure: { code: "no-usable-pole-length" } });
@@ -164,17 +164,15 @@ describe("partial excavation calculator", () => {
 		const conflicting = calculatorContext([poleRecord()], { timber: [pecRecord(), pecRecord({ "required-embedment-depth-sustained-pe": 3 })] });
 		expect(assessPartialExcavation(calculatorInput, conflicting)).toMatchObject({ status: "failed", calculatorEligible: false, failure: { code: "ambiguous-pec-match" } });
 	});
-	test("resolves both on-site fallbacks in an integrated lookup", () => {
-		const context = calculatorContext([poleRecord({ "sap-pole-length": 0, "sap-pole-asset-details-sap-ultimate-strength": "0 KN" })]);
+	test("resolves both on-site values in an integrated lookup", () => {
+		const context = calculatorContext([poleRecord({ "pole-length": 0 })]);
 		expect(assessPartialExcavation(calculatorInput, context)).toMatchObject({ status: "calculated", pole: { lengthSource: "on-site", strengthSource: "on-site" } });
 	});
-	test("does not resolve length or strength from Neara when SAP and disc values are absent", () => {
-		const context = calculatorContext([poleRecord({ "sap-pole-length": null, "sap-pole-asset-details-sap-ultimate-strength": null })], { timber: [pecRecord({ length: 11, "ultimate-tip-load": 32 })] });
+	test("does not resolve length or strength from stored data when on-site values are absent", () => {
+		const context = calculatorContext([poleRecord({ "pole-length": 11 })], { timber: [pecRecord({ length: 11, "ultimate-tip-load": 32 })] });
 		expect(assessPartialExcavation({ ...calculatorInput, onSitePoleLengthM: null, onSitePoleStrengthKn: null }, context)).toMatchObject({ status: "failed", failure: { code: "no-usable-pole-length" } });
 	});
-	test("does not silently skip malformed SAP strength or substitute unknown soil", () => {
-		expect(assessPartialExcavation({ ...calculatorInput, onSitePoleStrengthKn: null }, calculatorContext([poleRecord({ "sap-pole-asset-details-sap-ultimate-strength": "48 N" })]))).toMatchObject({ status: "failed", failure: { code: "no-usable-pole-strength" } });
-		expect(assessPartialExcavation(calculatorInput, calculatorContext([poleRecord({ "soil-type": "unknown" })]))).toMatchObject({ status: "failed", failure: { code: "unknown-soil-code" } });
+	test("does not substitute unknown soil", () => {		expect(assessPartialExcavation(calculatorInput, calculatorContext([poleRecord({ "soil-type": "unknown" })]))).toMatchObject({ status: "failed", failure: { code: "unknown-soil-code" } });
 	});
 	test("contains unexpected errors at the public boundary without exposing internals", () => {
 		const context = calculatorContext();

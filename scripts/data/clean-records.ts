@@ -17,21 +17,34 @@ export function kebabCase(header: string): string {
     .toLowerCase();
 }
 
+// Every other GIS column is deliberately left out of the public data. Unknown headers still fail the build, so a new column can never leak by accident.
+const removedPoleColumns = new Set([
+  "id", "model-srid", "depot", "global-id", "gis-id", "equipment-number", "extract-date", "design-strength",
+  "material-sub-type", "pole-diameter-measuring-point", "pole-reinforced-strength", "pole-reinstatement-date",
+  "pole-reinstatement-type", "pole-residual-strength", "private", "specification", "standard-pole-size",
+  "startup-date", "status", "type", "ultimate-strength",
+]);
+const renamedPoleColumns: Readonly<Record<string, string>> = { assembly: "pole-number", "material-type": "type-material" };
+
 export function selectColumns(headers: readonly string[], kind: DatasetKind): Column[] {
   const expected = kind === "poles"
     ? [...poleTextFields, ...poleNumericFields]
     : kind === "pec" ? [...pecTextFields, ...pecNumericFields, "valid-calc"]
       : [...speciesMapTextFields];
-  const removed = new Set(["id", "model-srid", "depot", "global-id", "type", "gis-specification"]);
   const seen = new Set<string>();
   const columns: Column[] = [];
   headers.forEach((header, index) => {
     let key = kebabCase(header);
     if (kind === "pec" && header.trim().toUpperCase().startsWith("SA")) return;
-    if (kind === "poles" && (removed.has(key) || /location/i.test(header))) return;
-    if (kind === "poles" && key === "label") key = "pole-number";
+    if (kind === "poles" && (removedPoleColumns.has(key) || /location/i.test(header))) return;
+    if (kind === "poles") key = renamedPoleColumns[key] ?? key;
     if (!key || seen.has(key)) throw new Error("Empty or colliding normalized column name.");
-    if (!(expected as readonly string[]).includes(key)) throw new Error(`Unexpected ${kind} column: ${key}`);
+    if (!(expected as readonly string[]).includes(key)) {
+      const hint = kind === "poles"
+        ? " It was not copied to the public data. To drop it, add its kebab-case name to removedPoleColumns in scripts/data/clean-records.ts; to keep it, add it to the pole fields in src/core/data/records.ts."
+        : "";
+      throw new Error(`Unexpected ${kind} column "${header.trim()}" (as ${key}).${hint}`);
+    }
     seen.add(key);
     columns.push({ index, key });
   });

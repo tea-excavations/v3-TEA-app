@@ -55,7 +55,7 @@ describe("interactive calculator walkthrough", () => {
     expect(demo.messages.filter((message) => message.startsWith("Enter a positive depth"))).toHaveLength(3);
   });
   test("shows missing exact-match errors without a stack trace", async () => {
-    const context = calculatorContext([poleRecord({ "sap-pole-length": 13 })], { timber: [pecRecord({ length: 12, criticality: 2 })] });
+    const context = calculatorContext([poleRecord({ "pole-length": 13 })], { timber: [pecRecord({ length: 12, criticality: 2 })] });
     const demo = transcript([...yesAnswers(), "000123", "1", "1", "1", "3", "2.4", "n"]);
     await runCalculatorDemo(context, demo.io);
     expect(demo.messages).toContain("CALCULATOR FAIL");

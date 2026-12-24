@@ -7,10 +7,14 @@ try {
   const summaries = await buildData({
     sourceDir: resolve(root, "data/excel-data"),
     outputDir: resolve(root, "public/data"),
-    contractorPolesPath: resolve(root, "data/contractor-poles.json"),
     ...(process.env.POLE_WORKSHEET ? { worksheetName: process.env.POLE_WORKSHEET } : {}),
   });
-  for (const summary of summaries) console.log(`${summary.file}: ${summary.rows} rows, ${summary.bytes} bytes`);
+  for (const summary of summaries) {
+    console.log(`${summary.file}: ${summary.rows} rows, ${summary.bytes} bytes`);
+    if (summary.skippedDuplicates?.length) {
+      console.log(`  Skipped ${summary.skippedDuplicates.length} duplicate pole numbers (first occurrence kept): ${summary.skippedDuplicates.join(", ")}`);
+    }
+  }
 } catch (error) {
   console.error(`Data build failed: ${(error as Error).message}`);
   process.exitCode = 1;

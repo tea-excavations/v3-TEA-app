@@ -21,9 +21,9 @@ describe("pole resolution", () => {
   test.each(["48 N", "48/64 KN", "NaN", "Infinity", "-48 KN", "48 KN extra"])("rejects SAP strength %s", (value) => {
     expect(parseSapStrength(value)).toMatchObject({ status: "failed", failure: { code: "invalid-strength-source" } });
   });
-  test("prioritises disc measurements independently and retains raw SAP values", () => {
+  test("uses on-site measurements independently for length and strength", () => {
     expect(resolvePoleInfo(poleRecord(), { ...calculatorInput, onSitePoleLengthM: 15, onSitePoleStrengthKn: 16 })).toMatchObject({
-      status: "ok", value: { resolvedPoleLengthM: 15, resolvedPoleStrengthKn: 16, lengthSource: "on-site", strengthSource: "on-site", sapPoleLengthM: 12, sapPoleStrengthText: "48 KN" },
+      status: "ok", value: { resolvedPoleLengthM: 15, resolvedPoleStrengthKn: 16, lengthSource: "on-site", strengthSource: "on-site" },
     });
     expect(resolvePoleInfo(poleRecord(), { ...calculatorInput, onSitePoleLengthM: 15, onSitePoleStrengthKn: null })).toMatchObject({
       status: "failed", failure: { code: "no-usable-pole-strength" },
@@ -34,24 +34,15 @@ describe("pole resolution", () => {
       status: "failed", failure: { code: "no-usable-pole-length" },
     });
   });
-  test.each([null, 0])("retains stored SAP length %s but does not resolve from it", (value) => {
-    expect(resolvePoleInfo(poleRecord({ "sap-pole-length": value }), calculatorInput)).toMatchObject({ status: "ok", value: { lengthSource: "on-site" } });
-    expect(resolvePoleInfo(poleRecord({ "sap-pole-length": value }), { ...calculatorInput, onSitePoleLengthM: null }))
-      .toMatchObject({ status: "failed", failure: { code: "no-usable-pole-length" } });
+  test("ignores the preserved pole length and diameter when resolving measurements", () => {
+    const pole = poleRecord({ "pole-length": 9, "pole-diameter": 250 });
+    expect(resolvePoleInfo(pole, calculatorInput)).toMatchObject({ status: "ok", value: { resolvedPoleLengthM: 12, lengthSource: "on-site" } });
+    expect(resolvePoleInfo(pole, { ...calculatorInput, onSitePoleLengthM: null })).toMatchObject({ status: "failed", failure: { code: "no-usable-pole-length" } });
   });
-  test.each([null, "0 KN"])("retains stored SAP strength %s but does not resolve from it", (value) => {
-    expect(resolvePoleInfo(poleRecord({ "sap-pole-asset-details-sap-ultimate-strength": value }), calculatorInput)).toMatchObject({ status: "ok", value: { strengthSource: "on-site" } });
-    expect(resolvePoleInfo(poleRecord({ "sap-pole-asset-details-sap-ultimate-strength": value }), { ...calculatorInput, onSitePoleStrengthKn: 0 }))
-      .toMatchObject({ status: "failed", failure: { code: "no-usable-pole-strength" } });
-  });
-  test("fails for missing, invalid or physically inconsistent sources", () => {
-    expect(resolvePoleInfo(poleRecord({ "sap-pole-length": 0, "model-pole-length": null }), { ...calculatorInput, onSitePoleLengthM: 0 })).toMatchObject({ status: "failed", failure: { code: "no-usable-pole-length" } });
-    expect(resolvePoleInfo(poleRecord({ "sap-pole-length": -1 }), { ...calculatorInput, onSitePoleLengthM: null })).toMatchObject({ status: "failed", failure: { code: "no-usable-pole-length" } });
-    expect(resolvePoleInfo(poleRecord({ "sap-pole-asset-details-sap-ultimate-strength": null, "neara-ultimate-strength": null }), { ...calculatorInput, onSitePoleStrengthKn: null })).toMatchObject({ status: "failed", failure: { code: "no-usable-pole-strength" } });
-    expect(resolvePoleInfo(poleRecord({ "sap-pole-length": 2 }), { ...calculatorInput, onSitePoleLengthM: null })).toMatchObject({ status: "failed", failure: { code: "no-usable-pole-length" } });
-    expect(resolvePoleInfo(poleRecord({ "sap-pole-length": 2 }), { ...calculatorInput, onSitePoleLengthM: 2 })).toMatchObject({ status: "failed", failure: { code: "invalid-input" } });
-    expect(resolvePoleInfo(poleRecord({ "sap-pole-length": -1, "sap-pole-asset-details-sap-ultimate-strength": "invalid" }), calculatorInput))
-      .toMatchObject({ status: "ok", value: { lengthSource: "on-site", strengthSource: "on-site" } });
+  test("fails for missing or physically inconsistent on-site values", () => {
+    expect(resolvePoleInfo(poleRecord(), { ...calculatorInput, onSitePoleLengthM: 0 })).toMatchObject({ status: "failed", failure: { code: "no-usable-pole-length" } });
+    expect(resolvePoleInfo(poleRecord(), { ...calculatorInput, onSitePoleStrengthKn: null })).toMatchObject({ status: "failed", failure: { code: "no-usable-pole-strength" } });
+    expect(resolvePoleInfo(poleRecord(), { ...calculatorInput, onSitePoleLengthM: 2 })).toMatchObject({ status: "failed", failure: { code: "invalid-input" } });
   });
   test("does not reinterpret unsupported material or missing soil", () => {
     expect(resolvePoleInfo(poleRecord({ "type-material": "unknown" }), calculatorInput)).toMatchObject({ status: "failed", failure: { code: "unsupported-material" } });

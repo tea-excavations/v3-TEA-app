@@ -1,9 +1,8 @@
+// The calculator only uses pole-number, type-material and soil-type; the remaining fields are kept for future use.
 export const poleTextFields = [
-  "pole-number", "type-material", "soil-type", "sap-pole-asset-details-sap-ultimate-strength",
+  "pole-number", "type-material", "soil-type", "timber-species-id", "owner",
 ] as const;
-export const poleNumericFields = [
-  "model-pole-length", "sap-pole-length", "neara-ultimate-strength",
-] as const;
+export const poleNumericFields = ["pole-diameter", "pole-length"] as const;
 export const pecTextFields = ["pole-type", "backfill", "soil-code", "occurrence"] as const;
 export const pecNumericFields = [
   "length", "ultimate-tip-load", "criticality", "ground-slope",

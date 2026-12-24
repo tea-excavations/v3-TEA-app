@@ -22,10 +22,6 @@ export interface PoleInfo {
   readonly poleNumber: string;
   readonly material: PoleMaterial;
   readonly soilCode: string;
-  readonly sapPoleLengthM: number | null;
-  readonly modelPoleLengthM: number | null;
-  readonly sapPoleStrengthText: string | null;
-  readonly nearaPoleStrengthKn: number | null;
   readonly resolvedPoleLengthM: number;
   readonly resolvedPoleStrengthKn: number;
   readonly lengthSource: MeasurementSource;

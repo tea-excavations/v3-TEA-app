@@ -19,7 +19,7 @@ describe("typed assessment outcomes", () => {
 
     it("reports the first confirmed issue without asserting later fields are valid", () => {
       const assessment = assessExcavation(answers, calculatorInput, calculatorContext([
-        poleRecord({ "soil-type": null, "sap-pole-length": null, "model-pole-length": null }),
+        poleRecord({ "soil-type": null }),
       ]));
       const diagnostic = incompleteAssessmentDiagnostic(assessment);
       expect(diagnostic).toMatchObject({ summary: "The pole record has no soil code.", values: [] });
@@ -46,7 +46,7 @@ describe("typed assessment outcomes", () => {
     });
 
     it("shows the actual complete attempted combination and sources without guessing an incorrect field", () => {
-      const context = calculatorContext([poleRecord({ "sap-pole-length": 13 })], {
+      const context = calculatorContext([poleRecord()], {
         timber: [pecRecord({ length: 13, criticality: 2 })],
       });
       const assessment = assessExcavation(answers, { ...calculatorInput, onSitePoleLengthM: 13 }, context);
@@ -63,12 +63,10 @@ describe("typed assessment outcomes", () => {
     });
 
     it.each([
-      ["no length", { "sap-pole-length": null, "model-pole-length": null }, { onSitePoleLengthM: null }, "No usable pole length"],
-      ["invalid stored length", { "sap-pole-length": -1 }, { onSitePoleLengthM: null }, "No usable pole length"],
-      ["no strength", { "sap-pole-asset-details-sap-ultimate-strength": null, "neara-ultimate-strength": null }, { onSitePoleStrengthKn: null }, "No usable pole strength"],
-      ["invalid stored strength", { "sap-pole-asset-details-sap-ultimate-strength": "invalid" }, { onSitePoleStrengthKn: null }, "No usable pole strength"],
-    ] as const)("explains %s", (_name, pole, input, expected) => {
-      const assessment = assessExcavation(answers, { ...calculatorInput, ...input }, calculatorContext([poleRecord(pole)]));
+      ["no length", { onSitePoleLengthM: null }, "No usable pole length"],
+      ["no strength", { onSitePoleStrengthKn: null }, "No usable pole strength"],
+    ] as const)("explains %s", (_name, input, expected) => {
+      const assessment = assessExcavation(answers, { ...calculatorInput, ...input }, calculatorContext());
       expect(incompleteAssessmentDiagnostic(assessment)).toMatchObject({ summary: expect.stringContaining(expected), values: [] });
     });
 
@@ -84,9 +82,8 @@ describe("typed assessment outcomes", () => {
       }
     });
 
-    it("reports only selected on-site values and ignores stored alternatives", () => {
-      const pole = poleRecord({ "sap-pole-length": null, "sap-pole-asset-details-sap-ultimate-strength": null });
-      const context = calculatorContext([pole], { timber: [pecRecord({ criticality: 2 })] });
+    it("reports only selected on-site values", () => {
+      const context = calculatorContext([poleRecord()], { timber: [pecRecord({ criticality: 2 })] });
       const assessment = assessExcavation(answers, calculatorInput, context);
       const diagnostic = incompleteAssessmentDiagnostic(assessment);
       expect(diagnostic?.summary).toContain("combination");
@@ -157,11 +154,11 @@ describe("typed assessment outcomes", () => {
 
   it("maps calculator failures to distinct action states", () => {
     const answers = createDefaultAssessmentAnswers();
-    const tooLong = calculatorContext([poleRecord({ "sap-pole-length": 18 })]);
-    const noMatch = calculatorContext([poleRecord({ "sap-pole-length": 13 })]);
-    expect(mapAssessmentOutcome(assessExcavation(answers, { ...calculatorInput, onSitePoleLengthM: null }, tooLong)).kind).toBe("consult-ausgrid");
+    const tooLong = { ...calculatorInput, onSitePoleLengthM: 18 };
+    const noMatch = { ...calculatorInput, onSitePoleLengthM: null };
+    expect(mapAssessmentOutcome(assessExcavation(answers, tooLong, calculatorContext())).kind).toBe("consult-ausgrid");
     expect(mapAssessmentOutcome(assessExcavation(answers, null, calculatorContext())).kind).toBe("input-error");
-    expect(mapAssessmentOutcome(assessExcavation(answers, { ...calculatorInput, onSitePoleLengthM: null }, noMatch)).kind).toBe("consult-ausgrid");
+    expect(mapAssessmentOutcome(assessExcavation(answers, noMatch, calculatorContext())).kind).toBe("consult-ausgrid");
   });
 
   it("maps an unmet embedment result to a support requirement without prohibiting excavation", () => {

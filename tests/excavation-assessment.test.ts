@@ -50,7 +50,7 @@ describe("gated excavation assessment", () => {
 
   test("retains calculator failure when weather is the only screening failure", () => {
     const answers = { ...createDefaultAssessmentAnswers(), "acceptable-weather": false };
-    const context = calculatorContext([poleRecord({ "sap-pole-length": 13 })], {
+    const context = calculatorContext([poleRecord({ "pole-length": 13 })], {
       timber: [pecRecord({ length: 13, criticality: 2 })],
     });
     const result = assessExcavation(answers, { ...calculatorInput, onSitePoleLengthM: 13 }, context);
@@ -81,7 +81,7 @@ describe("gated excavation assessment", () => {
 
   test.each(["invalid-input", "no-pec-match"])("preserves calculator failure %s after questionnaire passes", (code) => {
     const context = code === "no-pec-match"
-      ? calculatorContext([poleRecord({ "sap-pole-length": 13 })], { timber: [pecRecord({ length: 13, criticality: 2 })] })
+      ? calculatorContext([poleRecord({ "pole-length": 13 })], { timber: [pecRecord({ length: 13, criticality: 2 })] })
       : calculatorContext();
     const input = code === "invalid-input" ? null : { ...calculatorInput, onSitePoleLengthM: 13 };
     const result = assessExcavation(createDefaultAssessmentAnswers(), input, context);
